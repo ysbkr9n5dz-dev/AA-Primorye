@@ -99,6 +99,12 @@ a.btn-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 .mf.wide{grid-column:1/-1}
 .mf label{font-size:14px;color:var(--muted)}
 .meeting-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.photos-ed{display:grid;gap:8px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.photo-item{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.photo-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.photo-item figcaption{display:flex;justify-content:space-between;padding:4px}
+.photo-item .icon{min-width:36px;min-height:36px;font-size:16px}
 @media (max-width:820px){
   .meeting-grid{grid-template-columns:1fr 1fr}
   .top{padding:8px 12px;gap:10px}

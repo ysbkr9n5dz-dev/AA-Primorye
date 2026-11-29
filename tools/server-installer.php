@@ -172,6 +172,27 @@ try {
         out("Обновлено: $f.json");
         break;
 
+    case 'groupinfo':
+        // Карточки групп: телефон, канал, фото, «как найти» — из tools/groups-info.json; ссылки на страницы aa25 убираются
+        require $dest . '/admin/lib.php';
+        $tmp = sys_get_temp_dir() . '/aa-groups-info.json';
+        fetch('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/groups-info.json', $tmp);
+        $info = json_decode((string)file_get_contents($tmp), true); @unlink($tmp);
+        if (!is_array($info)) throw new RuntimeException('Файл с данными групп битый');
+        $d = read_content('schedule'); $n = 0;
+        foreach ($d['groups'] as &$g) {
+            $g += ['phone' => '', 'channel' => '', 'about' => [], 'photos' => []];
+            foreach (($info['groups'][$g['id']] ?? []) as $k => $v) if (in_array($k, ['map', 'phone', 'channel', 'about', 'photos'], true)) { $g[$k] = $v; }
+            if (isset($info['groups'][$g['id']])) $n++;
+            $g['page'] = '';
+        }
+        unset($g);
+        foreach ($d['addresses'] as &$a) if (isset($info['entrances'][$a['id']])) $a['entrance'] = $info['entrances'][$a['id']];
+        unset($a);
+        write_content('schedule', $d, 'установщик', 'карточки групп');
+        out("Карточки групп обновлены: $n");
+        break;
+
     case 'update':
         // Обновить сам установщик из репозитория
         $tmp = __FILE__ . '.new';

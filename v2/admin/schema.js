@@ -35,7 +35,7 @@ window.ADMIN_SCHEMA = (() => {
         filter: {label: 'Город', options: all => [['', 'Все города'], ...all.cities.map(c => [c.name, c.name + ' (' + all.groups.filter(g => g.city === c.name).length + ')'])], match: (r, v) => !v || r.city === v},
         itemTitle: r => r.name || 'Без названия',
         itemMeta: (r, all) => { const ms = (all.meetings || []).filter(m => m.group === r.id).sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)); const ad = [...new Set(ms.map(m => m.address).filter(Boolean))].map(id => addrName(all, id)); return r.city + ' · ' + (ms.length ? ms.map(m => DSHORT[m.day] + ' ' + m.time + (m.format === 'online' ? ' онлайн' : m.format === 'hybrid' ? ' +онлайн' : '')).join(', ') : 'нет собраний') + (ad.length ? ' · ' + ad.join('; ') : '') + (r.allOpen ? ' · все открытые' : ''); },
-        newItem: (all, filterValue) => ({id: '', name: '', city: filterValue || (all.cities[0] || {}).name || '', page: '', map: '', allOpen: false, tags: [], onlineNote: '', hidden: false}),
+        newItem: (all, filterValue) => ({id: '', name: '', city: filterValue || (all.cities[0] || {}).name || '', page: '', map: '', phone: '', channel: '', about: [], photos: [], allOpen: false, tags: [], onlineNote: '', hidden: false}),
         related: {
           key: '_meetings',
           load: (rec, all) => (all.meetings || []).filter(m => m.group === rec.id).sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)).map(m => ({...m})),
@@ -65,8 +65,11 @@ window.ADMIN_SCHEMA = (() => {
           {key: 'allOpen', label: 'Все собрания открытые', type: 'checkbox', help: 'Если не отмечено, собрания считаются закрытыми (кроме тех, где в примечании сказано иначе).'},
           {key: 'tags', label: 'Метки', type: 'tags', help: 'Через запятую. Например: женская.'},
           {key: 'onlineNote', label: 'Пометка для онлайн-собраний', type: 'text', help: 'Например: временно только онлайн.'},
+          {key: 'phone', label: 'Телефон группы', type: 'text', help: 'Например: +7 994 000-45-23. Несколько — через запятую.'},
+          {key: 'channel', label: 'Канал или чат группы', type: 'url', help: 'Telegram, MAX или другой — ссылка https://…'},
+          {key: 'about', label: 'О группе и как найти', type: 'paragraphs', rows: 4, help: 'Только то, чего нет в адресе и расписании. Абзацы — через пустую строку.'},
+          {key: 'photos', label: 'Фото входа и помещения', type: 'photos', help: 'Первое фото — главное. Без узнаваемых лиц.'},
           {key: 'map', label: 'Ссылка на карту (2ГИС, Яндекс)', type: 'url'},
-          {key: 'page', label: 'Страница группы на другом сайте', type: 'url'},
           {key: 'id', label: 'Код (латиницей, для системы)', type: 'slug', readonlyAfterCreate: true},
           {key: 'hidden', label: 'Скрыть с сайта (группа временно не собирается)', type: 'checkbox'}
         ]

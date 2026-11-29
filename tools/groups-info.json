@@ -1,0 +1,44 @@
+{
+  "groups": {
+    "preo": {"map": "https://go.2gis.com/qwe12"},
+    "path": {"map": "https://go.2gis.com/og3qpx", "photos": [
+      "https://aa25.ru/wp-content/uploads/2025/08/New_Door_Narodny2B.jpeg",
+      "https://aa25.ru/wp-content/uploads/2021/07/Funny_guys5.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/07/Funny_guys6.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/02/Funny_guys3-scaled.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/02/Funny_guys4-scaled.jpg"]},
+    "fun": {"map": "https://go.2gis.com/og3qpx", "photos": [
+      "https://aa25.ru/wp-content/uploads/2025/08/New_Door_Narodny2B.jpeg",
+      "https://aa25.ru/wp-content/uploads/2023/01/funnyguys20.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/07/Funny_guys5.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/07/Funny_guys6.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/02/Funny_guys3-scaled.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/02/Funny_guys4-scaled.jpg"]},
+    "nash": {"map": "https://go.2gis.com/hv3lh8", "phone": "+7 908 979-16-20", "photos": [
+      "https://aa25.ru/wp-content/uploads/2023/04/ourdistrict_08.jpg",
+      "https://aa25.ru/wp-content/uploads/2023/04/ourdistrict_12.jpg",
+      "https://aa25.ru/wp-content/uploads/2023/01/ourdistrict4.jpg",
+      "https://aa25.ru/wp-content/uploads/2023/01/ourdistrict5.jpg"]},
+    "prim": {"map": "https://go.2gis.com/7elg9", "about": ["Когда группа собирается очно — в Лютеранской церкви, ул. Пушкинская, 14: через главный вход, налево по винтовой лестнице на балкон."], "photos": [
+      "https://aa25.ru/wp-content/uploads/2020/12/Pushkinskaya14-1.png",
+      "https://aa25.ru/wp-content/uploads/2021/02/Exit_eat3.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/02/Exit_eat4.jpg",
+      "https://aa25.ru/wp-content/uploads/2021/02/Exit_eat5.jpg"]},
+    "vtor": {"map": "https://go.2gis.com/jlj43", "photos": [
+      "https://aa25.ru/wp-content/uploads/2025/10/secondary00.jpeg",
+      "https://aa25.ru/wp-content/uploads/2025/10/secondary03.jpeg",
+      "https://aa25.ru/wp-content/uploads/2025/10/secondary04.jpeg",
+      "https://aa25.ru/wp-content/uploads/2025/10/secondary05.jpeg",
+      "https://aa25.ru/wp-content/uploads/2025/10/secondary06.jpeg"]},
+    "joy": {"map": "https://go.2gis.com/Mp9D7", "photos": ["https://aa25.ru/wp-content/uploads/2025/03/joy02.jpeg"]},
+    "briz": {"map": "https://go.2gis.com/epa0b", "phone": "+7 994 000-45-23", "channel": "https://t.me/aa25brizcanal", "photos": [
+      "https://aa25.ru/wp-content/uploads/2022/08/Бриз1.jpg",
+      "https://aa25.ru/wp-content/uploads/2022/08/Бриз2.jpg"]},
+    "resh": {"map": "https://go.2gis.com/4iwim", "phone": "+7 924 248-24-21, +7 995 873-64-96"},
+    "pier": {"map": "https://go.2gis.com/zyl30", "phone": "+7 924 009-32-39"}
+  },
+  "entrances": {
+    "narod": "Через калитку слева от розового двухэтажного здания, обогните его — с обратной стороны металлическая дверь",
+    "sen": "Через главный вход, далее прямо по коридору"
+  }
+}

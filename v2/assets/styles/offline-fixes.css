@@ -124,3 +124,9 @@
 /* Источник цитаты в размышлении — отдельной строкой, мельче, справа */
 .reading-paper blockquote strong:has(>em){display:block;margin-top:.9em;font-weight:400;font-size:.86em;text-align:right;color:#5b6577}
 .reading-paper blockquote strong:has(>em) em{font-style:normal}
+
+/* Фото в карточке группы */
+.group-photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 16px;padding-bottom:4px}
+.group-photos a{flex:0 0 auto;scroll-snap-align:start;border-radius:8px;overflow:hidden;line-height:0}
+.group-photos img{height:150px;width:auto;max-width:260px;object-fit:cover;display:block}
+.group-about{margin:8px 0 0}

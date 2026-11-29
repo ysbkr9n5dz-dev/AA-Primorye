@@ -215,6 +215,7 @@ function openEditor(index) {
       case 'times': input = timesEditor(id, v || [], val => set(val)); break;
       case 'upload': input = uploader(id, f, v || '', val => set(val, true)); break;
       case 'meetings': input = meetingsEditor(id, v || [], all, val => set(val)); break;
+      case 'photos': input = photosEditor(id, v || [], val => set(val)); break;
       default: input = el('input', {id, type: f.type === 'url' ? 'url' : 'text', value: v ?? '', inputmode: f.type === 'url' ? 'url' : null, oninput: () => set(input.value)});
     }
     wrap.append(label, input);
@@ -317,6 +318,42 @@ function meetingsEditor(id, value, all, onChange) {
     el('button', {type: 'button', class: 'line small', onclick: () => { const last = rows[rows.length - 1]; rows.push(last ? {...clone(last), day: last.day % 7 + 1, note: ''} : {group: '', day: 1, time: '19:00', address: '', format: 'in', link: '', platform: '', note: ''}); emit(); draw(); }}, '+ Добавить собрание'));
   }
   draw();
+  return box;
+}
+
+/* Несколько фото: миниатюры, порядок, удаление, загрузка новых */
+function photosEditor(id, value, onChange) {
+  const list = clone(value);
+  const box = el('div', {class: 'photos-ed'});
+  const grid = el('div', {class: 'photo-grid'});
+  const status = el('p', {class: 'help', role: 'status'});
+  const src = v => /^https?:/.test(v) ? v : '../' + v;
+  const emit = () => onChange(clone(list));
+  const file = el('input', {id, type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp'});
+  function draw() {
+    grid.replaceChildren(...list.map((p, i) => el('figure', {class: 'photo-item'},
+      el('img', {src: src(p), alt: 'Фото ' + (i + 1), loading: 'lazy'}),
+      el('figcaption', {},
+        el('button', {type: 'button', class: 'icon', 'aria-label': 'Левее', disabled: i === 0, onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; emit(); draw(); }}, '←'),
+        el('button', {type: 'button', class: 'icon', 'aria-label': 'Правее', disabled: i === list.length - 1, onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; emit(); draw(); }}, '→'),
+        el('button', {type: 'button', class: 'icon danger', 'aria-label': 'Убрать фото', onclick: () => { list.splice(i, 1); emit(); draw(); }}, '×')))));
+    if (!list.length) grid.append(el('p', {class: 'help'}, 'Фото пока нет.'));
+  }
+  file.addEventListener('change', async () => {
+    for (const chosen of [...file.files]) {
+      status.textContent = 'Загрузка: ' + chosen.name + '…';
+      const fd = new FormData(); fd.append('file', chosen); fd.append('kind', 'image');
+      try {
+        const r = await fetch('api.php?upload=1', {method: 'POST', headers: {'X-CSRF': csrf}, body: fd, credentials: 'same-origin'});
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.path) throw new Error(j.error || 'Файл не загрузился.');
+        list.push(j.path); emit(); draw();
+      } catch (e) { status.textContent = chosen.name + ': ' + e.message; status.classList.add('error'); return; }
+    }
+    status.textContent = ''; file.value = ''; say('Фото загружены. Не забудьте нажать «Сохранить».');
+  });
+  draw();
+  box.append(grid, file, status);
   return box;
 }
 

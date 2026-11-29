@@ -59,7 +59,12 @@ function validate_schedule($d): array {
         $names[$id] = req($g, 'name', $w, 'Название');
         $city = req($g, 'city', $w, 'Город');
         if (!isset($cities[$city])) fail($w, "города «$city» нет в списке городов");
-        foreach (['page', 'map'] as $k) if (!url_ok(s($g[$k] ?? ''), false)) fail($w, 'ссылка должна начинаться с https://');
+        foreach (['page', 'map', 'channel'] as $k) if (!url_ok(s($g[$k] ?? ''), false)) fail($w, 'ссылка должна начинаться с https://');
+        $g['phone'] = mb_substr(s($g['phone'] ?? ''), 0, 120);
+        $g['about'] = array_values(array_filter(array_map('s', is_array($g['about'] ?? null) ? $g['about'] : [])));
+        $g['photos'] = array_values(array_filter(array_map('s', is_array($g['photos'] ?? null) ? $g['photos'] : [])));
+        foreach ($g['photos'] as $ph) if (!url_ok($ph)) fail($w, 'фото — файл с сайта или ссылка https://');
+        if (count($g['photos']) > 12) fail($w, 'не больше 12 фото');
         $g['allOpen'] = !empty($g['allOpen']);
         $g['hidden'] = !empty($g['hidden']);
         $g['tags'] = array_values(array_filter(array_map('s', is_array($g['tags'] ?? null) ? $g['tags'] : [])));

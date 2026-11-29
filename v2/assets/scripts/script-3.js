@@ -7,7 +7,7 @@ const DAYS=["","Понедельник","Вторник","Среда","Четв�
 const DSHORT=["","Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const GEN=["",...SCHED.cities.map(c=>c.in||c.name)];
 const GROUPS={};
-SCHED.groups.filter(g=>!g.hidden).forEach(g=>{GROUPS[g.id]={name:g.name,city:g.city,page:g.page||undefined,map:g.map||undefined,allOpen:!!g.allOpen,tags:g.tags||[],onlineNote:g.onlineNote||""}});
+SCHED.groups.filter(g=>!g.hidden).forEach(g=>{GROUPS[g.id]={name:g.name,city:g.city,page:g.page||undefined,map:g.map||undefined,allOpen:!!g.allOpen,tags:g.tags||[],onlineNote:g.onlineNote||"",phone:g.phone||"",channel:g.channel||"",about:g.about||[],photos:g.photos||[]}});
 const A={};
 SCHED.addresses.forEach(x=>{A[x.id]=[x.address,x.entrance||""]});
 // g: группа, d: день (1=Пн), t: время, a: адрес, type: in|online|hybrid, note, link
@@ -190,10 +190,13 @@ function openGroup(id){
     notes.forEach(note=>{const text=document.createElement('small');text.className='group-rule';text.textContent=note;content.append(text)});
     row.append(label,content);list.append(row);
   });
+  const gal=$('#dlg-photos');gal.replaceChildren();gal.hidden=!g.photos.length;
+  g.photos.forEach((src,i)=>{const a=document.createElement('a');a.href=src;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Фото '+(i+1)+' из '+g.photos.length+' — открыть крупно');const im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.decoding='async';a.append(im);gal.append(a)});
   const how=$('#dlg-how');how.replaceChildren();
   const addresses=[...new Set(ms.filter(m=>m.a).map(m=>m.a))];
   const heading=document.createElement('h4');heading.textContent=addresses.length?'Адрес и как пройти':'Подключение к собраниям';how.append(heading);
   addresses.forEach(key=>{const block=document.createElement('div');block.className='group-location';const address=document.createElement('p');address.textContent=A[key][0];block.append(address);if(A[key][1]){const entry=document.createElement('small');entry.textContent=A[key][1];block.append(entry)}const m=ms.find(m=>m.a===key),url=mapUrl(m);if(url){const a=document.createElement('a');a.textContent='Построить маршрут';a.href=url;a.target='_blank';a.rel='noopener';block.append(a)}how.append(block)});
+  g.about.forEach(t=>{const p=document.createElement('p');p.className='group-about';p.textContent=t;how.append(p)});
   const platforms=[...new Set(ms.map(m=>m.plat).filter(Boolean))];
   if(platforms.length){const text=document.createElement('p');text.className='group-platform';text.textContent=platforms.join(' / ');how.append(text)}
   const access=ms.find(m=>m.note&&m.note.includes('по Москве. ID'));
@@ -201,11 +204,14 @@ function openGroup(id){
   const actions=$('#dlg-act');actions.replaceChildren();
   const links=[...new Set(ms.map(m=>m.link).filter(Boolean))];
   links.forEach((url,i)=>{const a=document.createElement('a');a.className='btn primary';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=links.length>1?'Подключиться / '+(i+1):'Подключиться онлайн';actions.append(a)});
-  if(g.page){const a=document.createElement('a');a.className='btn line';a.href=g.page;a.target='_blank';a.rel='noopener';a.textContent='Страница группы';actions.append(a)}
+  g.phone.split(',').map(x=>x.trim()).filter(Boolean).forEach(ph=>{const a=document.createElement('a');a.className='btn line';a.href='tel:'+ph.replace(/[^\d+]/g,'');a.textContent='Позвонить: '+ph;actions.append(a)});
+  if(g.channel){const a=document.createElement('a');a.className='btn line';a.href=g.channel;a.target='_blank';a.rel='noopener';a.textContent=/t\.me\//.test(g.channel)?'Канал группы в Telegram':/max\.ru/.test(g.channel)?'Чат группы в MAX':'Канал группы';actions.append(a)}
   dlg.showModal();
 }
 $("#dlg-x").onclick=()=>dlg.close();
 dlg.addEventListener("click",e=>{if(e.target===dlg) dlg.close()});
 
 renderNext(); renderDays(); renderOnline();
+/* Ссылка на карточку группы: ?group=briz — для QR-кодов на объявлениях */
+{const want=new URLSearchParams(location.search).get('group');if(want&&GROUPS[want]){if(!location.hash)location.hash='#schedule';setTimeout(()=>openGroup(want),300)}}
 setInterval(()=>{renderNext()},60000);
