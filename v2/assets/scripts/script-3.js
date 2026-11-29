@@ -170,7 +170,7 @@ function renderOnline(){
 
 /* ---------- СОБЫТИЯ ---------- */
 
-$("#events-list").innerHTML=EVENTS.map(e=>{const[d,mo,y]=e.d.split(".");const MN=["","янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+if($("#events-list"))$("#events-list").innerHTML=EVENTS.map(e=>{const[d,mo,y]=e.d.split(".");const MN=["","янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
   return `<li class="ev"><time datetime="${y}-${mo}-${d}">${+d} ${MN[+mo]}<small>${y} / публикация</small></time><div><a href="${e.u}"${/^https?:/.test(e.u)?' target="_blank" rel="noopener"':''}>${e.t}</a><p>${e.p}</p></div></li>`}).join("");
 
 /* ---------- КАРТОЧКА ГРУППЫ ---------- */
@@ -201,7 +201,7 @@ function openGroup(id){
   const actions=$('#dlg-act');actions.replaceChildren();
   const links=[...new Set(ms.map(m=>m.link).filter(Boolean))];
   links.forEach((url,i)=>{const a=document.createElement('a');a.className='btn primary';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=links.length>1?'Подключиться / '+(i+1):'Подключиться онлайн';actions.append(a)});
-  if(g.page){const a=document.createElement('a');a.className='btn line';a.href=g.page;a.target='_blank';a.rel='noopener';a.textContent='Страница группы на AA25.ru';actions.append(a)}
+  if(g.page){const a=document.createElement('a');a.className='btn line';a.href=g.page;a.target='_blank';a.rel='noopener';a.textContent='Страница группы';actions.append(a)}
   dlg.showModal();
 }
 $("#dlg-x").onclick=()=>dlg.close();

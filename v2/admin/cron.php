@@ -1,7 +1,7 @@
 <?php
 /* Плановое пополнение «Ежедневных размышлений» на сервере.
  * Запуск из Crontab хостинга (раз в час):  php ~/wordpress_3/public_html/v2/admin/cron.php
- * Добавляет дни из content/readings-*.json (внесённые вручную) и берёт новые дни прямо с aa25.ru (WordPress на этом же хостинге) и добавляет их
+ * Берёт новые дни прямо с aa25.ru (WordPress на этом же хостинге) и добавляет их
  * в content/readings.json. Уже собранные дни никогда не удаляет и не портит.
  * Когда за год соберутся все 366 дней, задачу можно выключить: сайт станет
  * полностью независимым от публикаций aa25.ru.
@@ -17,18 +17,11 @@ $file = content_path('readings');
 $archive = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
 $before = count($archive); $added = 0;
 
-// 1. Дни, внесённые вручную (content/readings-*.json), — добавляются, если их ещё нет
-foreach (glob(CONTENT_DIR . '/readings-*.json') ?: [] as $extraFile) {
-    foreach ((json_decode((string)file_get_contents($extraFile), true) ?: []) as $key => $post) {
-        if (preg_match('/^\d{2}-\d{2}$/', (string)$key) && !isset($archive[$key])) { $archive[$key] = $post; $added++; }
-    }
-}
-
-// 2. Новые дни с aa25.ru (если сайт отвечает)
+// Новые дни с aa25.ru (если сайт отвечает)
 $ctx = stream_context_create(['http' => ['timeout' => 60, 'user_agent' => 'aa-v2-cron']]);
 $raw = @file_get_contents(SOURCE, false, $ctx);
 $posts = $raw ? json_decode($raw, true) : null;
-if (!is_array($posts)) { echo "readings: aa25.ru не ответил, беру только свои файлы\n"; $posts = []; }
+if (!is_array($posts)) { echo "readings: aa25.ru не ответил, архив не тронут\n"; $posts = []; }
 $seen = [];
 $re = '/^(\d{1,2})\s+(' . implode('|', MONTHS) . ')$/u';
 foreach ($posts as $post) {

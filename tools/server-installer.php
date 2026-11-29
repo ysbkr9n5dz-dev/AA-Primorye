@@ -69,6 +69,7 @@ try {
             if (!str_starts_with($name, $prefix)) continue;
             $rel = substr($name, strlen($prefix));
             if ($rel === '' || str_contains($rel, '..')) continue;
+            if (preg_match('#(^|/)(README\.md|cover-sources\.txt|readings-[a-z]+\.json)$#', $rel)) continue;   // служебные файлы на сайт не кладём
             $keepIt = false;
             foreach ($keep as $k) if (str_starts_with($rel, $k)) $keepIt = true;
             if (!$fresh && $keepIt && file_exists($dest . '/' . $rel)) { $skipped++; continue; }
@@ -148,6 +149,27 @@ try {
         define('AA_CRON_OK', true);
         if (!defined('STDERR')) define('STDERR', fopen('php://output', 'w'));
         require $dest . '/admin/cron.php';
+        break;
+
+    case 'tidy':
+        // Убрать служебные файлы, которые на рабочем сайте не нужны
+        foreach (['content/README.md', 'admin/README.md', 'library-files/cover-sources.txt', 'content/readings-december.json'] as $f) {
+            if (is_file($dest . '/' . $f)) { unlink($dest . '/' . $f); out('удалён: ' . $f); }
+        }
+        out('Готово.');
+        break;
+
+    case 'pull':
+        // Заменить один файл данных версией из репозитория (старая сохраняется в копиях админки)
+        $f = (string)($_GET['f'] ?? '');
+        if (!in_array($f, ['contacts', 'news', 'schedule', 'online', 'selftest', 'readings'], true)) throw new RuntimeException('Неизвестный файл');
+        require $dest . '/admin/lib.php';
+        $tmp = sys_get_temp_dir() . '/aa-' . $f . '.json';
+        fetch('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/v2/content/' . $f . '.json', $tmp);
+        $new = json_decode((string)file_get_contents($tmp), true); @unlink($tmp);
+        if (!is_array($new)) throw new RuntimeException('Скачанный файл битый');
+        write_content($f, $new, 'установщик', 'обновлено из репозитория');
+        out("Обновлено: $f.json");
         break;
 
     case 'update':

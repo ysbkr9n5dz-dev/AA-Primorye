@@ -121,3 +121,6 @@
 .event-photo{aspect-ratio:4/5}
 .event-photo img{object-position:50% 45%}
 .news-card-photo{aspect-ratio:4/5}
+/* Источник цитаты в размышлении — отдельной строкой, мельче, справа */
+.reading-paper blockquote strong:has(>em){display:block;margin-top:.9em;font-weight:400;font-size:.86em;text-align:right;color:#5b6577}
+.reading-paper blockquote strong:has(>em) em{font-style:normal}

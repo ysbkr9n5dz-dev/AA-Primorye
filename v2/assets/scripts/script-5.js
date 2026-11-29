@@ -26,21 +26,13 @@
    try{
      await archiveReady;
      let post=cache.get(value)||archive[value.slice(5)];
-     if(!post){ // дня ещё нет в архиве — запасной путь: берём с aa25.ru, пока бот не пополнил архив
-       const timer=setTimeout(()=>controller.abort(),12000);
-       try{
-         const response=await fetch(`https://aa25.ru/wp-json/wp/v2/posts?slug=${encodeURIComponent(`${d}-${months[m-1]}`)}&per_page=20&_fields=title,content,link,date`,{signal:controller.signal});
-         if(!response.ok)throw Error();
-         const data=await response.json();post=data.find(p=>p.title?.rendered?.toLowerCase().includes(`${d} ${months[m-1]}`));
-         if(!post)throw Error();cache.set(value,post);
-       }finally{clearTimeout(timer)}
-     }
+     if(!post)throw Error('Размышление на этот день пока не добавлено.');
      if(id!==request)return;
      const fragment=safeContent(post.content.rendered);
      const commit=()=>{
        quotePage.replaceChildren();body.replaceChildren(fragment);arrangePages();
        document.querySelector('#reading-day-number').textContent=String(d).padStart(2,'0');document.querySelector('#reading-month-name').textContent=months[m-1];document.querySelector('#reading-year-number').textContent=y;
-       source.href=post.link||'#daily';source.hidden=!post.link;status.textContent=label;
+       status.textContent=label;
      };
      (window.BookAnim?window.BookAnim.turn(commit,displayed?(value>displayed?1:-1):0):commit());
      displayed=value;

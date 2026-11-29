@@ -69,8 +69,7 @@ function intro(){
   screen([el('h2',null,'Подходит ли вам АА?'),
     el('p',null,'Этот тест помогает честно ответить себе на один вопрос: есть ли у меня проблема с алкоголем. Его предлагает содружество Анонимные Алкоголики тем, кто сомневается.'),
     el('p',null,n+' вопросов о том, как выпивка влияет на вашу жизнь. На каждый ответьте «да» или «нет». Займёт 3–5 минут.'),
-    el('p','st-note','Это не диагноз и не экзамен. Ответы никуда не отправляются и не сохраняются: когда вы закроете окно, они исчезнут. Решение всегда остаётся за вами.'),
-    source()],
+    el('p','st-note','Это не диагноз и не экзамен. Ответы никуда не отправляются и не сохраняются: когда вы закроете окно, они исчезнут. Решение всегда остаётся за вами.')],
    [btn('Начать тест','primary',()=>{answers=[];step=0;question()})]);
   focusFirst();
 }
@@ -88,7 +87,7 @@ function result(){
   const yes=answers.filter(Boolean).length,total=data.questions.length;
   const box=el('div','st-text');
   data.closing.forEach(c=>box.append(el('p',c.sign?'st-sign':null,c.text)));
-  screen([el('p','st-count','Готово'),el('p','st-result','«Да» — '+yes+' из '+total),box,source()],
+  screen([el('p','st-count','Готово'),el('p','st-result','«Да» — '+yes+' из '+total),box],
    [link('Найти собрание','#schedule','primary'),link('Позвонить','#phones'),btn('Пройти заново','ghost',()=>{answers=[];step=0;question()})]);
   foot.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>dlg.close()));
   focusFirst();

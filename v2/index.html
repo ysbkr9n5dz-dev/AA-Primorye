@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Прототип: Анонимные Алкоголики Приморского края</title>
+<title>Анонимные Алкоголики Приморского края</title>
 <link rel="preload" href="assets/fonts/golos-text-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link href="assets/styles/fonts.css?v=20261130a" rel="stylesheet">
 
@@ -21,7 +21,6 @@
 <body>
 <a class="skip-link" href="#main-content">Перейти к содержимому</a>
 
-<div class="proto">Дизайн-прототип для обсуждения. Время и типы собраний сверены с AA25.ru <span data-verified>15 ноября 2026 года</span>.</div>
 
 <header class="top">
   <div class="wrap">
@@ -67,8 +66,8 @@
   </div>
 </div>
 
-<section id="daily" class="daily-section"><div class="wrap"><span class="eyebrow">НА КАЖДЫЙ ДЕНЬ</span><h2>Ежедневные размышления</h2><div class="reading-controls"><button id="reading-prev" aria-label="Предыдущий день">←</button><label>Дата <input type="date" id="reading-date"></label><button id="reading-next" aria-label="Следующий день">→</button><button id="reading-today">Сегодня</button></div><p id="reading-status" role="status"></p><div class="reading-spread"><aside class="reading-front" aria-label="Дата размышления"><div class="reading-imprint">Анонимные Алкоголики<br>Приморский край</div><div class="reading-date-display"><span id="reading-day-number">—</span><span id="reading-month-name"></span><span id="reading-year-number"></span></div><div class="reading-quote"></div><svg class="reading-sea-mark" viewBox="0 0 240 100" fill="none" aria-hidden="true"><path d="M15 54h210M80 54a40 40 0 0 1 80 0M20 70c30-12 45 12 75 0s45 12 75 0 40 7 50 0M45 85c20-8 35 8 55 0s35 8 55 0 30 4 40 0" stroke="currentColor" stroke-width="1"/></svg><span class="reading-edition">Ежедневные размышления</span></aside><article id="reading-body" class="reading-paper" aria-label="Текст ежедневного размышления"></article></div><p class="data-note">Источник: <a id="reading-source" href="https://aa25.ru/" target="_blank" rel="noopener">AA25.ru</a></p></div></section>
-<section id="home-events" class="home-events"><div class="wrap"><span class="eyebrow">ЖИЗНЬ СОДРУЖЕСТВА</span><div class="sec-head"><div><h2>События содружества</h2><p>Семинары, форумы и встречи содружества.</p></div><a class="btn line" href="#calendar">Все события</a></div><p class="data-note">Сверено с AA25.ru <span data-verified>15 ноября 2026 года</span>. Источники — <a href="https://aa25.ru/news/" target="_blank" rel="noopener">новости AA25.ru</a> и ПКСО АА Приморья. В календаре указаны даты мероприятий, а не даты публикаций.</p><div id="home-event-list"></div></div></section>
+<section id="daily" class="daily-section"><div class="wrap"><span class="eyebrow">НА КАЖДЫЙ ДЕНЬ</span><h2>Ежедневные размышления</h2><div class="reading-controls"><button id="reading-prev" aria-label="Предыдущий день">←</button><label>Дата <input type="date" id="reading-date"></label><button id="reading-next" aria-label="Следующий день">→</button><button id="reading-today">Сегодня</button></div><p id="reading-status" role="status"></p><div class="reading-spread"><aside class="reading-front" aria-label="Дата размышления"><div class="reading-imprint">Анонимные Алкоголики<br>Приморский край</div><div class="reading-date-display"><span id="reading-day-number">—</span><span id="reading-month-name"></span><span id="reading-year-number"></span></div><div class="reading-quote"></div><svg class="reading-sea-mark" viewBox="0 0 240 100" fill="none" aria-hidden="true"><path d="M15 54h210M80 54a40 40 0 0 1 80 0M20 70c30-12 45 12 75 0s45 12 75 0 40 7 50 0M45 85c20-8 35 8 55 0s35 8 55 0 30 4 40 0" stroke="currentColor" stroke-width="1"/></svg><span class="reading-edition">Ежедневные размышления</span></aside><article id="reading-body" class="reading-paper" aria-label="Текст ежедневного размышления"></article></div></div></section>
+<section id="home-events" class="home-events"><div class="wrap"><span class="eyebrow">ЖИЗНЬ СОДРУЖЕСТВА</span><div class="sec-head"><div><h2>События содружества</h2><p>Семинары, форумы и встречи содружества.</p></div><a class="btn line" href="#calendar">Все события</a></div><div id="home-event-list"></div></div></section>
 <section id="schedule" class="schedule-page"><div class="wrap"><div class="sec-head"><div><h2>Расписание собраний</h2><p>Время владивостокское. Собрания длятся один час.</p></div></div><div class="schedule-toolbar"><div class="frow" id="f-city"><label for="schedule-city">Город</label><select id="schedule-city"><option>Все</option><option>Владивосток</option><option>Артём</option><option>Находка</option><option>Уссурийск</option><option>Дальнегорск</option><option>Большой Камень</option><option>Краскино</option></select></div><div class="frow" id="f-type"><span>Формат</span></div><button class="reset-filters" id="reset-filters" type="button">Сбросить</button></div><div class="schedule-datebar"><div id="f-day" class="schedule-week" role="group" aria-label="Дни недели"></div><div class="schedule-view"><button type="button" id="schedule-today">Сегодня</button><div class="schedule-mode" role="group" aria-label="Вид расписания"><button type="button" id="schedule-day-mode">День</button><button type="button" id="schedule-week-mode">Вся неделя</button></div></div></div><p class="count" id="count" role="status"></p><div id="days"></div><div class="schedule-explainer"><p><b>Открытые</b> — для всех. <b>Закрытые</b> — для тех, у кого есть проблема с алкоголем и желание бросить пить.</p><a href="#newcomer">Как проходит первое собрание</a></div></div></section>
 
 <section id="online" class="online-sec">
@@ -137,7 +136,7 @@
   </div>
 </section>
 
-<section id="about" class="about-section"><div class="wrap"><div class="aa-newspaper"><span class="paper-sheen" aria-hidden="true"></span><div class="newspaper-meta"><span>О содружестве</span><span>Приморский край</span></div><header class="newspaper-masthead"><span class="newspaper-masthead-side">Опыт<br>Силы<br>Надежда</span><h2>Что такое АА</h2><img src="assets/images/image-821b70e8bd1e.png" alt="" width="58" height="58"></header><div class="newspaper-deck">Анонимные Алкоголики</div><p class="about-lead">Анонимные Алкоголики — содружество людей, которые делятся опытом, силами и надеждами, чтобы решать общую проблему и помогать другим.</p><div class="about-grid"><article><h3>Единственное условие</h3><p>Желание бросить пить. Каждый решает сам, подходит ли ему АА.</p></article><article><h3>Без членских взносов</h3><p>Группы содержат себя за счёт добровольных пожертвований участников.</p></article><article><h3>Анонимность</h3><p>Вы можете слушать и не обязаны рассказывать о себе. Участники бережно относятся к анонимности друг друга.</p></article><article><h3>Независимость</h3><p>АА не связано с религиозными, политическими и другими организациями и учреждениями.</p></article></div><div class="about-more"><article><h3>Как работает программа</h3><p>Участники делятся опытом выздоровления и знакомятся с программой «Двенадцать шагов». На собрании можно просто слушать. Более опытные участники могут поддержать новичка.</p></article><article><h3>Чего АА не делает</h3><p>АА не ставит диагнозов, не назначает лечение, не предоставляет жильё и не ведёт списков участников. Содружество делится опытом взаимопомощи.</p></article></div><div class="newspaper-links"><a class="btn line" href="https://aa25.ru/info/" target="_blank" rel="noopener">Читать об АА на AA25.ru</a> <a class="btn line" href="#newcomer">Впервые на собрании</a></div><div class="newspaper-colophon"><span>Единственное условие для членства — желание бросить пить.</span><span>АА · Приморье</span></div></div></div></section>
+<section id="about" class="about-section"><div class="wrap"><div class="aa-newspaper"><span class="paper-sheen" aria-hidden="true"></span><div class="newspaper-meta"><span>О содружестве</span><span>Приморский край</span></div><header class="newspaper-masthead"><span class="newspaper-masthead-side">Опыт<br>Силы<br>Надежда</span><h2>Что такое АА</h2><img src="assets/images/image-821b70e8bd1e.png" alt="" width="58" height="58"></header><div class="newspaper-deck">Анонимные Алкоголики</div><p class="about-lead">Анонимные Алкоголики — содружество людей, которые делятся опытом, силами и надеждами, чтобы решать общую проблему и помогать другим.</p><div class="about-grid"><article><h3>Единственное условие</h3><p>Желание бросить пить. Каждый решает сам, подходит ли ему АА.</p></article><article><h3>Без членских взносов</h3><p>Группы содержат себя за счёт добровольных пожертвований участников.</p></article><article><h3>Анонимность</h3><p>Вы можете слушать и не обязаны рассказывать о себе. Участники бережно относятся к анонимности друг друга.</p></article><article><h3>Независимость</h3><p>АА не связано с религиозными, политическими и другими организациями и учреждениями.</p></article></div><div class="about-more"><article><h3>Как работает программа</h3><p>Участники делятся опытом выздоровления и знакомятся с программой «Двенадцать шагов». На собрании можно просто слушать. Более опытные участники могут поддержать новичка.</p></article><article><h3>Чего АА не делает</h3><p>АА не ставит диагнозов, не назначает лечение, не предоставляет жильё и не ведёт списков участников. Содружество делится опытом взаимопомощи.</p></article></div><div class="newspaper-links"><a class="btn line" href="#newcomer">Впервые на собрании</a></div><div class="newspaper-colophon"><span>Единственное условие для членства — желание бросить пить.</span><span>АА · Приморье</span></div></div></div></section>
 <section id="library" class="library-page" hidden><div class="wrap">
  <div class="library-heading"><div><h2>Литература АА</h2><p>Книги о программе выздоровления и жизни в трезвости. Читайте в браузере или сохраняйте для себя.</p></div></div>
  <nav class="library-tabs" aria-label="Материалы библиотеки"><a href="#library">Книги</a><a href="#journals">Журнал и дайджест</a><a href="#speakers">Спикерские</a></nav>
@@ -148,9 +147,8 @@
  </div>
  <div class="library-journals" id="journals"><h3>Журнал и дайджест</h3><div class="journal-grid book-grid">
   <article class="library-book journal-card"><div class="book-shelf"><div class="book-volume"><img src="library-files/digest.png" alt="Обложка дайджеста журнала АА России" width="400" height="550"></div></div><h4>Дайджест журнала АА России</h4><p>Подборка материалов журнала в одном выпуске.<br>№1 · 2024 год · 16 страниц</p><span class="library-file">PDF · 3,4 МБ</span><div class="library-actions"><a class="btn primary" href="#reader" data-read="digest">Читать</a><a class="btn line" href="library-files/digest.pdf" download>Скачать PDF</a></div></article>
-  <article class="library-book journal-card journal-channel"><div class="book-shelf"><div class="book-volume journal-placeholder" role="img" aria-label="Журнал АА России в Telegram — условная обложка раздела"><span class="journal-cover-top">СОДРУЖЕСТВО · ОПЫТ · НАДЕЖДА</span><strong>Журнал<br>АА России</strong><span class="journal-cover-rule"></span><span class="journal-cover-caption">Материалы журнала<br>в Telegram</span><span class="journal-cover-bottom">АНОНИМНЫЕ АЛКОГОЛИКИ</span></div></div><h4>Журнал АА России</h4><p>Публикации и материалы журнала в Telegram. Внешний источник, указанный на AA25.ru.</p><span class="library-file">Канал журнала · Telegram</span><div class="library-actions"><a class="btn line" href="https://t.me/+ZmYb3eb3ohRmZTQ6" target="_blank" rel="noopener">Открыть журнал ↗</a></div></article>
+  <article class="library-book journal-card journal-channel"><div class="book-shelf"><div class="book-volume journal-placeholder" role="img" aria-label="Журнал АА России в Telegram — условная обложка раздела"><span class="journal-cover-top">СОДРУЖЕСТВО · ОПЫТ · НАДЕЖДА</span><strong>Журнал<br>АА России</strong><span class="journal-cover-rule"></span><span class="journal-cover-caption">Материалы журнала<br>в Telegram</span><span class="journal-cover-bottom">АНОНИМНЫЕ АЛКОГОЛИКИ</span></div></div><h4>Журнал АА России</h4><p>Публикации и материалы журнала в Telegram.</p><span class="library-file">Канал журнала · Telegram</span><div class="library-actions"><a class="btn line" href="https://t.me/+ZmYb3eb3ohRmZTQ6" target="_blank" rel="noopener">Открыть журнал ↗</a></div></article>
  </div></div>
- <p class="library-attribution">Источник файлов: <a href="https://aa25.ru/books/" target="_blank" rel="noopener">AA25.ru — литература</a>. Обложки книг: <a href="https://aa-ru.de/literature/" target="_blank" rel="noopener">русскоязычное сообщество АА</a>. PDF могут относиться к другому изданию. Для Telegram использована условная обложка раздела.</p>
 </div></section>
 <aa-speakers id="speakers" collapsed tabindex="-1" aria-label="Спикерские"></aa-speakers>
 <section id="reader" class="pdf-reader" hidden><div class="wrap"><a class="reader-back" href="#library">← В библиотеку</a><div class="reader-toolbar"><h2 id="reader-title">Чтение</h2><a id="reader-download" href="#" download>Скачать PDF ↓</a></div><iframe id="reader-frame" title="Просмотр PDF" src="about:blank"></iframe><p class="reader-hint">Если просмотр не поддерживается вашим браузером, <a id="reader-original" href="#" target="_blank" rel="noopener">откройте PDF отдельной вкладкой</a> или скачайте файл.</p></div></section>
@@ -176,58 +174,12 @@
   </div>
 </section>
 
-<section id="events">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <h2>События и новости</h2>
-        <p>Семинары, форумы и документы регионального комитета.</p>
-      </div>
-      <a class="btn line small" href="https://aa25.ru/news/" target="_blank" rel="noopener">Все новости</a>
-    </div>
-    <ul class="events" id="events-list"></ul>
-  </div>
-</section>
 
-<section class="committee" id="committee">
-  <div class="wrap">
-    <div class="sec-head"><div><h2>Для комитета</h2><p>Этот блок нужен только для презентации, на рабочем сайте его не будет.</p></div></div>
-    <div class="cgrid">
-      <div>
-        <h3>Что изменилось</h3>
-        <table>
-          <tr><th>Сейчас</th><th>В прототипе</th></tr>
-          <tr><td>Расписание одним текстом</td><td>Фильтры по городу, дню и формату</td></tr>
-          <tr><td>Нужно самому искать сегодняшний день</td><td>Первый экран показывает ближайшие собрания</td></tr>
-          <tr><td>Онлайн-собрания по московскому времени</td><td>Время пересчитано на местное</td></tr>
-          <tr><td>Карта есть у части групп</td><td>Кнопка «Маршрут» у каждой группы</td></tr>
-          <tr><td>Телефоны на отдельной странице</td><td>Кнопка «Позвонить» в шапке на всех экранах</td></tr>
-          <tr><td>Нет раздела для новичка</td><td>Три шага и ответы на первые вопросы</td></tr>
-        </table>
-      </div>
-      <div>
-        <h3>Что это даёт дальше</h3>
-        <ul>
-          <li>Расписание хранится как данные, а не текст. Одна правка на сайте обновляет и сайт, и будущее мобильное приложение.</li>
-          <li>Тот же формат данных использует мировое приложение АА Meeting Guide.</li>
-          <li>Без регистрации, без сбора данных, без рекламы.</li>
-        </ul>
-        <h3 class="committee-subheading">Что нужно от комитета</h3>
-        <ul>
-          <li>Решение: развивать ли сайт в эту сторону.</li>
-          <li>Контактное лицо и доступ к сайту.</li>
-          <li>Проверка расписания каждой группой перед запуском.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
 </main>
 <nav class="mobile-nav" aria-label="Основная навигация"><a href="#home"><span>⌂</span>Главная</a><a href="#schedule"><span>▦</span>Расписание</a><a href="#newcomer"><span>◉</span>Впервые здесь</a><a href="#about"><span>ⓘ</span>Об АА</a><button class="nav-more" id="nav-more" type="button" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Меню</button></nav>
 
 <footer>
   <div class="wrap">
-    <div>Прототип. Данные групп и телефоны сверены с открытыми страницами <a href="https://aa25.ru/" target="_blank" rel="noopener">aa25.ru</a> <span data-verified>15 ноября 2026 года</span> и перед запуском требуют проверки каждой группой.</div>
     <div>Почта содружества: aavladivostock@yandex.ru. Служба переписки АА России: perepiska@rsoaa.ru.</div>
   </div>
 </footer>
@@ -249,17 +201,17 @@
 <script src="assets/scripts/script-1.js?v=20261123a"></script>
 <script src="assets/scripts/contacts.js?v=20261123a" defer></script>
 <script src="assets/scripts/script-2.js?v=20261123a"></script>
-<script src="assets/scripts/script-3.js?v=20261123a"></script>
-<script src="components/speakers/speakers.js?v=20261123b"></script>
-<script src="assets/scripts/script-4.js?v=20261123a"></script><script src="assets/scripts/script-5.js?v=20261130a"></script><script src="assets/scripts/script-6.js?v=20261123a"></script>
+<script src="assets/scripts/script-3.js?v=20261130b"></script>
+<script src="components/speakers/speakers.js?v=20261130b"></script>
+<script src="assets/scripts/script-4.js?v=20261130b"></script><script src="assets/scripts/script-5.js?v=20261130b"></script><script src="assets/scripts/script-6.js?v=20261123a"></script>
 <link rel="stylesheet" href="assets/styles/anim-layer.css?v=20261123a">
 <script src="assets/scripts/anim-layer-js.js?v=20261123a"></script>
 
 <script src="assets/scripts/library-js.js?v=20261123a"></script>
 <link rel="stylesheet" href="assets/styles/reader-mobile.css?v=20261123a">
 <script src="assets/scripts/reader-mobile.js?v=20261123a"></script>
-<link rel="stylesheet" href="assets/styles/offline-fixes.css?v=20261123a">
-<script src="assets/scripts/offline-fixes.js?v=20261123a"></script>
-<link rel="stylesheet" href="assets/styles/about-paper.css?v=20261123a"><script src="assets/scripts/about-paper.js?v=20261123a" defer></script><script src="assets/scripts/news-archive.js?v=20261123a" defer></script>
+<link rel="stylesheet" href="assets/styles/offline-fixes.css?v=20261130b">
+<script src="assets/scripts/offline-fixes.js?v=20261130b"></script>
+<link rel="stylesheet" href="assets/styles/about-paper.css?v=20261123a"><script src="assets/scripts/about-paper.js?v=20261123a" defer></script><script src="assets/scripts/news-archive.js?v=20261130b" defer></script>
 </body>
 </html>
