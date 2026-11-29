@@ -7,7 +7,7 @@ window.ADMIN_SCHEMA = (() => {
   const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 
   return {
-    DAYS, DSHORT,
+    DAYS, DSHORT, FORMAT,
     sections: [
       {
         id: 'news', group: 'Сайт', title: 'Новости и события', file: 'news', path: null, addTop: true,
@@ -30,16 +30,38 @@ window.ADMIN_SCHEMA = (() => {
         ]
       },
       {
-        id: 'groups', group: 'Расписание', title: 'Группы', file: 'schedule', path: 'groups',
-        hint: 'Группу, которая временно не собирается, лучше скрыть, а не удалять.',
+        id: 'groups', group: 'Расписание', title: 'Группы и собрания', file: 'schedule', path: 'groups',
+        hint: 'В карточке группы — город, дни, время, адрес и формат собраний. Группу, которая временно не собирается, лучше скрыть, а не удалять.',
+        filter: {label: 'Город', options: all => [['', 'Все города'], ...all.cities.map(c => [c.name, c.name + ' (' + all.groups.filter(g => g.city === c.name).length + ')'])], match: (r, v) => !v || r.city === v},
         itemTitle: r => r.name || 'Без названия',
-        itemMeta: (r, all) => r.city + ' · собраний: ' + (all.meetings || []).filter(m => m.group === r.id).length + (r.allOpen ? ' · все открытые' : ''),
-        newItem: (all) => ({id: '', name: '', city: (all.cities[0] || {}).name || '', page: '', map: '', allOpen: false, tags: [], onlineNote: '', hidden: false}),
+        itemMeta: (r, all) => { const ms = (all.meetings || []).filter(m => m.group === r.id).sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)); const ad = [...new Set(ms.map(m => m.address).filter(Boolean))].map(id => addrName(all, id)); return r.city + ' · ' + (ms.length ? ms.map(m => DSHORT[m.day] + ' ' + m.time + (m.format === 'online' ? ' онлайн' : m.format === 'hybrid' ? ' +онлайн' : '')).join(', ') : 'нет собраний') + (ad.length ? ' · ' + ad.join('; ') : '') + (r.allOpen ? ' · все открытые' : ''); },
+        newItem: (all, filterValue) => ({id: '', name: '', city: filterValue || (all.cities[0] || {}).name || '', page: '', map: '', allOpen: false, tags: [], onlineNote: '', hidden: false}),
+        related: {
+          key: '_meetings',
+          load: (rec, all) => (all.meetings || []).filter(m => m.group === rec.id).sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)).map(m => ({...m})),
+          apply: (next, rec, oldId, rows) => {
+            next.addresses = next.addresses || [];
+            const out = rows.map(m => {
+              const x = {...m}; delete x._newAddress; delete x._newEntrance;
+              if (x.address === '__new') {
+                const text = (m._newAddress || '').trim();
+                const same = next.addresses.find(a => a.address.trim().toLowerCase() === text.toLowerCase());
+                if (same) x.address = same.id;
+                else { const id = 'a-' + hex(3); next.addresses.push({id, address: text, entrance: (m._newEntrance || '').trim()}); x.address = id; m.address = id; m._newAddress = ''; }
+              }
+              if (x.format === 'in') { x.link = ''; x.platform = ''; }
+              x.group = rec.id; return x;
+            });
+            next.meetings = next.meetings.filter(m => m.group !== oldId && m.group !== rec.id).concat(out);
+          },
+          check: rows => { for (const m of rows) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(m.time || '')) return 'Время собрания — в формате ЧЧ:ММ.'; if (m.format !== 'online' && !m.address) return 'У очного собрания нужен адрес (или выберите формат «Онлайн»).'; if (m.address === '__new' && !(m._newAddress || '').trim()) return 'Впишите новый адрес.'; if (m.format !== 'in' && !m.link) return 'У онлайн-собрания нужна ссылка для подключения.'; } return ''; }
+        },
         idFrom: 'name',
         onDelete: (r, all) => { const n = all.meetings.filter(m => m.group === r.id).length; return {confirm: n ? `Удалить группу «${r.name}» и её собрания (${n})? Лучше скрыть группу — тогда её можно вернуть.` : `Удалить группу «${r.name}»?`, apply: () => { all.meetings = all.meetings.filter(m => m.group !== r.id); }}; },
         fields: [
           {key: 'name', label: 'Название группы', type: 'text', required: true},
-          {key: 'city', label: 'Город', type: 'select', required: true, options: all => all.cities.map(c => [c.name, c.name])},
+          {key: 'city', label: 'Город', type: 'select', required: true, options: all => all.cities.map(c => [c.name, c.name]), help: 'Нового города нет в списке? Добавьте его в разделе «Города».'},
+          {key: '_meetings', label: 'Собрания', type: 'meetings', help: 'Время — по Владивостоку. Собрание длится час. Каждое собрание недели — отдельной строкой.'},
           {key: 'allOpen', label: 'Все собрания открытые', type: 'checkbox', help: 'Если не отмечено, собрания считаются закрытыми (кроме тех, где в примечании сказано иначе).'},
           {key: 'tags', label: 'Метки', type: 'tags', help: 'Через запятую. Например: женская.'},
           {key: 'onlineNote', label: 'Пометка для онлайн-собраний', type: 'text', help: 'Например: временно только онлайн.'},
@@ -50,7 +72,7 @@ window.ADMIN_SCHEMA = (() => {
         ]
       },
       {
-        id: 'meetings', group: 'Расписание', title: 'Собрания', file: 'schedule', path: 'meetings',
+        id: 'meetings', group: 'Расписание', title: 'Все собрания списком', file: 'schedule', path: 'meetings',
         hint: 'Время — по Владивостоку. Собрание длится час.',
         filter: {label: 'Группа', options: all => [['', 'Все группы'], ...all.groups.map(g => [g.id, g.name + ' · ' + g.city])], match: (r, v) => !v || r.group === v},
         sort: (a, b, all) => groupName(all, a.group).localeCompare(groupName(all, b.group), 'ru') || a.day - b.day || a.time.localeCompare(b.time),
@@ -81,7 +103,9 @@ window.ADMIN_SCHEMA = (() => {
       },
       {
         id: 'cities', group: 'Расписание', title: 'Города', file: 'schedule', path: 'cities',
-        itemTitle: r => r.name, itemMeta: (r, all) => 'Групп: ' + all.groups.filter(g => g.city === r.name).length,
+        hint: 'Чтобы изменить группы, время и адреса города — нажмите «Группы».',
+        itemTitle: r => r.name, itemMeta: (r, all) => { const g = all.groups.filter(x => x.city === r.name); return g.length ? 'Групп: ' + g.length + ' — ' + g.map(x => x.name).join(', ') : 'Групп нет'; },
+        rowLink: r => ['Группы', '#groups/' + encodeURIComponent(r.name)],
         newItem: () => ({name: '', in: ''}),
         onDelete: (r, all) => { const n = all.groups.filter(g => g.city === r.name).length; return n ? {block: `В городе есть группы (${n}). Сначала перенесите или удалите их.`} : {confirm: `Удалить город «${r.name}»?`}; },
         fields: [

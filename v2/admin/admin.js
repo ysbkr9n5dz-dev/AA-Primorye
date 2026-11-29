@@ -78,8 +78,8 @@ const listOf = (s, data) => s.path ? data[s.path] : data;
 
 async function route() {
   document.body.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false');
-  const id = location.hash.slice(1) || 'news';
-  editing = null; search = ''; filterValue = '';
+  const [id, arg] = (location.hash.slice(1) || 'news').split('/');
+  editing = null; search = ''; filterValue = arg ? decodeURIComponent(arg) : '';
   if (id === 'settings') { current = null; buildNav(); return renderSettings(); }
   current = S.sections.find(s => s.id === id) || S.sections[0];
   buildNav();
@@ -117,6 +117,7 @@ function renderList() {
         actions.append(el('button', {type: 'button', class: 'icon', 'aria-label': 'Выше', title: 'Выше', disabled: i === 0, onclick: () => move(i, -1)}, '↑'),
                        el('button', {type: 'button', class: 'icon', 'aria-label': 'Ниже', title: 'Ниже', disabled: i === list.length - 1, onclick: () => move(i, 1)}, '↓'));
       }
+      if (s.rowLink) { const [t, href] = s.rowLink(r, all); actions.append(el('a', {class: 'btn-link', href}, t)); }
       if ('hidden' in r) actions.append(el('button', {type: 'button', class: 'line', onclick: () => toggleHidden(i)}, r.hidden ? 'Показать' : 'Скрыть'));
       actions.append(el('button', {type: 'button', class: 'line', onclick: () => openEditor(i)}, 'Изменить'),
                      el('button', {type: 'button', class: 'line danger', onclick: () => remove(i)}, 'Удалить'));
@@ -163,6 +164,8 @@ function openEditor(index) {
   const s = current, all = files[s.file].data, list = listOf(s, all);
   const isNew = index < 0;
   const rec = isNew ? s.newItem(all, filterValue) : clone(list[index]);
+  const oldId = rec.id;
+  if (s.related) rec[s.related.key] = isNew ? [] : s.related.load(rec, all);
   editing = {index, rec};
   const form = el('form', {class: 'editor', novalidate: true});
   const err = el('p', {class: 'error', role: 'alert', hidden: true});
@@ -211,6 +214,7 @@ function openEditor(index) {
       case 'slug': input = el('input', {id, type: 'text', value: v || '', readonly: !isNew && f.readonlyAfterCreate, pattern: '[a-z0-9-]+', oninput: () => set(input.value)}); break;
       case 'times': input = timesEditor(id, v || [], val => set(val)); break;
       case 'upload': input = uploader(id, f, v || '', val => set(val, true)); break;
+      case 'meetings': input = meetingsEditor(id, v || [], all, val => set(val)); break;
       default: input = el('input', {id, type: f.type === 'url' ? 'url' : 'text', value: v ?? '', inputmode: f.type === 'url' ? 'url' : null, oninput: () => set(input.value)});
     }
     wrap.append(label, input);
@@ -239,9 +243,16 @@ function openEditor(index) {
       if ((f.required || (f.requiredIf && f.requiredIf(rec))) && empty) { err.textContent = `Заполните поле «${f.label}».`; err.hidden = false; const n = $('#f-' + f.key, form); if (n) n.focus(); return; }
       if (f.type === 'time' && v && !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) { err.textContent = 'Время в формате ЧЧ:ММ.'; err.hidden = false; return; }
     }
+    let rows = null;
+    if (s.related) {
+      rows = rec[s.related.key] || [];
+      const bad = s.related.check ? s.related.check(rows) : '';
+      if (bad) { err.textContent = bad; err.hidden = false; return; }
+    }
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     const title = s.itemTitle(rec, all);
-    const ok = await commit(next => { const l = listOf(s, next); if (isNew) { s.addTop ? l.unshift(rec) : l.push(rec); } else l[index] = rec; }, (isNew ? 'добавлено: ' : 'изменено: ') + title);
+    const save = clone(rec); if (s.related) delete save[s.related.key];
+    const ok = await commit(next => { const l = listOf(s, next); if (isNew) { s.addTop ? l.unshift(save) : l.push(save); } else l[index] = save; if (s.related) s.related.apply(next, save, oldId, clone(rows)); }, (isNew ? 'добавлено: ' : 'изменено: ') + title);
     btn.disabled = false;
     if (ok) renderList();
   });
@@ -256,6 +267,54 @@ function timesEditor(id, value, onChange) {
       el('div', {class: 'days'}, ...S.DSHORT.slice(1).map((d, k) => el('button', {type: 'button', class: 'day', 'aria-pressed': String(r.days.includes(k + 1)), onclick: e => { const n = k + 1; r.days = r.days.includes(n) ? r.days.filter(x => x !== n) : [...r.days, n].sort(); e.target.setAttribute('aria-pressed', String(r.days.includes(n))); onChange(clone(rows)); }}, d))),
       el('button', {type: 'button', class: 'icon', 'aria-label': 'Убрать это время', onclick: () => { rows.splice(i, 1); draw(); onChange(clone(rows)); }}, '×'))),
       el('button', {type: 'button', class: 'line small', onclick: () => { rows.push({time: '19:00', days: [1, 2, 3, 4, 5, 6, 7]}); draw(); onChange(clone(rows)); }}, '+ Добавить время'));
+  }
+  draw();
+  return box;
+}
+
+/* Собрания внутри карточки группы: день, время, формат, адрес (или новый адрес), ссылка, примечание */
+function meetingsEditor(id, value, all, onChange) {
+  const rows = clone(value);
+  const box = el('div', {class: 'meetings', id});
+  const emit = () => onChange(clone(rows));
+  function draw() {
+    box.replaceChildren(...rows.map((m, i) => {
+      const n = i + 1, p = 'm' + i + '-';
+      const lab = (forId, text) => el('label', {for: forId}, text);
+      const day = el('select', {id: p + 'day', onchange: () => { m.day = Number(day.value); emit(); }}, ...S.DAYS.map(([v, t]) => el('option', {value: v, selected: v === m.day}, t)));
+      const time = el('input', {id: p + 'time', type: 'time', step: 300, value: m.time || '', onchange: () => { m.time = time.value; emit(); }});
+      const fmt = el('select', {id: p + 'fmt', onchange: () => { m.format = fmt.value; emit(); draw(); }}, ...S.FORMAT.map(([v, t]) => el('option', {value: v, selected: v === (m.format || 'in')}, t)));
+      const addr = el('select', {id: p + 'addr', onchange: () => { m.address = addr.value; emit(); draw(); }},
+        el('option', {value: '', selected: !m.address}, m.format === 'online' ? '— без адреса (онлайн) —' : '— выберите адрес —'),
+        ...(all.addresses || []).map(a => el('option', {value: a.id, selected: a.id === m.address}, a.address)),
+        el('option', {value: '__new', selected: m.address === '__new'}, '+ Новый адрес…'));
+      const cells = [
+        el('div', {class: 'mf'}, lab(p + 'day', 'День'), day),
+        el('div', {class: 'mf'}, lab(p + 'time', 'Начало'), time),
+        el('div', {class: 'mf'}, lab(p + 'fmt', 'Формат'), fmt),
+        el('div', {class: 'mf wide'}, lab(p + 'addr', 'Адрес'), addr)
+      ];
+      if (m.address === '__new') {
+        const na = el('input', {id: p + 'na', type: 'text', value: m._newAddress || '', placeholder: 'ул. Ленина, 22, Дом культуры, 1 этаж', oninput: () => { m._newAddress = na.value; emit(); }});
+        const ne = el('input', {id: p + 'ne', type: 'text', value: m._newEntrance || '', placeholder: 'Например: вход со двора', oninput: () => { m._newEntrance = ne.value; emit(); }});
+        cells.push(el('div', {class: 'mf wide'}, lab(p + 'na', 'Новый адрес'), na), el('div', {class: 'mf wide'}, lab(p + 'ne', 'Как найти вход'), ne));
+      }
+      if (m.format && m.format !== 'in') {
+        const link = el('input', {id: p + 'link', type: 'url', inputmode: 'url', value: m.link || '', placeholder: 'https://…', oninput: () => { m.link = link.value.trim(); emit(); }});
+        const plat = el('input', {id: p + 'plat', type: 'text', value: m.platform || '', placeholder: 'Zoom, MAX, Телемост…', oninput: () => { m.platform = plat.value; emit(); }});
+        cells.push(el('div', {class: 'mf wide'}, lab(p + 'link', 'Ссылка для подключения'), link), el('div', {class: 'mf'}, lab(p + 'plat', 'Платформа'), plat));
+      }
+      const note = el('input', {id: p + 'note', type: 'text', value: m.note || '', placeholder: 'Например: последняя суббота месяца — открытое', oninput: () => { m.note = note.value; emit(); }});
+      cells.push(el('div', {class: 'mf wide'}, lab(p + 'note', 'Примечание'), note));
+      return el('fieldset', {class: 'meeting'},
+        el('legend', {}, 'Собрание ' + n),
+        el('div', {class: 'meeting-grid'}, ...cells),
+        el('div', {class: 'meeting-actions'},
+          el('button', {type: 'button', class: 'line small', onclick: () => { rows.splice(i + 1, 0, {...clone(m), _newAddress: m._newAddress || ''}); emit(); draw(); }}, 'Повторить'),
+          el('button', {type: 'button', class: 'line small danger', onclick: () => { rows.splice(i, 1); emit(); draw(); }}, 'Удалить собрание')));
+    }),
+    rows.length ? '' : el('p', {class: 'help'}, 'Собраний пока нет.'),
+    el('button', {type: 'button', class: 'line small', onclick: () => { const last = rows[rows.length - 1]; rows.push(last ? {...clone(last), day: last.day % 7 + 1, note: ''} : {group: '', day: 1, time: '19:00', address: '', format: 'in', link: '', platform: '', note: ''}); emit(); draw(); }}, '+ Добавить собрание'));
   }
   draw();
   return box;

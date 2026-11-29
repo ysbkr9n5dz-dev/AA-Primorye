@@ -65,6 +65,7 @@ input[readonly]{background:#eef1f6;color:var(--muted)}
 .items.compact .item{padding:8px 12px}
 .empty{padding:14px}
 
+a.btn-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--blue);border-radius:6px;text-decoration:none;font-weight:600}
 /* форма */
 .crumb{margin:0 0 6px;font-size:15px}
 .fields{display:grid;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
@@ -90,7 +91,16 @@ input[readonly]{background:#eef1f6;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 18px;border-radius:8px;max-width:min(560px,calc(100% - 24px));box-shadow:0 8px 24px #0003;z-index:20}
 .toast.bad{background:var(--danger)}
 
+.meetings{display:grid;gap:12px}
+.meeting{border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px;margin:0;background:#fafbfd}
+.meeting legend{font-weight:600;padding:0 6px;color:var(--blue)}
+.meeting-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mf{display:grid;gap:4px;min-width:0}
+.mf.wide{grid-column:1/-1}
+.mf label{font-size:14px;color:var(--muted)}
+.meeting-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 @media (max-width:820px){
+  .meeting-grid{grid-template-columns:1fr 1fr}
   .top{padding:8px 12px;gap:10px}
   .brand span{display:none}
   .who span{display:none}
