@@ -140,6 +140,12 @@ function renderDays(){
 }
 
 /* ---------- ОНЛАЙН ---------- */
+/* Дни недели коротко: «каждый день», «Пн–Пт», «Сб и Вс», «Пн, Ср, Пт» */
+function daysText(list){
+  const d=[...new Set(list)].sort((a,b)=>a-b);if(d.length===7)return "каждый день";
+  const parts=[];for(let i=0;i<d.length;){let j=i;while(j+1<d.length&&d[j+1]===d[j]+1)j++;parts.push(j-i>=2?DSHORT[d[i]]+"–"+DSHORT[d[j]]:d.slice(i,j+1).map(x=>DSHORT[x]).join(", "));i=j+1}
+  return parts.join(", ").replace(/, ([^,]+)$/,d.length===2?" и $1":", $1");
+}
 function renderOnline(){
   const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const toVl=(t,tz)=>{const[h,m]=t.split(":").map(Number);const u=new Date();
@@ -155,13 +161,17 @@ function renderOnline(){
     if(o.everyHours){const step=o.everyHours,off=TZ_OFFSET[o.tz]??VL_OFFSET,u=new Date();const h=(u.getUTCHours()+off)%24;let n=h+1;while(n%step)n++;
       when=(when?when+"; ":"")+`каждые ${step} часа, ближайшие: `+[0,1,2].map(k=>toVl(pad((n+k*step)%24)+":00",o.tz)).join(", ");if(!big)big="Круглосуточно"}
     if(!big){const times=[...new Set((o.times||[]).map(x=>toVl(x.time,o.tz)))].sort();big=times.join(" и ")}
+    if(!when&&!o.everyHours&&(o.times||[]).length){
+      const off=TZ_OFFSET[o.tz]??VL_OFFSET,rows=o.times.map(x=>{const h=+x.time.split(":")[0],next=h-off+VL_OFFSET>=24;return{t:toVl(x.time,o.tz),days:(x.days||[]).map(d=>next?d%7+1:d)}});
+      when=rows.every(r=>new Set(r.days).size===7)?"каждый день":rows.map(r=>daysText(r.days)+" в "+r.t).join("; ");
+    }
     return card(o.name,big,when,[where(o.platform),o.access].filter(Boolean).join(", "),o.link)});
   // группы, у которых есть онлайн-собрания (очно и онлайн или только онлайн)
   const seen=new Map();
   M.filter(m=>(m.type==="online"||m.type==="hybrid")&&m.grp.city!=="Онлайн").forEach(m=>{const k=m.g+"|"+m.t+"|"+m.type+"|"+(m.link||"");if(!seen.has(k))seen.set(k,{m,days:[]});seen.get(k).days.push(m.d)});
   [...seen.values()].sort((a,b)=>Math.min(...a.days)-Math.min(...b.days)||mins(a.m.t)-mins(b.m.t)).forEach(({m,days})=>{
     const g=m.grp,title=g.name+(g.city!=="Владивосток"?", "+g.city:"")+((g.tags||[]).includes("женская")?", женская группа":"");
-    const dayText=[...new Set(days)].sort().map(d=>DSHORT[d]).join(" и ");
+    const dayText=daysText(days).replace(/^к/,"К");
     const when=m.type==="hybrid"?"время владивостокское, одновременно с очным собранием":"время владивостокское"+(g.onlineNote?"; "+esc(g.onlineNote):"");
     cards.push(card(title,dayText+", "+m.t,when,where(m.plat||"онлайн"),m.link));
   });
@@ -184,7 +194,8 @@ function openGroup(id){
   byDay.forEach((items,day)=>{
     const row=document.createElement('li'),label=document.createElement('span'),content=document.createElement('div');label.className='group-day';label.textContent=DAYS[day];
     const times=document.createElement('div');times.className='group-times';
-    [...new Set(items.map(m=>m.t))].forEach(time=>{const span=document.createElement('span');span.textContent=time+'–'+fmt(mins(time)+60);times.append(span)});
+    const byTime=new Map();items.forEach(m=>{if(!byTime.has(m.t))byTime.set(m.t,m.type)});
+    byTime.forEach((type,time)=>{const span=document.createElement('span');span.textContent=time+'–'+fmt(mins(time)+60);if(type==='online'||type==='hybrid'){const tag=document.createElement('small');tag.className='group-format';tag.textContent=type==='online'?'онлайн':'очно и онлайн';span.append(tag)}times.append(span)});
     content.append(times);
     const notes=[...new Set(items.map(m=>m.note).filter(note=>note&&!note.includes('по Москве. ID')))];
     notes.forEach(note=>{const text=document.createElement('small');text.className='group-rule';text.textContent=note;content.append(text)});
