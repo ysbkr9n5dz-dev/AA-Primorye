@@ -40,7 +40,7 @@
      const commit=()=>{
        quotePage.replaceChildren();body.replaceChildren(fragment);arrangePages();
        document.querySelector('#reading-day-number').textContent=String(d).padStart(2,'0');document.querySelector('#reading-month-name').textContent=months[m-1];document.querySelector('#reading-year-number').textContent=y;
-       source.href=post.link;status.textContent=label;
+       source.href=post.link||'#daily';source.hidden=!post.link;status.textContent=label;
      };
      (window.BookAnim?window.BookAnim.turn(commit,displayed?(value>displayed?1:-1):0):commit());
      displayed=value;
