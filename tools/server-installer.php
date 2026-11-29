@@ -144,6 +144,12 @@ try {
         foreach (array_slice(private_read('log', []), 0, 10) as $r) out('журнал: ' . json_encode($r, JSON_UNESCAPED_UNICODE));
         break;
 
+    case 'readings':
+        define('AA_CRON_OK', true);
+        if (!defined('STDERR')) define('STDERR', fopen('php://output', 'w'));
+        require $dest . '/admin/cron.php';
+        break;
+
     case 'update':
         // Обновить сам установщик из репозитория
         $tmp = __FILE__ . '.new';
