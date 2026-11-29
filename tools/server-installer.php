@@ -137,6 +137,13 @@ try {
         out('Ключ настройки удалён. Создание пользователей через браузер закрыто.');
         break;
 
+    case 'status':
+        require $dest . '/admin/lib.php';
+        out('Пользователи: ' . (implode(', ', array_keys(users())) ?: 'нет'));
+        out('Ключ настройки: ' . (config()['setup_key'] !== '' ? 'включён' : 'выключен'));
+        foreach (array_slice(private_read('log', []), 0, 10) as $r) out('журнал: ' . json_encode($r, JSON_UNESCAPED_UNICODE));
+        break;
+
     case 'update':
         // Обновить сам установщик из репозитория
         $tmp = __FILE__ . '.new';
