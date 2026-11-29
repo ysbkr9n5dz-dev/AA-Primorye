@@ -16,7 +16,7 @@ $csrf = htmlspecialchars($_SESSION['csrf'], ENT_QUOTES);
 <meta name="csrf" content="<?= $csrf ?>">
 <title>Админка · АА Приморья</title>
 <link rel="icon" href="../favicon.ico">
-<link rel="stylesheet" href="admin.css?v=<?= ADMIN_VERSION ?>">
+<link rel="stylesheet" href="admin.css?v=<?= ADMIN_VERSION . '.' . filemtime(__DIR__ . '/admin.js') ?>">
 </head>
 <body>
 <?php if (!$logged): ?>
@@ -37,7 +37,7 @@ $csrf = htmlspecialchars($_SESSION['csrf'], ENT_QUOTES);
 <?php else: ?>
 <div id="app" data-user="<?= htmlspecialchars($user, ENT_QUOTES) ?>" data-name="<?= htmlspecialchars(users()[$user]['name'] ?? $user, ENT_QUOTES) ?>"></div>
 <?php endif; ?>
-<script src="schema.js?v=<?= ADMIN_VERSION ?>"></script>
-<script src="admin.js?v=<?= ADMIN_VERSION ?>"></script>
+<script src="schema.js?v=<?= ADMIN_VERSION . '.' . filemtime(__DIR__ . '/admin.js') ?>"></script>
+<script src="admin.js?v=<?= ADMIN_VERSION . '.' . filemtime(__DIR__ . '/admin.js') ?>"></script>
 </body>
 </html>

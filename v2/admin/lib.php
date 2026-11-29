@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-const ADMIN_VERSION = '1.0';
+const ADMIN_VERSION = '1.1';
 define('SITE_DIR', dirname(__DIR__));
 define('CONTENT_DIR', SITE_DIR . '/content');
 define('MEDIA_DIR', SITE_DIR . '/media');
