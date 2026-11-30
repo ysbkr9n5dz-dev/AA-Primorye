@@ -16,8 +16,39 @@ if (strlen($key) < 16 || !hash_equals($key, (string)($_GET['k'] ?? ''))) { http_
 
 const REPO_ZIP = 'https://codeload.github.com/ysbkr9n5dz-dev/AA-Primorye/zip/refs/heads/main';
 $root = __DIR__;                 // public_html сайта aa25.ru
-$dest = $root . '/v2';
-$uploads = $root . '/wp-content/uploads';
+$live = is_file($root . '/.aa-site');                       // сайт уже переехал в корень
+$dest = $live ? $root : $root . '/v2';
+$uploads = is_dir($root . '/wp-content/uploads') ? $root . '/wp-content/uploads' : $root . '/_wp_old/wp-content/uploads';
+$backups = dirname($root) . '/backups';                     // вне public_html — снаружи недоступно
+@ignore_user_abort(true);
+const DENY = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n";
+
+/* .htaccess корня после переезда: зеркала → aa25.ru, старые адреса WordPress → разделы нового сайта */
+function live_htaccess(): string {
+    $r = ["Options -Indexes", "DirectoryIndex index.html", "<IfModule mod_rewrite.c>", "RewriteEngine On",
+        "RewriteCond %{HTTP_HOST} ^(www\\.)?aaprim\\.ru$ [NC,OR]", "RewriteCond %{HTTP_HOST} ^www\\.aa25\\.ru$ [NC]", "RewriteRule ^(.*)$ https://aa25.ru/$1 [R=301,L]",
+        "RewriteRule ^_wp_old(/|$) - [F,L]",
+        "RewriteRule ^(wp-admin|wp-login\\.php|xmlrpc\\.php|wp-json|wp-includes)(/|$) - [G,L]"];
+    foreach (['12-09-2026' => 'n2678', '28102025-2' => 'n2512', '23092025-2' => 'n2413', '01072025-2' => 'n2475', '02092024-2' => 'n2461', '01092024-2' => 'n2447'] as $slug => $id)
+        $r[] = "RewriteRule ^news/$slug/?$ /?news=$id [R=301,L]";
+    foreach (['transformation' => 'preo', 'yourway' => 'path', 'ourdistrict' => 'nash', 'prim' => 'prim', 'funnyguys' => 'fun', 'secondary' => 'vtor', 'joy' => 'joy', 'briz' => 'briz', 'ussureshen' => 'resh', 'pier611' => 'pier', 'vostok' => 'vost'] as $slug => $id)
+        $r[] = "RewriteRule ^$slug/?$ /?group=$id [R=301,L]";
+    foreach (['news' => 'calendar', 'books' => 'library', 'speaker' => 'speakers', 'cont' => 'phones', 'info' => 'newcomer', 'podhod' => 'newcomer', 'closedgroup' => 'newcomer', 'opengroup' => 'newcomer', 'al-anon' => 'newcomer', 'group' => 'schedule', 'exit' => 'schedule', 'pier_olga' => 'schedule'] as $slug => $hash)
+        $r[] = "RewriteRule ^$slug(/.*)?$ /#$hash [R=301,NE,L]";
+    $r[] = "RewriteRule ^\\d{4}/\\d{2}/\\d{2}/ /#daily [R=301,NE,L]";
+    $r[] = "RewriteRule ^(feed|category|tag|author|comments)(/|$) / [R=301,L]";
+    $r[] = "RewriteCond %{DOCUMENT_ROOT}/media/aa25/$1 -f";
+    $r[] = "RewriteRule ^wp-content/uploads/(.*)$ /media/aa25/$1 [R=301,L]";
+    $r[] = "</IfModule>";
+    return implode("\n", $r) . "\n";
+}
+function wp_db(string $root): array {
+    $cfg = (string)(@file_get_contents($root . '/wp-config.php') ?: @file_get_contents($root . '/_wp_old/wp-config.php') ?: @file_get_contents(dirname($root) . '/wp-config.php'));
+    $c = [];
+    foreach (['DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST'] as $k) { preg_match("/define\\(\\s*['\"]" . $k . "['\"]\\s*,\\s*['\"](.*?)['\"]\\s*\\)/", $cfg, $m); $c[$k] = $m[1] ?? ''; }
+    if ($c['DB_NAME'] === '') throw new RuntimeException('Не найден wp-config.php');
+    return $c;
+}
 $keep = ['content/', 'media/', 'admin/private/'];   // при обновлении не трогаем данные, файлы и пароли
 
 function out(string $s): void { echo $s, "\n"; @ob_flush(); @flush(); }
@@ -80,13 +111,13 @@ try {
         }
         $z->close(); @unlink($zip);
         foreach (['content', 'media', 'admin/private'] as $d) @mkdir($dest . '/' . $d, $d === 'admin/private' ? 0750 : 0755, true);
-        // Не индексировать v2 поисковиками, не показывать списки папок
-        file_put_contents($dest . '/.htaccess', "Options -Indexes\n<IfModule mod_headers.c>\nHeader set X-Robots-Tag \"noindex, nofollow\"\n</IfModule>\n<IfModule mod_rewrite.c>\nRewriteEngine Off\n</IfModule>\n");
+        // v2 (до переезда): не индексировать. Корень (после): перенаправления старых адресов
+        file_put_contents($dest . '/.htaccess', $live ? live_htaccess() : "Options -Indexes\n<IfModule mod_headers.c>\nHeader set X-Robots-Tag \"noindex, nofollow\"\n</IfModule>\n<IfModule mod_rewrite.c>\nRewriteEngine Off\n</IfModule>\n");
         // Закрытые данные админки — никому снаружи
         file_put_contents($dest . '/admin/private/.htaccess', "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
         // В папке загрузок PHP не исполняется
         file_put_contents($dest . '/media/.htaccess', "<FilesMatch \"\\.(php|phtml|phar|pl|py|cgi|sh)$\">\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n</FilesMatch>\n");
-        out('.htaccess: noindex для v2, закрыт admin/private, запрещён PHP в media.');
+        out($live ? '.htaccess корня: перенаправления старых адресов, закрыт admin/private, запрещён PHP в media.' : '.htaccess: noindex для v2, закрыт admin/private, запрещён PHP в media.');
         out("Записано файлов: $n" . ($skipped ? ", сохранены как были (данные/файлы/пароли): $skipped" : ''));
         out($fresh ? 'Первая установка.' : 'Обновление кода, данные не тронуты.');
         break;
@@ -223,6 +254,106 @@ try {
             fetch('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/media/' . $rel, $dest . '/media/' . $rel);
             out('загружен: media/' . $rel . ' (' . round(filesize($dest . '/media/' . $rel) / 1024) . ' КБ)');
         }
+        break;
+
+    case 'backup':
+        // Резервная копия старого сайта: файлы WordPress (без v2 и без самого архива) + база данных + данные v2
+        @mkdir($backups, 0700, true);
+        $stamp = date('Ymd-Hi');
+        // 1. База
+        $c = wp_db($root);
+        $db = @new mysqli($c['DB_HOST'], $c['DB_USER'], $c['DB_PASSWORD'], $c['DB_NAME']);
+        if ($db->connect_errno) throw new RuntimeException('База не открылась: ' . $db->connect_error);
+        $db->set_charset('utf8mb4');
+        $sqlf = "$backups/aa25-db-$stamp.sql.gz"; $gz = gzopen($sqlf, 'wb6');
+        gzwrite($gz, "-- База WordPress aa25.ru, " . date('c') . "\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
+        $tables = $db->query('SHOW TABLES'); $nt = 0; $nr = 0;
+        while ($t = $tables->fetch_row()) {
+            $t = $t[0]; $nt++;
+            $cr = $db->query("SHOW CREATE TABLE `$t`")->fetch_row();
+            gzwrite($gz, "\nDROP TABLE IF EXISTS `$t`;\n" . $cr[1] . ";\n");
+            $res = $db->query("SELECT * FROM `$t`", MYSQLI_USE_RESULT);
+            while ($row = $res->fetch_row()) {
+                $vals = array_map(fn($v) => $v === null ? 'NULL' : "'" . $db->real_escape_string((string)$v) . "'", $row);
+                gzwrite($gz, "INSERT INTO `$t` VALUES (" . implode(',', $vals) . ");\n"); $nr++;
+            }
+            $res->free();
+        }
+        gzwrite($gz, "SET FOREIGN_KEY_CHECKS=1;\n"); gzclose($gz);
+        out("База: $nt таблиц, $nr строк → " . basename($sqlf) . ' (' . round(filesize($sqlf) / 1048576, 1) . ' МБ)');
+        // 2. Файлы WordPress
+        $zf = "$backups/aa25-files-$stamp.zip"; $z = new ZipArchive();
+        if ($z->open($zf, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) throw new RuntimeException('Не создать архив');
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
+        $nf = 0; $sz = 0;
+        foreach ($it as $f) {
+            $rel = substr($f->getPathname(), strlen($root) + 1);
+            if (preg_match('#^(v2|_wp_old)(/|$)#', $rel) || str_starts_with($rel, 'aa-installer-')) continue;
+            if ($f->isDir()) { $z->addEmptyDir($rel); continue; }
+            $z->addFile($f->getPathname(), $rel); $z->setCompressionName($rel, preg_match('/\.(mp3|m4a|jpe?g|png|gif|webp|zip|gz|pdf|mp4)$/i', $rel) ? ZipArchive::CM_STORE : ZipArchive::CM_DEFLATE);
+            $nf++; $sz += $f->getSize();
+        }
+        $z->close();
+        out("Файлы WordPress: $nf файлов, " . round($sz / 1073741824, 2) . ' ГБ → ' . basename($zf) . ' (' . round(filesize($zf) / 1073741824, 2) . ' ГБ)');
+        // 3. Данные нового сайта (без медиа — оно в архиве WordPress и в v2/media)
+        if (is_dir($dest . '/content')) {
+            $df = "$backups/aa25-v2data-$stamp.zip"; $z = new ZipArchive(); $z->open($df, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+            foreach (['content', 'admin/private'] as $d) foreach (glob($dest . "/$d/*") ?: [] as $f) if (is_file($f)) $z->addFile($f, "$d/" . basename($f));
+            $z->close(); out('Данные нового сайта → ' . basename($df) . ' (' . round(filesize($df) / 1024) . ' КБ)');
+        }
+        out('Готово. Список: a=backups');
+        break;
+
+    case 'backups':
+        foreach (glob($backups . '/*') ?: [] as $f) out(basename($f) . "\t" . round(filesize($f) / 1048576, 1) . ' МБ');
+        break;
+
+    case 'download':
+        $f = basename((string)($_GET['f'] ?? ''));
+        $path = $backups . '/' . $f;
+        if ($f === '' || !is_file($path)) { http_response_code(404); exit("Нет файла\n"); }
+        while (ob_get_level()) ob_end_clean();
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . $f . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path); exit;
+
+    case 'golive':
+        // Переезд: WordPress → закрытая папка _wp_old, сайт из v2 → корень. Откат: a=rollback
+        if ($live) throw new RuntimeException('Сайт уже в корне');
+        if (!glob($backups . '/aa25-db-*.sql.gz') || !glob($backups . '/aa25-files-*.zip')) throw new RuntimeException('Сначала резервная копия (a=backup)');
+        if (!is_dir($root . '/v2/admin')) throw new RuntimeException('Нет папки v2');
+        $old = $root . '/_wp_old'; @mkdir($old, 0750);
+        $keepRoot = ['v2', '_wp_old', 'cgi-bin', '.well-known', basename(__FILE__)];
+        $movedOld = [];
+        foreach (scandir($root) as $e) {
+            if ($e === '.' || $e === '..' || in_array($e, $keepRoot, true) || preg_match('/^yandex_[0-9a-f]+\.html$/', $e)) continue;
+            if (!rename("$root/$e", "$old/$e")) throw new RuntimeException("Не перенести $e");
+            $movedOld[] = $e;
+        }
+        file_put_contents("$old/.moved.json", json_encode($movedOld));
+        $movedNew = [];
+        foreach (scandir($root . '/v2') as $e) {
+            if ($e === '.' || $e === '..') continue;
+            if (file_exists("$root/$e")) throw new RuntimeException("В корне уже есть $e");
+            rename("$root/v2/$e", "$root/$e"); $movedNew[] = $e;
+        }
+        @rmdir($root . '/v2');
+        file_put_contents($root . '/.aa-site', json_encode($movedNew));
+        file_put_contents($root . '/.htaccess', live_htaccess());
+        out('WordPress перенесён в закрытую папку _wp_old: ' . count($movedOld) . ' элементов.');
+        out('Новый сайт в корне: ' . count($movedNew) . ' элементов. .htaccess с перенаправлениями записан.');
+        break;
+
+    case 'rollback':
+        if (!$live) throw new RuntimeException('Сайт не в корне — откатывать нечего');
+        $new = json_decode((string)file_get_contents($root . '/.aa-site'), true) ?: [];
+        @mkdir($root . '/v2', 0755);
+        foreach ($new as $e) if (file_exists("$root/$e")) rename("$root/$e", "$root/v2/$e");
+        $old = $root . '/_wp_old';
+        foreach (json_decode((string)@file_get_contents("$old/.moved.json"), true) ?: [] as $e) if (file_exists("$old/$e") && !file_exists("$root/$e")) rename("$old/$e", "$root/$e");
+        @unlink($root . '/.aa-site');
+        out('Откат выполнен: WordPress снова в корне, новый сайт в v2.');
         break;
 
     case 'update':
