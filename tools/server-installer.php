@@ -25,22 +25,27 @@ const DENY = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfM
 
 /* .htaccess корня после переезда: зеркала → aa25.ru, старые адреса WordPress → разделы нового сайта */
 function live_htaccess(): string {
-    $r = ["Options -Indexes", "DirectoryIndex index.html", "<IfModule mod_rewrite.c>", "RewriteEngine On",
+    $r = ["Options -Indexes", "DirectoryIndex index.html index.php", "<IfModule mod_rewrite.c>", "RewriteEngine On",
         "RewriteCond %{HTTP_HOST} ^(www\\.)?aaprim\\.ru$ [NC,OR]", "RewriteCond %{HTTP_HOST} ^www\\.aa25\\.ru$ [NC]", "RewriteRule ^(.*)$ https://aa25.ru/$1 [R=301,L]",
-        "RewriteRule ^_wp_old(/|$) - [F,L]",
+        "RewriteRule ^_wp_old(/|$) - [F,L]", "RewriteRule ^\\.aa-site$ - [F,L]", "RewriteRule ^v2/?(.*)$ https://aa25.ru/$1 [R=301,L]",
         "RewriteRule ^(wp-admin|wp-login\\.php|xmlrpc\\.php|wp-json|wp-includes)(/|$) - [G,L]"];
     foreach (['12-09-2026' => 'n2678', '28102025-2' => 'n2512', '23092025-2' => 'n2413', '01072025-2' => 'n2475', '02092024-2' => 'n2461', '01092024-2' => 'n2447'] as $slug => $id)
-        $r[] = "RewriteRule ^news/$slug/?$ /?news=$id [R=301,L]";
+        $r[] = "RewriteRule ^news/$slug/?$ https://aa25.ru/?news=$id [R=301,L]";
     foreach (['transformation' => 'preo', 'yourway' => 'path', 'ourdistrict' => 'nash', 'prim' => 'prim', 'funnyguys' => 'fun', 'secondary' => 'vtor', 'joy' => 'joy', 'briz' => 'briz', 'ussureshen' => 'resh', 'pier611' => 'pier', 'vostok' => 'vost'] as $slug => $id)
-        $r[] = "RewriteRule ^$slug/?$ /?group=$id [R=301,L]";
+        $r[] = "RewriteRule ^$slug/?$ https://aa25.ru/?group=$id [R=301,L]";
     foreach (['news' => 'calendar', 'books' => 'library', 'speaker' => 'speakers', 'cont' => 'phones', 'info' => 'newcomer', 'podhod' => 'newcomer', 'closedgroup' => 'newcomer', 'opengroup' => 'newcomer', 'al-anon' => 'newcomer', 'group' => 'schedule', 'exit' => 'schedule', 'pier_olga' => 'schedule'] as $slug => $hash)
-        $r[] = "RewriteRule ^$slug(/.*)?$ /#$hash [R=301,NE,L]";
-    $r[] = "RewriteRule ^\\d{4}/\\d{2}/\\d{2}/ /#daily [R=301,NE,L]";
-    $r[] = "RewriteRule ^(feed|category|tag|author|comments)(/|$) / [R=301,L]";
+        $r[] = "RewriteRule ^$slug(/.*)?$ https://aa25.ru/#$hash [R=301,NE,L]";
+    $r[] = "RewriteRule ^\\d{4}/\\d{2}/\\d{2}/ https://aa25.ru/#daily [R=301,NE,L]";
+    $r[] = "RewriteRule ^(feed|category|tag|author|comments)(/|$) https://aa25.ru/ [R=301,L]";
     $r[] = "RewriteCond %{DOCUMENT_ROOT}/media/aa25/$1 -f";
-    $r[] = "RewriteRule ^wp-content/uploads/(.*)$ /media/aa25/$1 [R=301,L]";
+    $r[] = "RewriteRule ^wp-content/uploads/(.*)$ https://aa25.ru/media/aa25/$1 [R=301,L]";
     $r[] = "</IfModule>";
     return implode("\n", $r) . "\n";
+}
+/* Закрыть архив WordPress: его .htaccess — в .htaccess.wp (для отката), вместо него запрет */
+function lock_old(string $old): void {
+    if (is_file("$old/.htaccess") && !is_file("$old/.htaccess.wp") && !str_contains((string)file_get_contents("$old/.htaccess"), 'Require all denied')) rename("$old/.htaccess", "$old/.htaccess.wp");
+    file_put_contents("$old/.htaccess", DENY);
 }
 function wp_db(string $root): array {
     $cfg = (string)(@file_get_contents($root . '/wp-config.php') ?: @file_get_contents($root . '/_wp_old/wp-config.php') ?: @file_get_contents(dirname($root) . '/wp-config.php'));
@@ -341,8 +346,16 @@ try {
         @rmdir($root . '/v2');
         file_put_contents($root . '/.aa-site', json_encode($movedNew));
         file_put_contents($root . '/.htaccess', live_htaccess());
+        lock_old($root . '/_wp_old');
         out('WordPress перенесён в закрытую папку _wp_old: ' . count($movedOld) . ' элементов.');
         out('Новый сайт в корне: ' . count($movedNew) . ' элементов. .htaccess с перенаправлениями записан.');
+        break;
+
+    case 'fixlive':
+        if (!$live) throw new RuntimeException('Сайт ещё не в корне');
+        file_put_contents($root . '/.htaccess', live_htaccess());
+        lock_old($root . '/_wp_old');
+        out('.htaccess корня обновлён, папка _wp_old закрыта.');
         break;
 
     case 'rollback':
@@ -351,6 +364,7 @@ try {
         @mkdir($root . '/v2', 0755);
         foreach ($new as $e) if (file_exists("$root/$e")) rename("$root/$e", "$root/v2/$e");
         $old = $root . '/_wp_old';
+        if (is_file("$old/.htaccess.wp")) { @unlink("$old/.htaccess"); rename("$old/.htaccess.wp", "$old/.htaccess"); }
         foreach (json_decode((string)@file_get_contents("$old/.moved.json"), true) ?: [] as $e) if (file_exists("$old/$e") && !file_exists("$root/$e")) rename("$old/$e", "$root/$e");
         @unlink($root . '/.aa-site');
         out('Откат выполнен: WordPress снова в корне, новый сайт в v2.');
