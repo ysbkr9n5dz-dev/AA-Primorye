@@ -361,7 +361,7 @@ function uploader(id, f, value, onChange) {
   const box = el('div', {class: 'upload'});
   const preview = el('div', {class: 'preview'});
   const status = el('p', {class: 'help', role: 'status'});
-  const file = el('input', {id, type: 'file', accept: f.kind === 'image' ? 'image/jpeg,image/png,image/webp' : f.kind === 'audio' ? 'audio/mpeg,audio/mp4,.mp3,.m4a' : 'application/pdf'});
+  const file = el('input', {id, type: 'file', accept: f.kind === 'image' ? 'image/jpeg,image/png,image/webp' : f.kind === 'audio' ? 'audio/mpeg,audio/mp4,.mp3,.m4a' : f.kind === 'doc' ? '.pdf,.doc,.docx' : 'application/pdf'});
   const url = f.allowUrl ? el('input', {type: 'url', placeholder: 'или ссылка https://…', value: /^https?:/.test(value) ? value : '', 'aria-label': 'Ссылка на файл', onchange: () => { if (url.value) onChange(url.value.trim()); }}) : null;
   const src = v => /^https?:/.test(v) ? v : '../' + v;
   if (value) {

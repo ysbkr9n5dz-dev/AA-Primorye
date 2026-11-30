@@ -26,6 +26,7 @@ window.ADMIN_SCHEMA = (() => {
           {key: 'imgAlt', label: 'Что на фото (для незрячих)', type: 'text', showIf: r => r.img},
           {key: 'noFaces', label: 'На фото нет узнаваемых лиц, или они размыты', type: 'checkbox', showIf: r => r.img, requiredIf: r => r.img},
           {key: 'source', label: 'Источник', type: 'text', help: 'Например: ПКСО АА Приморья.'},
+          {key: 'file', label: 'Файл к новости', type: 'upload', kind: 'doc', help: 'PDF или Word до 30 МБ — например, информационный листок.'},
           {key: 'u', label: 'Ссылка на подробности', type: 'url', help: 'Необязательно. По умолчанию ведёт к новости на главной.'}
         ]
       },

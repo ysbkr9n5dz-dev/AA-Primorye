@@ -136,3 +136,7 @@
 .event-feature{align-self:start}
 .event-photo{height:auto;max-height:560px;flex:none}
 .news-card-photo{aspect-ratio:4/3}
+.alanon-list{margin:6px 0 10px;padding-left:20px}
+.alanon-list li{margin:4px 0}
+.news-card-photo.contain{background:#fff}
+.news-card-photo.contain img{object-fit:contain;padding:12px}

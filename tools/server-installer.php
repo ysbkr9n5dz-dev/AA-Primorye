@@ -193,6 +193,24 @@ try {
         out("Карточки групп обновлены: $n");
         break;
 
+    case 'newsinfo':
+        // Новости: полный текст, фото, файлы — вместо ссылок на страницы aa25 (по sourceId)
+        require $dest . '/admin/lib.php';
+        $tmp = sys_get_temp_dir() . '/aa-news-info.json';
+        fetch('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/news-info.json', $tmp);
+        $info = json_decode((string)file_get_contents($tmp), true); @unlink($tmp);
+        if (!is_array($info)) throw new RuntimeException('Файл с новостями битый');
+        $d = read_content('news'); $n = 0;
+        foreach ($d as &$e) {
+            $k = (string)($e['sourceId'] ?? '');
+            if (isset($info[$k])) { foreach ($info[$k] as $f => $v) $e[$f] = $v; $n++; }
+            if (str_contains((string)($e['u'] ?? ''), 'aa25.ru')) $e['u'] = '#calendar';
+        }
+        unset($e);
+        write_content('news', $d, 'установщик', 'новости без ссылок на aa25');
+        out("Новостей дополнено: $n");
+        break;
+
     case 'update':
         // Обновить сам установщик из репозитория
         $tmp = __FILE__ . '.new';

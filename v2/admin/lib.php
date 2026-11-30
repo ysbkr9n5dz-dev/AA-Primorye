@@ -22,6 +22,7 @@ const EXTRA = ['readings', 'speakers'];
 const UPLOAD_RULES = [
     'image' => ['ext' => ['jpg', 'jpeg', 'png', 'webp'], 'mime' => ['image/jpeg', 'image/png', 'image/webp'], 'max' => 10 * 1024 * 1024],
     'pdf'   => ['ext' => ['pdf'], 'mime' => ['application/pdf'], 'max' => 60 * 1024 * 1024],
+    'doc'   => ['ext' => ['pdf', 'doc', 'docx'], 'mime' => ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/octet-stream'], 'max' => 30 * 1024 * 1024],
     'audio' => ['ext' => ['mp3', 'm4a'], 'mime' => ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'application/octet-stream'], 'max' => 250 * 1024 * 1024],
 ];
 

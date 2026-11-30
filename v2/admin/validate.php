@@ -155,6 +155,7 @@ function validate_news($d): array {
         $n['eventDates'] = $dates;
         if (!url_ok(s($n['u'] ?? ''))) fail($w, 'ссылка должна начинаться с https:// или быть адресом раздела сайта');
         if (s($n['u'] ?? '') === '') $n['u'] = '#home-events';
+        if (!url_ok(s($n['file'] ?? ''))) fail($w, 'неверный путь к файлу');
         $img = s($n['img'] ?? '');
         if (!url_ok($img)) fail($w, 'неверный путь к фото');
         if ($img !== '' && empty($n['noFaces'])) fail($w, 'подтвердите, что на фото нет узнаваемых лиц (или они размыты)');

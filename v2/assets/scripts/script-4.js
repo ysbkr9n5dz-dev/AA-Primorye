@@ -79,7 +79,7 @@
       const actions=make('div','event-feature-actions');if(/^https?:/.test(featured.u))actions.append(sourceLink(featured,'Подробнее'));const cal=make('a','event-calendar-link','Показать в календаре');cal.href='#calendar';cal.onclick=()=>{const dt=parse(featured.eventDate);cursor=new Date(dt.getFullYear(),dt.getMonth(),1);selected=featured.eventDate;if(location.hash==='#calendar')renderCalendar()};actions.append(cal);feature.append(actions);container.append(feature);
     }
     const rail=make('div','event-rail');if(!future.length){const status=make('div','event-future-note');status.append(make('span','event-kicker','Сегодня и впереди'),make('p','','Новых анонсов пока нет.'));rail.append(status)}
-    const link=e=>{const a=sourceLink(e,e.t);if(!/^https?:/.test(e.u||'')){a.href='#calendar';a.removeAttribute('target')}return a};
+    const link=e=>{const a=sourceLink(e,e.t);if(e.file){a.href=e.file;a.removeAttribute('target');a.setAttribute('download','')}else if(!/^https?:/.test(e.u||'')){a.href='#calendar';a.removeAttribute('target')}return a};
     const group=(label,items,isEvent,max=4)=>{if(!items.length)return;const block=make('section','event-rail-group');block.append(make('h3','event-rail-heading',label));items.slice(0,max).forEach(e=>{const row=make('article','event-rail-row');row.append(make('span','event-rail-date',isEvent?dateLabel(e):(e.sourceDate||e.d||'')),link(e));block.append(row)});rail.append(block)};
     group('Впереди',future.filter(e=>e!==featured),true,6);group('Прошедшие встречи',past.filter(e=>e!==featured),true);group('Новости',EVENTS.filter(e=>!e.eventDate),false);container.append(rail);
   }
