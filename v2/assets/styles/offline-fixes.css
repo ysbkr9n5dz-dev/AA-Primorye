@@ -174,3 +174,24 @@
 @media(max-width:820px){.nr-in{padding:56px 18px 32px}.nr-x{margin-right:-4px}}
 .footer-legal{margin-top:8px;font-size:14px;opacity:.85}
 .footer-legal a{color:inherit;text-decoration:underline}
+/* Фото группы: первое крупно, остальные плиткой */
+.group-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible;scroll-snap-type:none;margin:0 0 18px;padding:0}
+.group-photos a{position:relative;display:block;border-radius:8px;overflow:hidden;line-height:0;aspect-ratio:1/1;background:#eef2f8;cursor:zoom-in}
+.group-photos a:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.group-photos[data-count="1"] a:first-child{aspect-ratio:4/3}
+.group-photos img{width:100%;height:100%;max-width:none;object-fit:cover}
+.group-photos a:focus-visible{outline:3px solid var(--blue,#1c3b7d);outline-offset:2px}
+.group-photos .photo-more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,30,60,.55);color:#fff;font:600 20px/1 'Golos Text',sans-serif}
+/* Просмотр фото */
+.lightbox{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(8,14,28,.94);color:#fff}
+.lightbox::backdrop{background:rgba(8,14,28,.94)}
+.lb-fig{margin:0;height:100%;display:grid;place-items:center;padding:56px 12px 48px}
+.lb-fig img{max-width:100%;max-height:calc(100dvh - 120px);object-fit:contain;border-radius:4px}
+.lb-cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:500 14px/1.4 'Golos Text',sans-serif;opacity:.85}
+.lb-x,.lb-prev,.lb-next{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;width:48px;height:48px;border-radius:50%;font-size:30px;line-height:1;cursor:pointer}
+.lb-x{top:12px;right:12px}
+.lb-prev{left:12px;top:50%;transform:translateY(-50%)}
+.lb-next{right:12px;top:50%;transform:translateY(-50%)}
+.lb-x:hover,.lb-prev:hover,.lb-next:hover{background:rgba(255,255,255,.26)}
+.lb-x:focus-visible,.lb-prev:focus-visible,.lb-next:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.lb-prev,.lb-next{top:auto;bottom:6px;transform:none}}

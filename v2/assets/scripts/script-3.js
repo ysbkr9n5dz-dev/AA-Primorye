@@ -202,7 +202,8 @@ function openGroup(id){
     row.append(label,content);list.append(row);
   });
   const gal=$('#dlg-photos');gal.replaceChildren();gal.hidden=!g.photos.length;
-  g.photos.forEach((src,i)=>{const a=document.createElement('a');a.href=src;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Фото '+(i+1)+' из '+g.photos.length+' — открыть крупно');const im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.decoding='async';a.append(im);gal.append(a)});
+  gal.dataset.count=Math.min(g.photos.length,5);
+  g.photos.slice(0,5).forEach((src,i)=>{const a=document.createElement('a');a.href=src;a.setAttribute('aria-label','Фото '+(i+1)+' из '+g.photos.length+' — открыть крупно');const im=document.createElement('img');im.src=src;im.alt='';im.loading=i?'lazy':'eager';im.decoding='async';a.append(im);if(i===4&&g.photos.length>5){const more=document.createElement('span');more.className='photo-more';more.textContent='+'+(g.photos.length-5);a.append(more)}a.addEventListener('click',e=>{e.preventDefault();window.AA_lightbox&&AA_lightbox(g.photos,i,g.name)});gal.append(a)});
   const how=$('#dlg-how');how.replaceChildren();
   const addresses=[...new Set(ms.filter(m=>m.a).map(m=>m.a))];
   const heading=document.createElement('h4');heading.textContent=addresses.length?'Адрес и как пройти':'Подключение к собраниям';how.append(heading);

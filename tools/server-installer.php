@@ -254,6 +254,8 @@ try {
     case 'fetchmedia':
         // Файлы, подготовленные в репозитории (tools/media/...), — в v2/media/...
         $list = ['news/sisters2025-blur.jpg'];
+        $pm = json_decode((string)@file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/groups-photomap.json'), true) ?: [];
+        foreach ($pm as $new) $list[] = substr($new, strlen('media/'));
         foreach ($list as $rel) {
             @mkdir(dirname($dest . '/media/' . $rel), 0755, true);
             fetch('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/media/' . $rel, $dest . '/media/' . $rel);
@@ -365,6 +367,17 @@ try {
         $d['links'] = array_values(array_filter($d['links'], fn($l) => !preg_match('#^https?://(www\.)?(aa25|aaprim)\.ru/#i', (string)($l['url'] ?? ''))));
         write_content('contacts', $d, 'установщик', 'убраны ссылки на сам сайт');
         out('Убрано ссылок: ' . ($before - count($d['links'])));
+        break;
+
+    case 'photomap':
+        // Фото групп: тяжёлые оригиналы → облегчённые копии (media/groups/…)
+        require $dest . '/admin/lib.php';
+        $pm = json_decode((string)file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/groups-photomap.json'), true) ?: [];
+        $d = read_content('schedule'); $n = 0;
+        foreach ($d['groups'] as &$g) foreach (($g['photos'] ?? []) as $i => $ph) if (isset($pm[$ph]) && is_file($dest . '/' . $pm[$ph])) { $g['photos'][$i] = $pm[$ph]; $n++; }
+        unset($g);
+        write_content('schedule', $d, 'установщик', 'облегчённые фото групп');
+        out("Заменено фото: $n");
         break;
 
     case 'rollback':
