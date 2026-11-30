@@ -7,11 +7,8 @@ const VERIFIED=(((window.AA_CONTENT||{}).schedule||{}).verified)||'15 ноябр
 document.querySelectorAll('[data-verified]').forEach(el=>{el.textContent=VERIFIED});
 
 /* ---------- Тест «Подходит ли вам АА?» ----------
-   Вопросы и пояснения не хранятся на этом сайте: они загружаются со страницы
-   «Что такое АА» на aa25.ru в момент открытия теста. Ответы никуда не отправляются
+   Вопросы хранятся на сайте (content/selftest.json). Ответы никуда не отправляются
    и не сохраняются: после закрытия окна они пропадают. */
-const SOURCE_API='https://aa25.ru/wp-json/wp/v2/pages?slug=info&_fields=content,link';
-const SOURCE_PAGE='https://aa25.ru/info/';
 const opener=document.getElementById('open-selftest');
 if(!opener||typeof HTMLDialogElement==='undefined')return;
 
@@ -29,39 +26,11 @@ const btn=(text,cls,on)=>{const b=el('button','st-btn '+(cls||''),text);b.type='
 const link=(text,href,cls)=>{const a=el('a','st-btn '+(cls||''),text);a.href=href;return a};
 function screen(nodes,actions){body.replaceChildren(...nodes);foot.replaceChildren(...actions);body.scrollTop=0}
 function focusFirst(){const b=foot.querySelector('button,a');if(b)b.focus({preventScroll:true})}
-function source(){const p=el('p','st-src');p.append('Вопросы и пояснения — со страницы «Что такое АА» сайта ');const a=el('a',null,'aa25.ru');a.href=SOURCE_PAGE;a.target='_blank';a.rel='noopener';p.append(a,'.');return p}
 
-/* Разбор страницы aa25.ru: после заголовка «Подходит ли…» идут вступление, 12 вопросов в <details> и итог */
-const textOf=node=>{const c=node.cloneNode(true);c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));return c.textContent.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').trim()};
-function parse(html){
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const head=[...doc.querySelectorAll('h1,h2,h3')].find(h=>/подходит ли/i.test(h.textContent));
-  if(!head)return null;
-  const questions=[],closing=[];
-  for(let n=head.nextElementSibling;n&&!/^H[1-3]$/.test(n.tagName);n=n.nextElementSibling){
-    if(n.tagName==='DETAILS'){
-      const s=n.querySelector('summary');if(!s)continue;
-      const more=[...n.querySelectorAll('p')].map(textOf).filter(Boolean).join('\n\n');
-      questions.push({q:textOf(s).replace(/^\d{1,2}\s*[—–.)-]\s*/,''),more});   /* номер уже показан над вопросом */
-    }else if(questions.length){
-      const t=textOf(n);if(t)closing.push({text:t,sign:/text-align-right/.test(n.className)});
-    }
-  }
-  return questions.length>=10?{questions,closing}:null;
-}
 async function load(){
-  if(data)return data;
   const local=(window.AA_CONTENT||{}).selftest;
-  if(local&&local.questions&&local.questions.length){data=local;return data}
-  try{const c=sessionStorage.getItem('aa-selftest-v2');if(c){data=JSON.parse(c);return data}}catch(e){}
-  const ctl=window.AbortController?new AbortController():null;const t=ctl&&setTimeout(()=>ctl.abort(),12000);
-  try{
-    const r=await fetch(SOURCE_API,ctl?{signal:ctl.signal}:{});if(!r.ok)throw Error(r.status);
-    const json=await r.json();data=parse(json[0]&&json[0].content&&json[0].content.rendered||'');
-    if(!data)throw Error('format');
-    try{sessionStorage.setItem('aa-selftest-v2',JSON.stringify(data))}catch(e){}
-    return data;
-  }finally{if(t)clearTimeout(t)}
+  if(!local||!local.questions||!local.questions.length)throw Error('нет вопросов');
+  data=local;return data;
 }
 
 function intro(){
@@ -93,9 +62,7 @@ function result(){
   focusFirst();
 }
 function failed(){
-  screen([el('h2',null,'Не удалось загрузить вопросы'),el('p',null,'Вопросы теста загружаются с сайта aa25.ru, а он сейчас не ответил. Проверьте интернет или откройте тест на самом сайте.')],
-   [btn('Попробовать снова','primary',start),link('Открыть на aa25.ru',SOURCE_PAGE)]);
-  const a=foot.querySelector('a');a.target='_blank';a.rel='noopener';focusFirst();
+  screen([el('h2',null,'Тест временно недоступен'),el('p',null,'Обновите страницу и попробуйте ещё раз.')],[btn('Попробовать снова','primary',start)]);focusFirst();
 }
 async function start(){
   screen([el('h2',null,'Подходит ли вам АА?'),el('p','st-note','Загружаем вопросы…')],[]);

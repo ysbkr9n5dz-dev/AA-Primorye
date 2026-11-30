@@ -99,7 +99,9 @@
       "hidden": false,
       "phone": "",
       "channel": "",
-      "photos": [],
+      "photos": [
+        "https://aa25.ru/wp-content/uploads/2021/01/Vostok1.jpeg"
+      ],
       "about": []
     },
     {

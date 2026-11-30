@@ -180,11 +180,14 @@ try {
         $info = json_decode((string)file_get_contents($tmp), true); @unlink($tmp);
         if (!is_array($info)) throw new RuntimeException('Файл с данными групп битый');
         $d = read_content('schedule'); $n = 0;
+        $only = array_filter(explode(',', (string)($_GET['only'] ?? '')));
+        if ($only) $info['groups'] = array_intersect_key($info['groups'], array_flip($only));
+        if ($only) $info['entrances'] = [];
         foreach ($d['groups'] as &$g) {
             $g += ['phone' => '', 'channel' => '', 'about' => [], 'photos' => []];
             foreach (($info['groups'][$g['id']] ?? []) as $k => $v) if (in_array($k, ['map', 'phone', 'channel', 'about', 'photos'], true)) { $g[$k] = $v; }
             if (isset($info['groups'][$g['id']])) $n++;
-            $g['page'] = '';
+            if (!$only) $g['page'] = '';
         }
         unset($g);
         foreach ($d['addresses'] as &$a) if (isset($info['entrances'][$a['id']])) $a['entrance'] = $info['entrances'][$a['id']];
