@@ -40,6 +40,12 @@ function live_htaccess(): string {
     $r[] = "RewriteCond %{DOCUMENT_ROOT}/media/aa25/$1 -f";
     $r[] = "RewriteRule ^wp-content/uploads/(.*)$ https://aa25.ru/media/aa25/$1 [R=301,L]";
     $r[] = "</IfModule>";
+    /* Страницу всегда сверять с сервером, иначе телефон показывает старую версию со старыми скриптами */
+    $r[] = "<IfModule mod_headers.c>";
+    $r[] = "<FilesMatch \"\\.(html|json)$\">";
+    $r[] = "Header set Cache-Control \"no-cache\"";
+    $r[] = "</FilesMatch>";
+    $r[] = "</IfModule>";
     return implode("\n", $r) . "\n";
 }
 /* Закрыть архив WordPress: его .htaccess — в .htaccess.wp (для отката), вместо него запрет */
