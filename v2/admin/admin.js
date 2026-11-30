@@ -341,8 +341,10 @@ function photosEditor(id, value, onChange) {
     if (!list.length) grid.append(el('p', {class: 'help'}, 'Фото пока нет.'));
   }
   file.addEventListener('change', async () => {
-    for (const chosen of [...file.files]) {
-      status.textContent = 'Загрузка: ' + chosen.name + '…';
+    for (const orig of [...file.files]) {
+      status.textContent = 'Готовлю: ' + orig.name + '…';
+      const chosen = await shrinkImage(orig);
+      status.textContent = 'Загрузка: ' + orig.name + ' (' + Math.round(chosen.size / 1024) + ' КБ)…';
       const fd = new FormData(); fd.append('file', chosen); fd.append('kind', 'image');
       try {
         const r = await fetch('api.php?upload=1', {method: 'POST', headers: {'X-CSRF': csrf}, body: fd, credentials: 'same-origin'});
@@ -377,6 +379,25 @@ function audioListEditor(id, value, onChange) {
   return box;
 }
 
+/* Уменьшение фото перед загрузкой: длинная сторона до 1600 px, JPEG 82 %.
+   Перекодирование заодно убирает EXIF (геометку, модель телефона). */
+async function shrinkImage(f) {
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return f;
+  try {
+    const bmp = await createImageBitmap(f, {imageOrientation: 'from-image'});
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    if (f.type === 'image/png' && k === 1 && f.size < 400 * 1024) { bmp.close && bmp.close(); return f; }
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h); bmp.close && bmp.close();
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    if (!blob) return f;
+    if (f.type === 'image/jpeg' && k === 1 && blob.size > f.size * 1.15) return f;
+    return new File([blob], f.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+  } catch (e) { return f; }
+}
+
 function uploader(id, f, value, onChange) {
   const box = el('div', {class: 'upload'});
   const preview = el('div', {class: 'preview'});
@@ -389,9 +410,10 @@ function uploader(id, f, value, onChange) {
     else if (f.kind === 'audio') preview.append(el('audio', {controls: true, preload: 'none', src: src(value)}));
     preview.append(el('p', {class: 'help'}, value), el('button', {type: 'button', class: 'line small', onclick: () => onChange('')}, 'Убрать файл'));
   }
-  file.addEventListener('change', () => {
-    const chosen = file.files[0];
+  file.addEventListener('change', async () => {
+    let chosen = file.files[0];
     if (!chosen) return;
+    if (f.kind === 'image') { status.textContent = 'Готовлю фото…'; chosen = await shrinkImage(chosen); }
     const fd = new FormData(); fd.append('file', chosen); fd.append('kind', f.kind);
     const xhr = new XMLHttpRequest();
     xhr.open('POST', 'api.php?upload=1'); xhr.setRequestHeader('X-CSRF', csrf);
