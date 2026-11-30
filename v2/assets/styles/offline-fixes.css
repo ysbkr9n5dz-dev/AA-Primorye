@@ -172,3 +172,5 @@
 .nr-source{font:400 13px/1.5 'Golos Text',sans-serif;color:#5b6577;margin-top:24px}
 .nr-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 @media(max-width:820px){.nr-in{padding:56px 18px 32px}.nr-x{margin-right:-4px}}
+.footer-legal{margin-top:8px;font-size:14px;opacity:.85}
+.footer-legal a{color:inherit;text-decoration:underline}
