@@ -195,3 +195,8 @@
 .lb-x:hover,.lb-prev:hover,.lb-next:hover{background:rgba(255,255,255,.26)}
 .lb-x:focus-visible,.lb-prev:focus-visible,.lb-next:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:600px){.lb-prev,.lb-next{top:auto;bottom:6px;transform:none}}
+
+/* фото, которые открываются крупно */
+.zoomable{cursor:zoom-in}
+.zoomable:focus-visible{outline:3px solid #1c3b7d;outline-offset:3px}
+.nr-grid a,.group-photos a{cursor:zoom-in}
