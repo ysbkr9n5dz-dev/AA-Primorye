@@ -358,6 +358,15 @@ try {
         out('.htaccess корня обновлён, папка _wp_old закрыта.');
         break;
 
+    case 'contactsclean':
+        // После переезда: ссылки на самих себя (aa25.ru, зеркало aaprim.ru) из «Контактов» убрать
+        require $dest . '/admin/lib.php';
+        $d = read_content('contacts'); $before = count($d['links']);
+        $d['links'] = array_values(array_filter($d['links'], fn($l) => !preg_match('#^https?://(www\.)?(aa25|aaprim)\.ru/#i', (string)($l['url'] ?? ''))));
+        write_content('contacts', $d, 'установщик', 'убраны ссылки на сам сайт');
+        out('Убрано ссылок: ' . ($before - count($d['links'])));
+        break;
+
     case 'rollback':
         if (!$live) throw new RuntimeException('Сайт не в корне — откатывать нечего');
         $new = json_decode((string)file_get_contents($root . '/.aa-site'), true) ?: [];
