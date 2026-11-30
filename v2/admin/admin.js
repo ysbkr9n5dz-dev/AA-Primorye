@@ -216,6 +216,7 @@ function openEditor(index) {
       case 'upload': input = uploader(id, f, v || '', val => set(val, true)); break;
       case 'meetings': input = meetingsEditor(id, v || [], all, val => set(val)); break;
       case 'photos': input = photosEditor(id, v || [], val => set(val)); break;
+      case 'audiolist': input = audioListEditor(id, v || [], val => set(val)); break;
       default: input = el('input', {id, type: f.type === 'url' ? 'url' : 'text', value: v ?? '', inputmode: f.type === 'url' ? 'url' : null, oninput: () => set(input.value)});
     }
     wrap.append(label, input);
@@ -354,6 +355,25 @@ function photosEditor(id, value, onChange) {
   });
   draw();
   box.append(grid, file, status);
+  return box;
+}
+
+/* Список аудио: название + файл (загрузка mp3 или ссылка) */
+function audioListEditor(id, value, onChange) {
+  const rows = clone(value);
+  const box = el('div', {class: 'meetings', id});
+  const emit = () => onChange(clone(rows));
+  function draw() {
+    box.replaceChildren(...rows.map((r, i) => el('fieldset', {class: 'meeting'},
+      el('legend', {}, 'Запись ' + (i + 1)),
+      el('div', {class: 'mf wide'}, el('label', {for: id + '-t' + i}, 'Название'), el('input', {id: id + '-t' + i, type: 'text', value: r.title || '', placeholder: 'Например: Суббота, часть 1', oninput: e => { r.title = e.target.value; emit(); }})),
+      el('div', {class: 'mf wide'}, el('label', {for: id + '-f' + i}, 'Файл'), uploader(id + '-f' + i, {kind: 'audio', allowUrl: true}, r.src || '', val => { r.src = val; emit(); draw(); })),
+      el('div', {class: 'meeting-actions'},
+        el('button', {type: 'button', class: 'line small', disabled: i === 0, onclick: () => { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; emit(); draw(); }}, 'Выше'),
+        el('button', {type: 'button', class: 'line small danger', onclick: () => { rows.splice(i, 1); emit(); draw(); }}, 'Удалить запись')))),
+      el('button', {type: 'button', class: 'line small', onclick: () => { rows.push({title: '', src: ''}); emit(); draw(); }}, '+ Добавить аудио'));
+  }
+  draw();
   return box;
 }
 

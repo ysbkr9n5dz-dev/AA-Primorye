@@ -2,7 +2,45 @@
  "2678": {
   "img": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-683x1024.jpg",
   "imgAlt": "Афиша семинара «12 традиций АА»",
-  "noFaces": true
+  "noFaces": true,
+  "id": "n2678",
+  "audio": [
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-1.mp3",
+    "title": "Часть 1"
+   },
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-2.mp3",
+    "title": "Часть 2"
+   },
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-3.mp3",
+    "title": "Часть 3"
+   },
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-4.mp3",
+    "title": "Часть 4"
+   },
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-5.mp3",
+    "title": "Часть 5"
+   },
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-6.mp3",
+    "title": "Часть 6"
+   },
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-7.mp3",
+    "title": "Часть 7"
+   },
+   {
+    "src": "https://aa25.ru/wp-content/uploads/2026/10/seminar-12-13-sent-2026-8.mp3",
+    "title": "Часть 8"
+   }
+  ],
+  "body": [
+   "Семинар о традициях и жизни групп АА прошёл 12–13 сентября 2026 года во Владивостоке, ул. Гоголя, 35, с 10:00 до 17:00. Ниже — афиша и аудиозаписи семинара по частям."
+  ]
  },
  "2512": {
   "body": [
@@ -20,7 +58,11 @@
    "885 руб. чай, конфеты",
    "1000 руб. перечислили в комитет",
    "Остаток 1089 руб."
-  ]
+  ],
+  "id": "n2512",
+  "img": "media/news/sisters2025-blur.jpg",
+  "imgAlt": "Участницы женского форума, лица скрыты",
+  "noFaces": true
  },
  "2413": {
   "body": [
@@ -70,6 +112,13 @@
     "t": "Форум Региона Восточной Сибири и Дальнего Востока",
     "u": "#calendar"
    }
+  ],
+  "id": "n2413",
+  "gallery": [
+   "https://aa25.ru/wp-content/uploads/2025/10/23092025-2.jpg",
+   "https://aa25.ru/wp-content/uploads/2025/10/23092025-3.jpg",
+   "https://aa25.ru/wp-content/uploads/2025/10/23092025-4.jpg",
+   "https://aa25.ru/wp-content/uploads/2025/10/23092025-5.jpg"
   ]
  },
  "2475": {
@@ -77,20 +126,26 @@
   "imgAlt": "Обложка информационного листка №3",
   "noFaces": true,
   "file": "https://aa25.ru/wp-content/uploads/2025/10/VS-DV-info-2024-3.docx",
-  "imgFit": "contain"
+  "imgFit": "contain",
+  "id": "n2475"
  },
  "2461": {
   "img": "https://aa25.ru/wp-content/uploads/2025/02/VS-DV-info-2024-2.png",
   "imgAlt": "Обложка информационного листка №2",
   "noFaces": true,
   "file": "https://aa25.ru/wp-content/uploads/2025/02/VS-DV-info-2024-2.docx",
-  "imgFit": "contain"
+  "imgFit": "contain",
+  "id": "n2461"
  },
  "2447": {
   "img": "https://aa25.ru/wp-content/uploads/2025/02/VS-DV-info-2024-1-1.png",
   "imgAlt": "Обложка информационного листка №1",
   "noFaces": true,
   "file": "https://aa25.ru/wp-content/uploads/2025/02/VS-DV-info-2024-1.docx",
-  "imgFit": "contain"
+  "imgFit": "contain",
+  "id": "n2447"
+ },
+ "kraskino": {
+  "id": "n-kraskino"
  }
 }

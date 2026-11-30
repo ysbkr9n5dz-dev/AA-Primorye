@@ -13,7 +13,7 @@ SCHED.addresses.forEach(x=>{A[x.id]=[x.address,x.entrance||""]});
 // g: группа, d: день (1=Пн), t: время, a: адрес, type: in|online|hybrid, note, link
 const M=SCHED.meetings.filter(m=>GROUPS[m.group]).map(m=>{const r={g:m.group,d:+m.day,t:m.time};if(m.address)r.a=m.address;if(m.format&&m.format!=="in")r.type=m.format;if(m.link)r.link=m.link;if(m.platform)r.plat=m.platform;if(m.note)r.note=m.note;return r});
 const EVENTS=window.AA_NEWS;
-const CAL_EVENTS=EVENTS.flatMap(e=>[...(e.eventDates||[]).map(date=>({...e,eventDate:date})),...(e.relatedEvents||[])]);
+const CAL_EVENTS=EVENTS.flatMap(e=>[...(e.eventDates||[]).map(date=>({...e,eventDate:date})),...(e.relatedEvents||[]).map(r=>({...r,id:e.id}))]);
 
 /* ---------- ВРЕМЯ ---------- */
 const VL_OFFSET=10, MSK_OFFSET=3;               // часы от UTC

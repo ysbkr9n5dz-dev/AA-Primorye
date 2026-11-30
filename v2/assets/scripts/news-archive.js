@@ -1,19 +1,64 @@
+/* Архив новостей и окно чтения новости: текст, фото, аудио, файлы.
+   Новость открывается по ссылке ?news=<id> и по любому элементу с data-news. */
 (()=>{
- const list=document.getElementById('news-archive-list');if(!list||!window.AA_NEWS)return;
+ const NEWS=window.AA_NEWS||[];
  const parse=v=>{const[d,m,y]=v.split('.').map(Number);return new Date(y,m-1,d)};
  const fmt=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'});
- const label=e=>{if(!e.eventDate)return fmt.format(parse(e.d));if(!e.eventEnd)return fmt.format(parse(e.eventDate));const a=parse(e.eventDate),b=parse(e.eventEnd);return a.getMonth()===b.getMonth()?`${a.getDate()}–${fmt.format(b)}`:`${fmt.format(a).replace(/ \d{4}.*$/,'')} – ${fmt.format(b)}`};
+ const label=e=>{if(!e.eventDate)return e.d?fmt.format(parse(e.d)):'';if(!e.eventEnd)return fmt.format(parse(e.eventDate));const a=parse(e.eventDate),b=parse(e.eventEnd);return a.getMonth()===b.getMonth()?`${a.getDate()}–${fmt.format(b)}`:`${fmt.format(a).replace(/ \d{4}.*$/,'')} – ${fmt.format(b)}`};
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
- const key=e=>parse(e.eventDate||e.d);const items=window.AA_NEWS.filter(e=>e.eventDate||e.d).sort((a,b)=>key(b)-key(a));
- items.forEach(e=>{
+ const photos=e=>[e.img,...(e.gallery||[])].filter(Boolean);
+ const counts=e=>{const p=photos(e).length,a=(e.audio||[]).length,out=[];if(p>1)out.push(p+' фото');if(a)out.push(a+' аудио');if(e.file)out.push('файл');return out.join(' · ')};
+
+ /* ---------- Окно новости ---------- */
+ const dlg=el('dialog','news-reader');dlg.setAttribute('aria-labelledby','nr-title');
+ dlg.innerHTML='<div class="nr-in"><button type="button" class="nr-x" aria-label="Закрыть новость">×</button><article class="nr-body"></article></div>';
+ document.body.append(dlg);
+ const body=dlg.querySelector('.nr-body');
+ dlg.querySelector('.nr-x').onclick=()=>dlg.close();
+ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+ dlg.addEventListener('close',()=>{dlg.querySelectorAll('audio').forEach(a=>a.pause());const u=new URL(location.href);if(u.searchParams.has('news')){u.searchParams.delete('news');history.replaceState(null,'',u)}});
+ function open(id){
+  const e=NEWS.find(x=>x.id===id);if(!e)return false;
+  body.replaceChildren();
+  const t=el('time','nr-date',label(e));body.append(t,el('h2','nr-title',e.t));body.querySelector('h2').id='nr-title';
+  if(e.img){const f=el('figure','nr-main'+(e.imgFit==='contain'?' contain':''));const im=document.createElement('img');im.src=e.img;im.alt=e.imgAlt||'';f.append(im);body.append(f)}
+  const text=e.body&&e.body.length?e.body:(e.p?[e.p]:[]);
+  text.forEach(p=>body.append(el('p','nr-p',p)));
+  if(e.audio&&e.audio.length){
+   const box=el('section','nr-audio');box.append(el('h3',null,'Аудиозаписи'));
+   e.audio.forEach((a,i)=>{const row=el('div','nr-track');row.append(el('span','nr-track-title',a.title||('Запись '+(i+1))));const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=a.src;au.addEventListener('play',()=>box.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause()}));row.append(au);box.append(row)});
+   body.append(box);
+  }
+  if(e.gallery&&e.gallery.length){
+   const g=el('section','nr-gallery');g.append(el('h3',null,'Фото'));const grid=el('div','nr-grid');
+   e.gallery.forEach((src,i)=>{const a=el('a');a.href=src;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Фото '+(i+1)+' — открыть крупно');const im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.decoding='async';a.append(im);grid.append(a)});
+   g.append(grid);body.append(g);
+  }
+  const act=el('div','nr-actions');
+  if(e.file){const a=el('a','btn',/\.pdf$/i.test(e.file)?'Скачать PDF':'Скачать файл');a.href=e.file;a.download='';act.append(a)}
+  if(/^https?:/.test(e.u||'')){const a=el('a','btn line','Подробнее на сайте источника');a.href=e.u;a.target='_blank';a.rel='noopener';act.append(a)}
+  if(e.source)body.append(el('p','nr-source','Источник: '+e.source));
+  if(act.childElementCount)body.append(act);
+  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;dlg.querySelector('.nr-in').scrollTop=0;
+  const u=new URL(location.href);u.searchParams.set('news',id);history.replaceState(null,'',u);
+  return true;
+ }
+ window.AA_openNews=open;
+ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-news]');if(!t||ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;if(open(t.dataset.news))ev.preventDefault()});
+ const want=new URLSearchParams(location.search).get('news');if(want)setTimeout(()=>open(want),200);
+
+ /* ---------- Архив ---------- */
+ const list=document.getElementById('news-archive-list');if(!list)return;
+ const key=e=>parse(e.eventDate||e.d);
+ NEWS.filter(e=>e.eventDate||e.d).sort((a,b)=>key(b)-key(a)).forEach(e=>{
    const card=el('article','news-card'+(e.img?' has-photo':''));
+   const link=el('a','news-card-hit');link.href='?news='+e.id;link.dataset.news=e.id;link.setAttribute('aria-label','Читать: '+e.t);
    if(e.img){const f=el('figure','news-card-photo'+(e.imgFit==='contain'?' contain':''));const im=document.createElement('img');im.src=e.img;im.alt=e.imgAlt||'';im.loading='lazy';im.decoding='async';f.append(im);card.append(f)}
-   const body=el('div','news-card-body');
+   const b=el('div','news-card-body');
    const t=el('time','news-card-date',label(e));t.dateTime=(e.eventDate||e.d).split('.').reverse().join('-');
-   body.append(t,el('h4','news-card-title',e.t),el('p','news-card-text',e.p));
-   if(e.body&&e.body.length){const d=el('details','news-card-more');d.append(el('summary','','Читать полностью'));e.body.forEach(x=>d.append(el('p','',x)));if(e.source)d.append(el('p','news-card-source','Источник: '+e.source));body.append(d)}
-   else if(/^https?:/.test(e.u)){const a=el('a','news-card-link','Подробнее');a.href=e.u;a.target='_blank';a.rel='noopener';body.append(a)}
-   if(e.file){const a=el('a','news-card-link',/\.pdf$/i.test(e.file)?'Скачать PDF':'Скачать файл');a.href=e.file;a.download='';body.append(a)}
-   card.append(body);list.append(card);
+   const h=el('h4','news-card-title');h.append(link);link.textContent=e.t;
+   b.append(t,h,el('p','news-card-text',e.p));
+   const meta=counts(e);const more=el('span','news-card-more-link','Читать'+(meta?' · '+meta:''));b.append(more);
+   card.append(b);list.append(card);
  });
 })();

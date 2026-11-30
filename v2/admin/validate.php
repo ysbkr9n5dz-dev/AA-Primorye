@@ -156,6 +156,19 @@ function validate_news($d): array {
         if (!url_ok(s($n['u'] ?? ''))) fail($w, 'ссылка должна начинаться с https:// или быть адресом раздела сайта');
         if (s($n['u'] ?? '') === '') $n['u'] = '#home-events';
         if (!url_ok(s($n['file'] ?? ''))) fail($w, 'неверный путь к файлу');
+        if (!preg_match('/^[a-z0-9-]{2,40}$/', s($n['id'] ?? ''))) $n['id'] = 'n-' . bin2hex(random_bytes(3));
+        $n['gallery'] = array_values(array_filter(array_map('s', is_array($n['gallery'] ?? null) ? $n['gallery'] : [])));
+        foreach ($n['gallery'] as $ph) if (!url_ok($ph)) fail($w, 'фото в галерее — файл с сайта или ссылка https://');
+        if ($n['gallery'] && empty($n['noFaces'])) fail($w, 'подтвердите, что на фото нет узнаваемых лиц (или они размыты)');
+        $aud = [];
+        foreach ((is_array($n['audio'] ?? null) ? $n['audio'] : []) as $a) {
+            $src = s($a['src'] ?? ''); if ($src === '') continue;
+            if (!url_ok($src)) fail($w, 'аудио — файл с сайта или ссылка https://');
+            $aud[] = ['src' => $src, 'title' => mb_substr(s($a['title'] ?? ''), 0, 160)];
+        }
+        $n['audio'] = $aud;
+        if (!$n['gallery']) unset($n['gallery']);
+        if (!$n['audio']) unset($n['audio']);
         $img = s($n['img'] ?? '');
         if (!url_ok($img)) fail($w, 'неверный путь к фото');
         if ($img !== '' && empty($n['noFaces'])) fail($w, 'подтвердите, что на фото нет узнаваемых лиц (или они размыты)');

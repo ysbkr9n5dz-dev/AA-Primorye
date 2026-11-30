@@ -206,12 +206,23 @@ try {
         $d = read_content('news'); $n = 0;
         foreach ($d as &$e) {
             $k = (string)($e['sourceId'] ?? '');
+            if ($k === '' && str_contains((string)($e['t'] ?? ''), 'Краскино')) $k = 'kraskino';
             if (isset($info[$k])) { foreach ($info[$k] as $f => $v) $e[$f] = $v; $n++; }
             if (str_contains((string)($e['u'] ?? ''), 'aa25.ru')) $e['u'] = '#calendar';
         }
         unset($e);
         write_content('news', $d, 'установщик', 'новости без ссылок на aa25');
         out("Новостей дополнено: $n");
+        break;
+
+    case 'fetchmedia':
+        // Файлы, подготовленные в репозитории (tools/media/...), — в v2/media/...
+        $list = ['news/sisters2025-blur.jpg'];
+        foreach ($list as $rel) {
+            @mkdir(dirname($dest . '/media/' . $rel), 0755, true);
+            fetch('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/media/' . $rel, $dest . '/media/' . $rel);
+            out('загружен: media/' . $rel . ' (' . round(filesize($dest . '/media/' . $rel) / 1024) . ' КБ)');
+        }
         break;
 
     case 'update':
