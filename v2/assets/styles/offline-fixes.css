@@ -239,3 +239,25 @@
 @media(min-width:1201px) and (max-width:1340px){.top .wrap{flex-wrap:wrap;padding-top:18px;padding-bottom:16px;gap:14px}.top nav.main{order:3;flex-basis:100%;justify-content:space-between}.header-contact{border-left:0;padding-left:0;margin-left:auto}}
 @media(min-width:1341px) and (max-width:1500px){.top nav.main{gap:0}.top nav.main a{padding:8px 6px;font-size:13.5px}}
 
+
+/* Онлайн-собрания: вкладки по дням и компактный список */
+.oday{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.oday::-webkit-scrollbar{display:none}
+.oday-btn{flex:0 0 auto;border:1px solid var(--line,#d3dee0);background:var(--surface,#fff);border-radius:999px;padding:7px 14px;font:inherit;font-size:14.5px;cursor:pointer;color:inherit}
+.oday-btn[aria-pressed="true"]{background:var(--blue,#1c3b7d);border-color:var(--blue,#1c3b7d);color:#fff}
+.onight{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted,#52686d);margin:2px 2px 12px;cursor:pointer}
+.olist{display:grid;gap:8px}
+.orow{display:grid;grid-template-columns:62px 1fr auto;grid-template-areas:"time name go" "time meta go";gap:2px 14px;align-items:center;background:var(--surface,#fff);border:1px solid var(--line,#d3dee0);border-radius:10px;padding:10px 14px;text-decoration:none;color:inherit}
+.orow:hover{border-color:var(--blue,#1c3b7d)}
+.orow:focus-visible{outline:3px solid var(--blue,#1c3b7d);outline-offset:2px}
+.orow.live{border-left:4px solid #2e8b57}
+.orow.local .orow-name::after{content:" · Приморье";font-weight:400;color:var(--muted,#52686d);font-size:13px}
+.orow.always{background:#eef2f9}
+.orow-time{grid-area:time;font-weight:700;font-size:17px;color:var(--blue,#1c3b7d);font-variant-numeric:tabular-nums}
+.orow-name{grid-area:name;font-weight:600}
+.orow-meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;color:var(--muted,#52686d)}
+.orow-live{color:#2e8b57}
+.orow-plat{background:#e8edf6;color:var(--blue,#1c3b7d);border-radius:4px;padding:0 6px}
+.orow-go{grid-area:go;font-size:13.5px;font-weight:600;color:#fff;background:var(--blue,#1c3b7d);border-radius:6px;padding:6px 10px;white-space:nowrap}
+.orow-empty{color:var(--muted,#52686d);padding:8px 2px}
+@media(max-width:560px){.orow{grid-template-columns:54px 1fr;grid-template-areas:"time name" "time meta" "go go"}.orow-go{justify-self:start;margin-top:6px}}

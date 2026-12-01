@@ -150,35 +150,41 @@ function daysText(list){
 }
 function renderOnline(){
   const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-  const toVl=(t,tz)=>{const[h,m]=t.split(":").map(Number);const u=new Date();
-    return new Date(Date.UTC(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),h-(TZ_OFFSET[tz]??VL_OFFSET),m)).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Vladivostok"})};
-  const fill=(text,tz)=>esc(text).replace(/\{(\d{1,2}:\d{2})\}/g,(_,t)=>toVl(t,tz));
-  const where=p=>p==="MAX"?"мессенджер MAX":p;
-  const card=(title,big,when,whereText,link)=>`<article class="ocard"><h3>${esc(title)}</h3><div class="big">${big}</div>
-    <dl><dt>Когда</dt><dd>${when}</dd>
-    <dt>Где</dt><dd>${esc(whereText)}</dd></dl>
-    ${link?`<a class="btn online small" href="${esc(link)}" target="_blank" rel="noopener">Подключиться</a>`:""}</article>`;
-  const cards=[];
-  const onlineCards=ONLINE.map(o=>{
-    let big=o.big?fill(o.big,o.tz):"",when=o.when?fill(o.when,o.tz):"";
-    if(o.everyHours){const step=o.everyHours,off=TZ_OFFSET[o.tz]??VL_OFFSET,u=new Date();const h=(u.getUTCHours()+off)%24;let n=h+1;while(n%step)n++;
-      when=(when?when+"; ":"")+`каждые ${step} часа, ближайшие: `+[0,1,2].map(k=>toVl(pad((n+k*step)%24)+":00",o.tz)).join(", ");if(!big)big="Круглосуточно"}
-    if(!big){const times=[...new Set((o.times||[]).map(x=>toVl(x.time,o.tz)))].sort();big=times.length>2?times.slice(0,-1).join(", ")+" и "+times[times.length-1]:times.join(" и ")}
-    if(!when&&!o.everyHours&&(o.times||[]).length){
-      const off=TZ_OFFSET[o.tz]??VL_OFFSET,rows=o.times.map(x=>{const h=+x.time.split(":")[0],next=h-off+VL_OFFSET>=24;return{t:toVl(x.time,o.tz),days:(x.days||[]).map(d=>next?d%7+1:d)}});
-      rows.sort((x,y)=>x.t.localeCompare(y.t));const byDays=new Map();rows.forEach(r=>{const k=daysText(r.days);if(!byDays.has(k))byDays.set(k,[]);byDays.get(k).push(r.t)});when=rows.every(r=>new Set(r.days).size===7)?"каждый день":[...byDays].map(([k,ts])=>k+" в "+(ts.length>2?ts.slice(0,-1).join(", ")+" и "+ts[ts.length-1]:ts.join(" и "))).join("; ");
-    }
-    return card(o.name,big,when,[where(o.platform),o.access].filter(Boolean).join(", "),o.link)});
-  // группы, у которых есть онлайн-собрания (очно и онлайн или только онлайн)
-  const seen=new Map();
-  M.filter(m=>(m.type==="online"||m.type==="hybrid")&&m.grp.city!=="Онлайн").forEach(m=>{const k=m.g+"|"+m.t+"|"+m.type+"|"+(m.link||"");if(!seen.has(k))seen.set(k,{m,days:[]});seen.get(k).days.push(m.d)});
-  [...seen.values()].sort((a,b)=>Math.min(...a.days)-Math.min(...b.days)||mins(a.m.t)-mins(b.m.t)).forEach(({m,days})=>{
-    const g=m.grp,title=g.name+(g.city!=="Владивосток"?", "+g.city:"")+((g.tags||[]).includes("женская")?", женская группа":"");
-    const dayText=daysText(days).replace(/^к/,"К");
-    const when=m.type==="hybrid"?"время владивостокское, одновременно с очным собранием":"время владивостокское"+(g.onlineNote?"; "+esc(g.onlineNote):"");
-    cards.push(card(title,dayText+", "+m.t,when,where(m.plat||"онлайн"),m.link));
+  const where=p=>p==="MAX"?"мессенджер MAX":(p||"онлайн");
+  const occ=[],always=[];
+  ONLINE.forEach(o=>{
+    if(o.everyHours){always.push(o);return}
+    const shift=(VL_OFFSET-(TZ_OFFSET[o.tz]??VL_OFFSET))*60;
+    (o.times||[]).forEach(x=>(x.days||[]).forEach(d=>{const v=mins(x.time)+shift;
+      occ.push({d:((+d-1+Math.floor(v/1440))%7+7)%7+1,t:fmt(v),name:o.name,plat:o.platform,access:o.access,link:o.link,note:o.tz==="MSK"?x.time+" по Москве":""})}));
   });
-  $("#ogrid").innerHTML=cards.concat(onlineCards).join("\n");
+  M.filter(m=>(m.type==="online"||m.type==="hybrid")&&m.grp.city!=="Онлайн").forEach(m=>{const g=m.grp;
+    occ.push({d:m.d,t:m.t,name:g.name+(g.city!=="Владивосток"?", "+g.city:"")+((g.tags||[]).includes("женская")?", женская группа":""),plat:m.plat,link:m.link,local:true,
+      note:m.type==="hybrid"?"одновременно с очным собранием":(g.onlineNote||"")})});
+  const seen=new Set();const all=occ.filter(o=>{const k=o.d+"|"+o.t+"|"+o.name;if(seen.has(k))return false;seen.add(k);return true});
+  const daysBox=$("#oday"),list=$("#ogrid"),night=$("#onight");
+  let sel=0; // 0 = сегодня
+  try{night.checked=localStorage.getItem("aa-online-night")==="hide"}catch(e){}
+  function draw(){
+    const now=nowVl(),day=((now.day-1+sel)%7)+1;
+    daysBox.innerHTML="";
+    for(let k=0;k<7;k++){const dd=((now.day-1+k)%7)+1,dt=new Date(Date.now()+VL_OFFSET*3600e3+k*864e5);
+      const b=document.createElement("button");b.type="button";b.className="oday-btn";b.setAttribute("aria-pressed",String(k===sel));
+      b.textContent=k===0?"Сегодня":k===1?"Завтра":DSHORT[dd]+" "+dt.getUTCDate();b.onclick=()=>{sel=k;draw()};daysBox.append(b)}
+    let rows=all.filter(o=>o.d===day).sort((a,b)=>mins(a.t)-mins(b.t)||(b.local?1:0)-(a.local?1:0));
+    if(sel===0)rows=rows.filter(o=>mins(o.t)+60>now.min);
+    if(night.checked)rows=rows.filter(o=>mins(o.t)>=420);
+    const row=(o,live)=>`<a class="orow${live?" live":""}${o.local?" local":""}" href="${esc(o.link)}" target="_blank" rel="noopener">
+      <span class="orow-time">${o.t}</span><span class="orow-name">${esc(o.name)}</span>
+      <span class="orow-meta">${live?'<b class="orow-live">идёт сейчас</b>':""}<span class="orow-plat">${esc(where(o.plat))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}${o.note?`<span>${esc(o.note)}</span>`:""}</span>
+      <span class="orow-go">Подключиться</span></a>`;
+    let html=always.map(o=>`<a class="orow always" href="${esc(o.link)}" target="_blank" rel="noopener"><span class="orow-time">24/7</span><span class="orow-name">${esc(o.name)}</span>
+      <span class="orow-meta"><span class="orow-plat">${esc(where(o.platform))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}<span>${esc(o.big||"круглосуточно")}, каждые ${o.everyHours} ч</span></span><span class="orow-go">Подключиться</span></a>`).join("");
+    html+=rows.length?rows.map(o=>row(o,sel===0&&mins(o.t)<=now.min)).join(""):`<p class="orow-empty">${sel===0?"Сегодня собраний больше нет — посмотрите завтра.":"На этот день собраний нет."}</p>`;
+    list.innerHTML=html;
+  }
+  night.onchange=()=>{try{localStorage.setItem("aa-online-night",night.checked?"hide":"")}catch(e){}draw()};
+  draw();setInterval(()=>{if(sel===0)draw()},60000);
 }
 
 /* ---------- СОБЫТИЯ ---------- */
