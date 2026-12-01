@@ -409,6 +409,18 @@ try {
         out("Добавлено новостей: $n; даты событий пересчитаны");
         break;
 
+    case 'addonline':
+        // Онлайн-группы из tools/online-add.json (добавляются, если такого id ещё нет); убрать старый кэш ДОРИ
+        require $dest . '/admin/lib.php';
+        require_once $dest . '/admin/validate.php';
+        $add = json_decode((string)file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/online-add.json?' . time()), true) ?: [];
+        $d = read_content('online'); $ids = array_column($d, 'id'); $n = 0;
+        foreach ($add as $o) if (!in_array($o['id'] ?? '', $ids, true)) { $d[] = $o; $n++; }
+        if ($n) write_content('online', validate_online($d), 'установщик', 'онлайн-группы ДОРИ');
+        foreach (['/dori.php', '/content/.dori-cache.json', '/assets/scripts/dori.js'] as $f) if (is_file($dest . $f)) @unlink($dest . $f);
+        out("Добавлено онлайн-групп: $n");
+        break;
+
     case 'synclinks':
         // Добавить в «Полезные ссылки» те ссылки из репозитория, которых на сервере ещё нет
         require $dest . '/admin/lib.php';

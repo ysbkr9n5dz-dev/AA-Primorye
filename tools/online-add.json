@@ -1,0 +1,538 @@
+[
+ {
+  "id": "dori-affinazh",
+  "name": "Аффинаж",
+  "platform": "MAX",
+  "link": "https://max.ru/join/OlUF_uFtGSL-eu4JXyI2vMpHk1c-cerHb2VXju_VVro",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "17:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-v-podvale",
+  "name": "В Подвале",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/join#4088bbdf-9a62-4a7c-b9d0-14a806eac6fd",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "21:45",
+    "days": [
+     1,
+     3,
+     5,
+     6
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-vnezavisimosti",
+  "name": "ВНЕзависимости",
+  "platform": "Контур.Толк",
+  "link": "https://vnezavisimostyaa.ktalk.ru/srr6lpme4hhj",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "07:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "time": "12:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "time": "20:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-viktoriya",
+  "name": "Виктория",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/j/08922294586375",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "09:00",
+    "days": [
+     1,
+     3,
+     5
+    ]
+   },
+   {
+    "time": "20:00",
+    "days": [
+     2,
+     4,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-voskresenie",
+  "name": "Воскресение",
+  "platform": "Яндекс Телемост",
+  "link": "https://max.ru/join/5AHx3neUxOrCzdEIN_DTijqJ-8T0ksXTVcK3N0ruacw",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "13:00",
+    "days": [
+     7
+    ]
+   },
+   {
+    "time": "15:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-vyzdorovevshie",
+  "name": "Выздоровевшие",
+  "platform": "Keet",
+  "link": "https://keet.io/chat/#gfooczbgrqf3uzf3wa9uctwsh7xs3omkyzn9164nitbntrkhka1c67956h1bzgexq8psnf7wofomqyt35pr53zuwaxzirdwwdz89ynq7odx6kjeone857mwagynkfwrnxe3roa3w4kunq5m85js1kimudu59kyedwm74yucbf66kc8ywbd8nfd7ieffcrya",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "09:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "time": "19:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-lodka",
+  "name": "Лодка",
+  "platform": "Telegram",
+  "link": "https://t.me/AALODKA",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "13:00",
+    "days": [
+     6
+    ]
+   },
+   {
+    "time": "20:00",
+    "days": [
+     2,
+     4
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-otrazhenie",
+  "name": "Отражение",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/j/4749476543",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "10:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "time": "14:00",
+    "days": [
+     6,
+     7
+    ]
+   },
+   {
+    "time": "18:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-parovoz",
+  "name": "Паровоз",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/j/14027395924955",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "19:00",
+    "days": [
+     1,
+     3,
+     5
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-partizan",
+  "name": "Партизан Онлайн",
+  "platform": "Zoom",
+  "link": "https://us06web.zoom.us/j/3329014987?pwd=ZQtZ9nKHfZiHO2ierv91invjqdHeQh.1",
+  "access": "ID 332 901 4987, код 3333",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "20:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-peremena",
+  "name": "Перемена",
+  "platform": "MAX",
+  "link": "https://max.ru/join/XsSGmn1dZ_SXJ58SNVP7A6T4R4HeVEBa4JxUMcFrXMU",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "17:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-provinciya-urala",
+  "name": "Провинция Урала",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/j/30697088707668",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "19:00",
+    "days": [
+     1,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-pryaniki",
+  "name": "Пряники",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/j/6138336271",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "13:00",
+    "days": [
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-reshenie",
+  "name": "Решение",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/j/13058341863557",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "19:00",
+    "days": [
+     2,
+     4,
+     6
+    ]
+   },
+   {
+    "time": "20:00",
+    "days": [
+     5
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-tolko-segodnya",
+  "name": "Только сегодня",
+  "platform": "MAX",
+  "link": "https://max.ru/join/60SHOYXmBPRHkG1GaCcNMi3_hVrvxaJzJv3U0-s8NZc",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "12:00",
+    "days": [
+     1,
+     2,
+     4
+    ]
+   },
+   {
+    "time": "14:00",
+    "days": [
+     6
+    ]
+   },
+   {
+    "time": "20:00",
+    "days": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-trezvyj-mir",
+  "name": "Трезвый мир",
+  "platform": "Контур.Толк",
+  "link": "https://8vfz7c10.ktalk.ru/bw9aqhvjeovs",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "13:00",
+    "days": [
+     7
+    ]
+   },
+   {
+    "time": "18:30",
+    "days": [
+     1,
+     3,
+     5
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ },
+ {
+  "id": "dori-ya-trezvyj",
+  "name": "Я — трезвый",
+  "platform": "Яндекс Телемост",
+  "link": "https://telemost.yandex.ru/j/72728279179696",
+  "access": "",
+  "tz": "MSK",
+  "everyHours": 0,
+  "times": [
+   {
+    "time": "16:00",
+    "days": [
+     7
+    ]
+   },
+   {
+    "time": "17:00",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "big": "",
+  "when": "",
+  "inSchedule": false,
+  "hidden": false
+ }
+]

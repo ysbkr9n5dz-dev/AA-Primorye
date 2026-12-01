@@ -158,14 +158,15 @@ function renderOnline(){
     <dl><dt>Когда</dt><dd>${when}</dd>
     <dt>Где</dt><dd>${esc(whereText)}</dd></dl>
     ${link?`<a class="btn online small" href="${esc(link)}" target="_blank" rel="noopener">Подключиться</a>`:""}</article>`;
-  const cards=ONLINE.map(o=>{
+  const cards=[];
+  const onlineCards=ONLINE.map(o=>{
     let big=o.big?fill(o.big,o.tz):"",when=o.when?fill(o.when,o.tz):"";
     if(o.everyHours){const step=o.everyHours,off=TZ_OFFSET[o.tz]??VL_OFFSET,u=new Date();const h=(u.getUTCHours()+off)%24;let n=h+1;while(n%step)n++;
       when=(when?when+"; ":"")+`каждые ${step} часа, ближайшие: `+[0,1,2].map(k=>toVl(pad((n+k*step)%24)+":00",o.tz)).join(", ");if(!big)big="Круглосуточно"}
-    if(!big){const times=[...new Set((o.times||[]).map(x=>toVl(x.time,o.tz)))].sort();big=times.join(" и ")}
+    if(!big){const times=[...new Set((o.times||[]).map(x=>toVl(x.time,o.tz)))].sort();big=times.length>2?times.slice(0,-1).join(", ")+" и "+times[times.length-1]:times.join(" и ")}
     if(!when&&!o.everyHours&&(o.times||[]).length){
       const off=TZ_OFFSET[o.tz]??VL_OFFSET,rows=o.times.map(x=>{const h=+x.time.split(":")[0],next=h-off+VL_OFFSET>=24;return{t:toVl(x.time,o.tz),days:(x.days||[]).map(d=>next?d%7+1:d)}});
-      when=rows.every(r=>new Set(r.days).size===7)?"каждый день":rows.map(r=>daysText(r.days)+" в "+r.t).join("; ");
+      rows.sort((x,y)=>x.t.localeCompare(y.t));const byDays=new Map();rows.forEach(r=>{const k=daysText(r.days);if(!byDays.has(k))byDays.set(k,[]);byDays.get(k).push(r.t)});when=rows.every(r=>new Set(r.days).size===7)?"каждый день":[...byDays].map(([k,ts])=>k+" в "+(ts.length>2?ts.slice(0,-1).join(", ")+" и "+ts[ts.length-1]:ts.join(" и "))).join("; ");
     }
     return card(o.name,big,when,[where(o.platform),o.access].filter(Boolean).join(", "),o.link)});
   // группы, у которых есть онлайн-собрания (очно и онлайн или только онлайн)
@@ -177,7 +178,7 @@ function renderOnline(){
     const when=m.type==="hybrid"?"время владивостокское, одновременно с очным собранием":"время владивостокское"+(g.onlineNote?"; "+esc(g.onlineNote):"");
     cards.push(card(title,dayText+", "+m.t,when,where(m.plat||"онлайн"),m.link));
   });
-  $("#ogrid").innerHTML=cards.join("\n");
+  $("#ogrid").innerHTML=cards.concat(onlineCards).join("\n");
 }
 
 /* ---------- СОБЫТИЯ ---------- */
