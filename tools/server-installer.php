@@ -421,6 +421,20 @@ try {
         out("Добавлено онлайн-групп: $n");
         break;
 
+    case 'orderlinks':
+        // Порядок «Полезных ссылок»: &order=site1.ru,site2.ru,... (остальные — в конце, в прежнем порядке)
+        require $dest . '/admin/lib.php';
+        $order = array_values(array_filter(array_map('trim', explode(',', strtolower((string)($_GET['order'] ?? ''))))));
+        $host = fn($u) => preg_replace('~^www\.~', '', strtolower((string)parse_url((string)$u, PHP_URL_HOST)));
+        $d = read_content('contacts'); $links = $d['links'];
+        $rank = function ($l) use ($order, $host) { $i = array_search($host($l['url']), $order, true); return $i === false ? 99 : $i; };
+        $idx = array_keys($links);
+        usort($idx, fn($a, $b) => [$rank($links[$a]), $a] <=> [$rank($links[$b]), $b]);
+        $d['links'] = array_map(fn($i) => $links[$i], $idx);
+        write_content('contacts', $d, 'установщик', 'порядок полезных ссылок');
+        out('Порядок: ' . implode(' → ', array_map(fn($l) => $host($l['url']), $d['links'])));
+        break;
+
     case 'synclinks':
         // Добавить в «Полезные ссылки» те ссылки из репозитория, которых на сервере ещё нет
         require $dest . '/admin/lib.php';
