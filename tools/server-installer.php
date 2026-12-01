@@ -402,8 +402,11 @@ try {
         $add = json_decode((string)file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/news-add.json?' . time()), true) ?: [];
         $d = read_content('news'); $ids = array_column($d, 'id'); $n = 0;
         foreach (array_reverse($add) as $e) if (!in_array($e['id'] ?? '', $ids, true)) { array_unshift($d, $e); $n++; }
-        if ($n) write_content('news', $d, 'установщик', 'новая новость');
-        out("Добавлено новостей: $n");
+        // та же проверка, что в админке: считает дни события для календаря
+        require_once $dest . '/admin/validate.php';
+        $d = validate_news($d);
+        write_content('news', $d, 'установщик', $n ? 'новая новость' : 'пересчёт дат событий');
+        out("Добавлено новостей: $n; даты событий пересчитаны");
         break;
 
     case 'droplink':

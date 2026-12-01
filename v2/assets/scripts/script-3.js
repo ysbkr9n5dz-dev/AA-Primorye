@@ -13,7 +13,9 @@ SCHED.addresses.forEach(x=>{A[x.id]=[x.address,x.entrance||""]});
 // g: группа, d: день (1=Пн), t: время, a: адрес, type: in|online|hybrid, note, link
 const M=SCHED.meetings.filter(m=>GROUPS[m.group]).map(m=>{const r={g:m.group,d:+m.day,t:m.time};if(m.address)r.a=m.address;if(m.format&&m.format!=="in")r.type=m.format;if(m.link)r.link=m.link;if(m.platform)r.plat=m.platform;if(m.note)r.note=m.note;return r});
 const EVENTS=window.AA_NEWS;
-const CAL_EVENTS=EVENTS.flatMap(e=>[...(e.eventDates||[]).map(date=>({...e,eventDate:date})),...(e.relatedEvents||[]).map(r=>({...r,id:e.id}))]);
+/* дни события: из eventDates, а если их нет — от eventDate до eventEnd */
+const evDays=e=>{if(e.eventDates&&e.eventDates.length)return e.eventDates;if(!e.eventDate)return[];const p=s=>{const[d,m,y]=s.split('.').map(Number);return new Date(y,m-1,d)},f=x=>[String(x.getDate()).padStart(2,'0'),String(x.getMonth()+1).padStart(2,'0'),x.getFullYear()].join('.');const out=[],b=p(e.eventEnd||e.eventDate);for(let x=p(e.eventDate);x<=b&&out.length<32;x.setDate(x.getDate()+1))out.push(f(x));return out};
+const CAL_EVENTS=EVENTS.flatMap(e=>[...evDays(e).map(date=>({...e,eventDate:date})),...(e.relatedEvents||[]).map(r=>({...r,id:e.id}))]);
 
 /* ---------- ВРЕМЯ ---------- */
 const VL_OFFSET=10, MSK_OFFSET=3;               // часы от UTC

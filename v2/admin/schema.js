@@ -18,7 +18,7 @@ window.ADMIN_SCHEMA = (() => {
         fields: [
           {key: 't', label: 'Заголовок', type: 'text', required: true},
           {key: 'd', label: 'Дата публикации', type: 'date-ru', required: true},
-          {key: 'eventDate', label: 'Дата события', type: 'date-ru', help: 'Оставьте пустым, если это просто новость, а не событие.'},
+          {key: 'eventDate', label: 'Дата события (для календаря)', type: 'date-ru', help: 'С этой датой запись появится в календаре событий, в том числе прошедшая. Пусто — просто новость, в календаре её не будет.'},
           {key: 'eventEnd', label: 'Последний день события', type: 'date-ru', help: 'Только если событие идёт несколько дней.'},
           {key: 'p', label: 'Коротко (1–2 предложения)', type: 'textarea', rows: 3},
           {key: 'body', label: 'Полный текст', type: 'paragraphs', rows: 10, help: 'Абзацы разделяйте пустой строкой.'},
