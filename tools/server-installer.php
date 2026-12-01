@@ -180,6 +180,14 @@ try {
         out('Ключ настройки удалён. Создание пользователей через браузер закрыто.');
         break;
 
+    case 'du':
+        // Сколько места занимают папки в корне сайта
+        $size = function ($p) use (&$size) { if (is_link($p)) return 0; if (is_file($p)) return filesize($p); $t = 0; foreach (@scandir($p) ?: [] as $f) if ($f !== '.' && $f !== '..') $t += $size($p . '/' . $f); return $t; };
+        $rows = []; foreach (scandir($root) as $f) if ($f !== '.' && $f !== '..') $rows[$f] = $size($root . '/' . $f);
+        arsort($rows); foreach ($rows as $f => $b) out(str_pad(round($b / 1048576, 1) . ' МБ', 12) . $f . (is_dir($root . '/' . $f) ? '/' : ''));
+        out('Итого: ' . round(array_sum($rows) / 1048576) . ' МБ');
+        break;
+
     case 'status':
         require $dest . '/admin/lib.php';
         out('Пользователи: ' . (implode(', ', array_keys(users())) ?: 'нет'));
