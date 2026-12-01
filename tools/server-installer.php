@@ -386,6 +386,17 @@ try {
         out("Заменено фото: $n");
         break;
 
+    case 'droplink':
+        // Убрать из «Полезных ссылок» ссылку на сайт: &host=example.ru
+        require $dest . '/admin/lib.php';
+        $host = strtolower(trim((string)($_GET['host'] ?? '')));
+        if (!preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $host)) throw new RuntimeException('Укажите host=сайт.ru');
+        $d = read_content('contacts'); $before = count($d['links']);
+        $d['links'] = array_values(array_filter($d['links'], fn($l) => strtolower((string)parse_url((string)($l['url'] ?? ''), PHP_URL_HOST)) !== $host && strtolower((string)parse_url((string)($l['url'] ?? ''), PHP_URL_HOST)) !== 'www.' . $host));
+        if (count($d['links']) !== $before) write_content('contacts', $d, 'установщик', 'убрана ссылка ' . $host);
+        out('Убрано ссылок: ' . ($before - count($d['links'])));
+        break;
+
     case 'alanon':
         // Раздел «Близким»: группы и телефоны Ал-Анон добавить в контакты, если их там ещё нет
         require $dest . '/admin/lib.php';
