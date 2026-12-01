@@ -156,8 +156,21 @@ window.ADMIN_SCHEMA = (() => {
           {key: 'hidden', label: 'Скрыть с сайта', type: 'checkbox'}
         ]
       },
-      ...[['phones', 'Телефоны', 'Номер', 'tel'], ['emails', 'Почта', 'Адрес почты', 'mail']].map(([path, title, valueLabel, kind]) => ({
-        id: 'contacts-' + path, group: 'Контакты', title, file: 'contacts', path,
+      {
+        id: 'contacts-alanon', group: 'Близким (Ал-Анон)', title: 'Группы Ал-Анон', file: 'contacts', path: 'alanon',
+        itemTitle: r => r.city + ' · ' + r.name, itemMeta: r => r.address + ' · ' + r.when,
+        newItem: () => ({city: '', name: '«»', address: '', entry: '', when: '', hidden: false}),
+        fields: [
+          {key: 'city', label: 'Город', type: 'text', required: true, help: 'Например: Владивосток'},
+          {key: 'name', label: 'Название группы', type: 'text', required: true, help: 'В кавычках: «Двенадцать»'},
+          {key: 'address', label: 'Адрес', type: 'text', required: true, help: 'Улица и дом: ул. Гоголя, 35. По нему строится маршрут.'},
+          {key: 'entry', label: 'Как пройти', type: 'text', help: 'Кабинет, подъезд, этаж, вход со двора'},
+          {key: 'when', label: 'Дни и время', type: 'text', required: true, help: 'Например: вторник и четверг в 18:30'},
+          {key: 'hidden', label: 'Скрыть с сайта', type: 'checkbox'}
+        ]
+      },
+      ...[['phones', 'Телефоны', 'Номер', 'tel', 'Контакты'], ['emails', 'Почта', 'Адрес почты', 'mail', 'Контакты'], ['alanonPhones', 'Телефоны Ал-Анон', 'Номер', 'tel', 'Близким (Ал-Анон)']].map(([path, title, valueLabel, kind, group]) => ({
+        id: 'contacts-' + path, group, title, file: 'contacts', path,
         itemTitle: r => r.label, itemMeta: r => r.value + (r.note ? ' · ' + r.note : ''),
         newItem: () => ({label: '', value: '', href: '', note: '', hidden: false}),
         fields: [

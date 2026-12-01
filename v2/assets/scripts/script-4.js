@@ -1,6 +1,6 @@
 (() => {
-  const pageIds=['home','daily','home-events','schedule','online','newcomer','about','calendar','phones','events','library','reader'];
-  const routes={home:['home','daily','home-events'],schedule:['schedule'],online:['online'],newcomer:['newcomer'],about:['about'],calendar:['calendar'],phones:['phones'],events:['events'],library:['library'],journals:['library'],reader:['reader'],speakers:[]};
+  const pageIds=['home','daily','home-events','schedule','online','newcomer','family','about','calendar','phones','events','library','reader'];
+  const routes={home:['home','daily','home-events'],schedule:['schedule'],online:['online'],newcomer:['newcomer'],family:['family'],about:['about'],calendar:['calendar'],phones:['phones'],events:['events'],library:['library'],journals:['library'],reader:['reader'],speakers:[]};
   const dateVl=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Vladivostok'}));
   let cursor=dateVl(); cursor=new Date(cursor.getFullYear(),cursor.getMonth(),1); let selected=null;
   function paintRoute(){

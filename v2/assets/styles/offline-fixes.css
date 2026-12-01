@@ -76,10 +76,10 @@
 .welcome-content>.selftest-card~.hero-links{grid-row:6}
 
 /* Ссылка на тест на главной, под кнопками */
-.hero-selftest{margin:16px 0 0;font-size:15px;line-height:1.5;color:#2b3a55}
-.hero-selftest a{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:600;color:#1c3b7d;text-decoration:underline;text-decoration-color:#9fb1cf;text-underline-offset:4px}
-.hero-selftest a:hover{text-decoration-color:#1c3b7d}
-.hero-selftest a:focus-visible{outline:3px solid #9db7e8;outline-offset:2px;border-radius:3px}
+.hero-selftest,.hero-family{margin:16px 0 0;font-size:15px;line-height:1.5;color:#2b3a55}
+.hero-selftest a,.hero-family a{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:600;color:#1c3b7d;text-decoration:underline;text-decoration-color:#9fb1cf;text-underline-offset:4px}
+.hero-selftest a:hover,.hero-family a:hover{text-decoration-color:#1c3b7d}
+.hero-selftest a:focus-visible,.hero-family a:focus-visible{outline:3px solid #9db7e8;outline-offset:2px;border-radius:3px}
 @media (max-width:640px){.hero-selftest{margin-top:10px;font-size:14.5px}}
 /* Новость с фото в карточке «Последнее событие» */
 .event-feature.has-photo{min-height:0}
@@ -200,3 +200,41 @@
 .zoomable{cursor:zoom-in}
 .zoomable:focus-visible{outline:3px solid #1c3b7d;outline-offset:3px}
 .nr-grid a,.group-photos a{cursor:zoom-in}
+
+/* Раздел «Близким» */
+.family-page{padding:40px 0 56px}
+.family-page h2{margin:6px 0 10px}
+.family-lead{font-size:19px;max-width:42em;margin:0 0 20px}
+.family-points{list-style:none;padding:0;margin:0 0 34px;display:grid;gap:12px;max-width:46em}
+.family-points li{background:var(--surface,#fff);border:1px solid var(--line,#d3dee0);border-left:4px solid var(--blue,#1c3b7d);border-radius:8px;padding:12px 16px}
+.family-h{margin:34px 0 14px;font-size:22px}
+.family-text{max-width:46em;margin:0 0 18px}
+.family-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.family-card{background:var(--surface,#fff);border:1px solid var(--line,#d3dee0);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.family-card h4{margin:0;font-size:17px}
+.family-card p{margin:0;font-size:15.5px;color:var(--muted,#52686d)}
+.family-card .btn{align-self:flex-start;margin-top:auto}
+.family-phone a{font-weight:700;font-size:19px;color:var(--blue,#1c3b7d);text-decoration:none}
+.family-phone span{font-size:14px;color:var(--muted,#52686d)}
+.family-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:18px}
+.family-city h4{margin:0 0 8px;font-size:17px}
+.family-group{background:var(--surface,#fff);border:1px solid var(--line,#d3dee0);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.family-group p{margin:0 0 4px}
+.fg-name{font-weight:700}
+.fg-when{color:var(--blue,#1c3b7d);font-weight:600}
+.fg-entry{font-size:14.5px;color:var(--muted,#52686d)}
+.fg-route{display:inline-block;margin-top:6px;font-size:14.5px;color:var(--blue,#1c3b7d)}
+.family-phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:6px 0 14px}
+.family-phones .pcard{background:var(--surface,#fff);border:1px solid var(--line,#d3dee0);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.family-phones .pcard span{font-size:14px;color:var(--muted,#52686d)}
+.family-phones .pcard a{font-weight:700;font-size:18px;color:var(--blue,#1c3b7d);text-decoration:none}
+.family-phones .pcard em{font-style:normal;font-size:13.5px;color:var(--muted,#52686d)}
+.family-online,.family-note{max-width:46em}
+.family-links{padding-left:20px;margin:0 0 18px;display:grid;gap:8px}
+.family-links a{color:var(--blue,#1c3b7d)}
+.family-note{font-size:14px;color:var(--muted,#52686d);margin-top:24px}
+.hero-selftest+.hero-family{margin-top:0}
+/* пункты меню в шапке не переносим на две строки; на средних экранах меню уходит второй строкой */
+@media(min-width:821px){.top nav.main a{white-space:nowrap}.top .brand{flex-shrink:0}.top .brand small{white-space:nowrap}}
+@media(min-width:1201px) and (max-width:1340px){.top .wrap{flex-wrap:wrap;padding-top:18px;padding-bottom:16px;gap:14px}.top nav.main{order:3;flex-basis:100%;justify-content:space-between}.header-contact{border-left:0;padding-left:0;margin-left:auto}}
+@media(min-width:1341px) and (max-width:1500px){.top nav.main{gap:0}.top nav.main a{padding:8px 6px;font-size:13.5px}}

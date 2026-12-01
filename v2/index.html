@@ -32,6 +32,7 @@
       <a href="#schedule">Расписание</a>
       <a href="#online">Онлайн</a>
       <a href="#newcomer">Впервые здесь</a>
+      <a href="#family">Близким</a>
       <a href="#calendar">События</a><a href="#library">Литература</a><a href="#speakers">Спикерские</a><a href="#about">Об АА</a>
     </nav>
     <div class="header-contact" aria-label="Телефоны содружества">
@@ -57,6 +58,7 @@
         <a class="btn ghost" href="#newcomer">Как проходит собрание</a>
       </div>
       <p class="hero-selftest">Не уверены, подходит ли вам АА? <a href="#newcomer" data-selftest>Пройдите тест из 12 вопросов <span aria-hidden="true">→</span></a></p>
+      <p class="hero-family">Пьёт близкий человек? <a href="#family">Помощь есть и для вас <span aria-hidden="true">→</span></a></p>
     </div>
     <aside class="next" aria-label="Ближайшие собрания">
       <h2 id="next-title">Ближайшие собрания</h2>
@@ -131,15 +133,7 @@
       <details><summary>Узнают ли обо мне на работе или дома</summary><p>Нет. Достаточно назвать имя, можно не своё. Списков участников никто не ведёт.</p></details>
       <details><summary>Чем открытое собрание отличается от закрытого</summary><p>На открытое может прийти любой: родственник, друг, врач, студент. Закрытое собрание только для тех, кто сам хочет бросить пить.</p></details>
       <details><summary>Это религиозная организация?</summary><p>Нет. Содружество не связано ни с какой религией, политическим движением, организацией или учреждением.</p></details>
-      <details><summary>Пьёт близкий человек, а не я</summary>
-        <p>Для родственников и друзей алкоголиков есть отдельное содружество — семейные группы Ал-Анон. Там учатся справляться с тревогой, гневом и чувством вины и возвращают внимание к собственной жизни.</p>
-        <p><strong>Ал-Анон во Владивостоке:</strong></p>
-        <ul class="alanon-list">
-          <li>ул. Гоголя, 35, каб. 5 — вторник и четверг в 18:30</li>
-          <li>ул. Володарского, 22, католический приход, вход со двора — воскресенье в 10:00</li>
-        </ul>
-        <p>Телефон: <a href="tel:+74232801482">280-14-82</a>, <a href="tel:+79679581482">+7 967 958-14-82</a>. Сайт содружества: <a href="https://al-anon.org.ru/" target="_blank" rel="noopener">al-anon.org.ru</a>.</p>
-      </details>
+      <details><summary>Пьёт близкий человек, а не я</summary><p>Для родственников и друзей есть отдельное содружество — семейные группы Ал-Анон. Адреса групп в Приморье, телефоны и что можно сделать уже сейчас — в разделе <a href="#family">«Близким»</a>.</p></details>
     </div></div>
   </div>
 </section>
@@ -162,6 +156,41 @@
 <section id="reader" class="pdf-reader" hidden><div class="wrap"><a class="reader-back" href="#library">← В библиотеку</a><div class="reader-toolbar"><h2 id="reader-title">Чтение</h2><a id="reader-download" href="#" download>Скачать PDF ↓</a></div><iframe id="reader-frame" title="Просмотр PDF" src="about:blank"></iframe><p class="reader-hint">Если просмотр не поддерживается вашим браузером, <a id="reader-original" href="#" target="_blank" rel="noopener">откройте PDF отдельной вкладкой</a> или скачайте файл.</p></div></section>
 
 <section id="calendar" class="calendar-section"><div class="wrap"><span class="eyebrow">СОБЫТИЯ И ВСТРЕЧИ</span><h2>События содружества</h2><p class="calendar-intro">Семинары, форумы, годовщины и встречи содружества. Выберите дату, чтобы посмотреть события.</p><p class="data-note">Регулярные собрания групп — <a href="#schedule">в расписании собраний</a>.</p><label class="calendar-city-label" hidden style="display:none">Город <select id="calendar-city"><option>Все</option><option>Владивосток</option><option>Артём</option><option>Находка</option><option>Уссурийск</option><option>Дальнегорск</option><option>Большой Камень</option><option>Краскино</option></select></label><div class="calendar-shell desk-calendar-layout"><div class="calendar-stand"><div class="calendar-sheet"><div class="calendar-rings" aria-hidden="true"><i></i><i></i></div><div class="calendar-month-panel"><div class="calendar-controls"><button id="cal-prev" aria-label="Предыдущий месяц">←</button><h3 id="cal-title"></h3><button id="cal-today" type="button">Сегодня</button><button id="cal-next" aria-label="Следующий месяц">→</button></div><div class="calendar-grid" id="cal-grid"></div><div class="cal-legend"><span><i class="event"></i>События содружества</span></div></div><div class="calendar-imprint"><span>Анонимные Алкоголики</span><span>Приморье</span></div></div><div class="calendar-base" aria-hidden="true"></div></div><aside class="calendar-sidebar"><div id="cal-month-events"></div><div id="cal-results" aria-live="polite"></div></aside></div><section class="news-archive" aria-labelledby="news-archive-title"><div class="news-archive-head"><h3 id="news-archive-title">Архив новостей</h3><p>Все события, о которых мы рассказывали, — от новых к старым.</p></div><div id="news-archive-list"></div></section></div></section>
+<section id="family" class="family-page" hidden><div class="wrap">
+  <span class="eyebrow">БЛИЗКИМ</span>
+  <h2>Если пьёт близкий человек</h2>
+  <p class="family-lead">Пьянство одного человека задевает всю семью. Помощь есть не только для того, кто пьёт, но и для вас.</p>
+  <ul class="family-points">
+    <li><strong>Вы не виноваты.</strong> Алкоголизм — болезнь. Он начался не из-за ваших слов или поступков.</li>
+    <li><strong>Заставить бросить нельзя.</strong> Ни уговоры, ни контроль, ни угрозы не помогают надолго. Решение человек принимает сам.</li>
+    <li><strong>Вам тоже нужна поддержка.</strong> Тревога, стыд, злость и усталость — обычные чувства у близких пьющего человека.</li>
+    <li><strong>Вы не одни.</strong> Многие семьи прошли через это. Есть люди, которые поймут без объяснений.</li>
+  </ul>
+
+  <h3 class="family-h">Чем может помочь АА</h3>
+  <div class="family-cards">
+    <div class="family-card"><h4>Дайте ему наш номер</h4><p>Ответит алкоголик, который не пьёт. Звонок ни к чему не обязывает.</p><p class="family-phone" id="family-aa-phone"></p></div>
+    <div class="family-card"><h4>Приходите вместе на открытое собрание</h4><p>На открытые собрания может прийти любой: родственник, друг. В расписании у таких собраний есть пометка «открытое».</p><a class="btn line small" href="#schedule">Расписание</a></div>
+    <div class="family-card"><h4>Предложите тест</h4><p>12 вопросов, чтобы человек сам честно посмотрел на своё пьянство. Анонимно, ответы никуда не отправляются.</p><a class="btn line small" href="#newcomer" data-selftest>Тест из 12 вопросов</a></div>
+  </div>
+
+  <h3 class="family-h">Ал-Анон — группы для родственников и друзей</h3>
+  <p class="family-text">Ал-Анон — отдельное от АА содружество для тех, кого задевает чужое пьянство. Участие бесплатное и анонимное. Там учатся справляться с тревогой, гневом и чувством вины — неважно, пьёт ли близкий сейчас или уже бросил.</p>
+  <div class="family-groups" id="family-groups"></div>
+  <div class="family-phones" id="family-phones"></div>
+  <p class="family-online">Нет группы в вашем городе? Есть <a href="https://al-anon.org.ru/najti-sobranie/jelektronnye-sobranija/" target="_blank" rel="noopener">онлайн-собрания Ал-Анон</a> и <a href="https://al-anon.org.ru/najti-sobranie/" target="_blank" rel="noopener">поиск групп по всей России</a>.</p>
+
+  <h3 class="family-h">Полезно прочитать</h3>
+  <ul class="family-links">
+    <li><a href="https://al-anon.org.ru/home/20-voprosov/" target="_blank" rel="noopener">20 вопросов: «Вы обеспокоены пьянством близкого?»</a></li>
+    <li><a href="https://al-anon.org.ru/home/vy-rosli-rjadom-s-alkogolikom/" target="_blank" rel="noopener">20 вопросов: «Вы росли рядом с алкоголиком?»</a></li>
+    <li><a href="https://al-anon.org.ru/alatin/chem-alatin-pomozhet-mne/" target="_blank" rel="noopener">Подросткам: если на твою жизнь влияет пьянство близкого</a></li>
+    <li><a href="https://al-anon.org.ru/home/page-kak-rabotaet-al-anon/" target="_blank" rel="noopener">Как работает Ал-Анон</a></li>
+    <li><a href="https://al-anon.org.ru/home/page-chto-delaet-i-chego-ne-delaet-al-anon/" target="_blank" rel="noopener">Что делает и чего не делает Ал-Анон</a></li>
+    <li><a href="https://al-anon.org.ru/najti-sobranie/neskolko-idej-kotorye-vam-prigodjatsja-na-pervom-sobranii/" target="_blank" rel="noopener">Несколько идей для первого собрания</a></li>
+  </ul>
+  <p class="family-note">АА и Ал-Анон — разные содружества. Адреса групп Ал-Анон взяты с сайта Ал-Анон России <a href="https://al-anon.org.ru/" target="_blank" rel="noopener">al-anon.org.ru</a>.</p>
+</div></section>
 <section id="phones" class="phones">
   <div class="wrap">
     <div class="contact-intro">
@@ -193,7 +222,7 @@
   </div>
 </footer>
 
-<dialog id="site-menu" class="site-menu" aria-labelledby="site-menu-title"><div class="site-menu-head"><h2 id="site-menu-title">Разделы сайта</h2><button id="menu-close" type="button" aria-label="Закрыть меню"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><nav aria-label="Остальные разделы"><a href="#online">Онлайн-собрания</a><a href="#calendar">События</a><a href="#library">Литература</a><a href="#speakers">Спикерские</a><a href="#phones">Контакты</a></nav><p class="menu-caption">Анонимные Алкоголики · Приморский край</p></dialog>
+<dialog id="site-menu" class="site-menu" aria-labelledby="site-menu-title"><div class="site-menu-head"><h2 id="site-menu-title">Разделы сайта</h2><button id="menu-close" type="button" aria-label="Закрыть меню"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><nav aria-label="Остальные разделы"><a href="#family">Близким</a><a href="#online">Онлайн-собрания</a><a href="#calendar">События</a><a href="#library">Литература</a><a href="#speakers">Спикерские</a><a href="#phones">Контакты</a></nav><p class="menu-caption">Анонимные Алкоголики · Приморский край</p></dialog>
 <dialog id="dlg" aria-labelledby="dlg-name">
   <div class="dlg-head">
     <div><h3 id="dlg-name"></h3><p id="dlg-city"></p></div>
@@ -213,16 +242,17 @@
 <script src="assets/scripts/script-2.js?v=20261130h"></script>
 <script src="assets/scripts/script-3.js?v=20261201a"></script>
 <script src="components/speakers/speakers.js?v=20261130e"></script>
-<script src="assets/scripts/script-4.js?v=20261201b"></script><script src="assets/scripts/script-5.js?v=20261130b"></script><script src="assets/scripts/script-6.js?v=20261123a"></script>
+<script src="assets/scripts/script-4.js?v=20261201c"></script><script src="assets/scripts/script-5.js?v=20261130b"></script><script src="assets/scripts/script-6.js?v=20261123a"></script>
 <link rel="stylesheet" href="assets/styles/anim-layer.css?v=20261123a">
 <script src="assets/scripts/anim-layer-js.js?v=20261123a"></script>
 
-<script src="assets/scripts/library-js.js?v=20261123a"></script>
+<script src="assets/scripts/library-js.js?v=20261201c"></script>
 <link rel="stylesheet" href="assets/styles/reader-mobile.css?v=20261123a">
 <script src="assets/scripts/reader-mobile.js?v=20261123a"></script>
-<link rel="stylesheet" href="assets/styles/offline-fixes.css?v=20261201b">
+<link rel="stylesheet" href="assets/styles/offline-fixes.css?v=20261201f">
 <script src="assets/scripts/offline-fixes.js?v=20261130g"></script>
 <link rel="stylesheet" href="assets/styles/about-paper.css?v=20261123a"><script src="assets/scripts/about-paper.js?v=20261123a" defer></script><script src="assets/scripts/news-archive.js?v=20261201b" defer></script>
 <script src="assets/scripts/lightbox.js?v=20261201a" defer></script>
+<script src="assets/scripts/family.js?v=20261201a" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@ function fail(string $where, string $msg): void { throw new Invalid($where . ': 
 function s($v): string { return is_string($v) ? trim($v) : (is_null($v) ? '' : (is_scalar($v) ? (string)$v : '')); }
 function req(array $r, string $k, string $where, string $label): string {
     $v = s($r[$k] ?? '');
-    if ($v === '') fail($where, "заполните поле «$label»");
-    if (mb_strlen($v) > 5000) fail($where, "поле «$label» слишком длинное");
+    if ($v === '') fail($where, "заполните поле «{$label}»");
+    if (mb_strlen($v) > 5000) fail($where, "поле «{$label}» слишком длинное");
     return $v;
 }
 function opt(array $r, string $k, int $max = 5000): string {
@@ -45,7 +45,7 @@ function validate_schedule($d): array {
     $cities = [];
     foreach (list_of($d['cities'] ?? [], 'Города') as $i => $c) {
         $n = req($c, 'name', 'Город №' . ($i + 1), 'Название');
-        if (isset($cities[$n])) fail("Город «$n»", 'повторяется');
+        if (isset($cities[$n])) fail("Город «{$n}»", 'повторяется');
         $cities[$n] = true;
         $d['cities'][$i] = ['name' => $n, 'in' => opt($c, 'in', 80) ?: $n];
     }
@@ -54,11 +54,11 @@ function validate_schedule($d): array {
         $w = 'Группа «' . s($g['name'] ?? ('№' . ($i + 1))) . '»';
         $id = req($g, 'id', $w, 'Код');
         if (!slug_ok($id)) fail($w, 'код — латинские буквы, цифры и дефис');
-        if (isset($groups[$id])) fail($w, "код «$id» уже занят");
+        if (isset($groups[$id])) fail($w, "код «{$id}» уже занят");
         $groups[$id] = true;
         $names[$id] = req($g, 'name', $w, 'Название');
         $city = req($g, 'city', $w, 'Город');
-        if (!isset($cities[$city])) fail($w, "города «$city» нет в списке городов");
+        if (!isset($cities[$city])) fail($w, "города «{$city}» нет в списке городов");
         foreach (['page', 'map', 'channel'] as $k) if (!url_ok(s($g[$k] ?? ''), false)) fail($w, 'ссылка должна начинаться с https://');
         $g['phone'] = mb_substr(s($g['phone'] ?? ''), 0, 120);
         $g['about'] = array_values(array_filter(array_map('s', is_array($g['about'] ?? null) ? $g['about'] : [])));
@@ -75,7 +75,7 @@ function validate_schedule($d): array {
         $w = 'Адрес «' . s($a['address'] ?? ('№' . ($i + 1))) . '»';
         $id = req($a, 'id', $w, 'Код');
         if (!slug_ok($id)) fail($w, 'код — латинские буквы, цифры и дефис');
-        if (isset($addr[$id])) fail($w, "код «$id» уже занят");
+        if (isset($addr[$id])) fail($w, "код «{$id}» уже занят");
         $addr[$id] = true;
         req($a, 'address', $w, 'Адрес');
     }
@@ -106,7 +106,7 @@ function validate_online($d): array {
         $w = 'Онлайн-группа «' . s($o['name'] ?? ('№' . ($i + 1))) . '»';
         $id = req($o, 'id', $w, 'Код');
         if (!slug_ok($id)) fail($w, 'код — латинские буквы, цифры и дефис');
-        if (isset($ids[$id])) fail($w, "код «$id» уже занят");
+        if (isset($ids[$id])) fail($w, "код «{$id}» уже занят");
         $ids[$id] = true;
         req($o, 'name', $w, 'Название');
         if (!url_ok(s($o['link'] ?? ''), false)) fail($w, 'ссылка должна начинаться с https://');
@@ -206,13 +206,13 @@ function validate_speakers($d): array {
 
 function validate_contacts($d): array {
     if (!is_array($d)) fail('Контакты', 'неверный формат');
-    foreach (['phones' => 'Телефон', 'emails' => 'Почта'] as $k => $label) {
+    foreach (['phones' => 'Телефон', 'emails' => 'Почта', 'alanonPhones' => 'Телефон Ал-Анон'] as $k => $label) {
         foreach (list_of($d[$k] ?? [], $label) as $i => $c) {
             $w = $label . ' «' . s($c['label'] ?? ('№' . ($i + 1))) . '»';
             req($c, 'label', $w, 'Подпись');
-            $value = req($c, 'value', $w, $k === 'phones' ? 'Номер' : 'Адрес');
+            $value = req($c, 'value', $w, $k === 'emails' ? 'Адрес' : 'Номер');
             $href = s($c['href'] ?? '');
-            if ($href === '') $href = $k === 'phones' ? 'tel:' . preg_replace('/[^\d+]/', '', $value) : 'mailto:' . $value;
+            if ($href === '') $href = $k !== 'emails' ? 'tel:' . preg_replace('/[^\d+]/', '', $value) : 'mailto:' . $value;
             if (!preg_match('#^(tel:\+?\d{6,15}|mailto:[^\s@<>"]+@[^\s@<>"]+|https://[^\s<>"]+)$#', $href)) fail($w, 'проверьте номер или адрес');
             $d[$k][$i] = ['label' => s($c['label']), 'value' => $value, 'href' => $href, 'note' => opt($c, 'note', 300), 'hidden' => !empty($c['hidden'])];
         }
@@ -222,6 +222,11 @@ function validate_contacts($d): array {
         $u = req($l, 'url', $w, 'Адрес');
         if (!url_ok($u, false)) fail($w, 'ссылка должна начинаться с https://');
         $d['links'][$i] = ['url' => $u, 'title' => req($l, 'title', $w, 'Название'), 'text' => opt($l, 'text', 500), 'hidden' => !empty($l['hidden'])];
+    }
+    foreach (list_of($d['alanon'] ?? [], 'Группы Ал-Анон') as $i => $g) {
+        $w = 'Группа Ал-Анон ' . s($g['name'] ?? ('№' . ($i + 1)));
+        $d['alanon'][$i] = ['city' => req($g, 'city', $w, 'Город'), 'name' => req($g, 'name', $w, 'Название'), 'address' => req($g, 'address', $w, 'Адрес'),
+            'entry' => opt($g, 'entry', 500), 'when' => req($g, 'when', $w, 'Дни и время'), 'hidden' => !empty($g['hidden'])];
     }
     return $d;
 }

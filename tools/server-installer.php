@@ -386,6 +386,16 @@ try {
         out("Заменено фото: $n");
         break;
 
+    case 'alanon':
+        // Раздел «Близким»: группы и телефоны Ал-Анон добавить в контакты, если их там ещё нет
+        require $dest . '/admin/lib.php';
+        $src = json_decode((string)file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/v2/content/contacts.json'), true) ?: [];
+        $d = read_content('contacts'); $done = [];
+        foreach (['alanon', 'alanonPhones'] as $k) if (empty($d[$k]) && !empty($src[$k])) { $d[$k] = $src[$k]; $done[] = $k . ': ' . count($src[$k]); }
+        if ($done) write_content('contacts', $d, 'установщик', 'раздел «Близким»: Ал-Анон');
+        out($done ? 'Добавлено — ' . implode(', ', $done) : 'Уже есть, ничего не менял');
+        break;
+
     case 'rollback':
         if (!$live) throw new RuntimeException('Сайт не в корне — откатывать нечего');
         $new = json_decode((string)file_get_contents($root . '/.aa-site'), true) ?: [];
