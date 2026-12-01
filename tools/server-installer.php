@@ -386,6 +386,26 @@ try {
         out("Заменено фото: $n");
         break;
 
+    case 'putmedia':
+        // Загрузка файла новости (POST, поле f): &name=имя.mp3 → media/news/имя.mp3
+        $name = (string)($_GET['name'] ?? '');
+        if (!preg_match('/^[a-z0-9-]{3,80}\.(mp3|m4a|jpg|jpeg|png|webp|pdf)$/', $name)) throw new RuntimeException('Неверное имя файла');
+        if (($_FILES['f']['error'] ?? 4) !== UPLOAD_ERR_OK) throw new RuntimeException('Файл не пришёл, код ' . ($_FILES['f']['error'] ?? '—'));
+        @mkdir($dest . '/media/news', 0755, true);
+        if (!move_uploaded_file($_FILES['f']['tmp_name'], $dest . '/media/news/' . $name)) throw new RuntimeException('Не удалось сохранить');
+        out('Сохранён media/news/' . $name . ': ' . round(filesize($dest . '/media/news/' . $name) / 1048576, 1) . ' МБ');
+        break;
+
+    case 'addnews':
+        // Новые новости из tools/news-add.json (добавляются наверх, если такого id ещё нет)
+        require $dest . '/admin/lib.php';
+        $add = json_decode((string)file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/news-add.json?' . time()), true) ?: [];
+        $d = read_content('news'); $ids = array_column($d, 'id'); $n = 0;
+        foreach (array_reverse($add) as $e) if (!in_array($e['id'] ?? '', $ids, true)) { array_unshift($d, $e); $n++; }
+        if ($n) write_content('news', $d, 'установщик', 'новая новость');
+        out("Добавлено новостей: $n");
+        break;
+
     case 'droplink':
         // Убрать из «Полезных ссылок» ссылку на сайт: &host=example.ru
         require $dest . '/admin/lib.php';
