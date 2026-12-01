@@ -178,9 +178,16 @@ function renderOnline(){
       <span class="orow-time">${o.t}</span><span class="orow-name">${esc(o.name)}</span>
       <span class="orow-meta">${live?'<b class="orow-live">идёт сейчас</b>':""}<span class="orow-plat">${esc(where(o.plat))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}${o.note?`<span>${esc(o.note)}</span>`:""}</span>
       <span class="orow-go">Подключиться</span></a>`;
-    let html=always.map(o=>`<a class="orow always" href="${esc(o.link)}" target="_blank" rel="noopener"><span class="orow-time">24/7</span><span class="orow-name">${esc(o.name)}</span>
-      <span class="orow-meta"><span class="orow-plat">${esc(where(o.platform))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}<span>${esc(o.big||"круглосуточно")}, каждые ${o.everyHours} ч</span></span><span class="orow-go">Подключиться</span></a>`).join("");
-    html+=rows.length?rows.map(o=>row(o,sel===0&&mins(o.t)<=now.min)).join(""):`<p class="orow-empty">${sel===0?"Сегодня собраний больше нет — посмотрите завтра.":"На этот день собраний нет."}</p>`;
+    const alw=always.map(o=>{const step=o.everyHours,off=TZ_OFFSET[o.tz]??VL_OFFSET,hTz=Math.floor(((now.min/60)-VL_OFFSET+off+48))%24;
+      const toV=h=>pad(((h-off+VL_OFFSET)%24+24)%24)+":00";
+      let first,live=false,info;
+      if(sel===0){let n=hTz+1;while(n%step)n++;live=hTz%step===0;first=live?toV(hTz):toV(n);
+        info="круглосуточно, каждые "+step+" ч · ближайшие: "+[0,1,2].map(k=>toV(n+k*step)).join(", ")}
+      else{const vs=[];for(let h=0;h<24;h+=step)vs.push(toV(h));vs.sort();first=(night.checked&&vs.find(v=>v>="07:00"))||vs[0];info="круглосуточно, каждые "+step+" ч: "+vs.join(", ")}
+      return {m:mins(first)+(live?-1:0),h:`<a class="orow${live?" live":""}" href="${esc(o.link)}" target="_blank" rel="noopener"><span class="orow-time">${first}</span><span class="orow-name">${esc(o.name)}</span>
+      <span class="orow-meta">${live?'<b class="orow-live">идёт сейчас</b>':""}<span class="orow-plat">${esc(where(o.platform))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}<span>${info}</span></span><span class="orow-go">Подключиться</span></a>`}});
+    const items=rows.map(o=>({m:mins(o.t),h:row(o,sel===0&&mins(o.t)<=now.min)})).concat(alw).sort((x,y)=>x.m-y.m);
+    let html=rows.length?items.map(x=>x.h).join(""):alw.map(x=>x.h).join("")+`<p class="orow-empty">${sel===0?"Сегодня собраний больше нет — посмотрите завтра.":"На этот день собраний нет."}</p>`;
     list.innerHTML=html;
   }
   night.onchange=()=>{try{localStorage.setItem("aa-online-night",night.checked?"hide":"")}catch(e){}draw()};
