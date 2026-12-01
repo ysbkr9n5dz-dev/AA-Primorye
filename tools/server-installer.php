@@ -409,6 +409,16 @@ try {
         out("Добавлено новостей: $n; даты событий пересчитаны");
         break;
 
+    case 'synclinks':
+        // Добавить в «Полезные ссылки» те ссылки из репозитория, которых на сервере ещё нет
+        require $dest . '/admin/lib.php';
+        $src = json_decode((string)file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/v2/content/contacts.json?' . time()), true) ?: [];
+        $d = read_content('contacts'); $have = array_map(fn($l) => rtrim((string)$l['url'], '/'), $d['links']); $n = 0;
+        foreach ($src['links'] ?? [] as $l) if (!in_array(rtrim((string)$l['url'], '/'), $have, true)) { $d['links'][] = $l; $n++; }
+        if ($n) write_content('contacts', $d, 'установщик', 'новые полезные ссылки');
+        out("Добавлено ссылок: $n");
+        break;
+
     case 'droplink':
         // Убрать из «Полезных ссылок» ссылку на сайт: &host=example.ru
         require $dest . '/admin/lib.php';
