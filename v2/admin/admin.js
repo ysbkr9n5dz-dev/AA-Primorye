@@ -422,7 +422,7 @@ function uploader(id, f, value, onChange) {
     xhr.onerror = () => { status.textContent = 'Нет связи с сервером.'; };
     status.textContent = 'Загрузка…'; xhr.send(fd);
   });
-  box.append(preview, file, url, status);
+  box.append(...[preview, file, url, status].filter(Boolean));
   return box;
 }
 
