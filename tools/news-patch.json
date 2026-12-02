@@ -1,10 +1,12 @@
 {
  "n-infosession-pkso": {
   "file": "media/news/infosessiya-22-11-2026-svodka.pdf",
-  "fileTitle": "Краткая сводка (PDF)"
+  "fileTitle": "Краткая сводка (PDF)",
+  "fileCover": "media/news/infosessiya-22-11-2026-svodka.jpg"
  },
  "n-seminar-online": {
   "file": "media/news/seminar-nesenie-vesti-29-11-2026-svodka.pdf",
-  "fileTitle": "Краткая сводка (PDF)"
+  "fileTitle": "Краткая сводка (PDF)",
+  "fileCover": "media/news/seminar-nesenie-vesti-29-11-2026-svodka.jpg"
  }
 }

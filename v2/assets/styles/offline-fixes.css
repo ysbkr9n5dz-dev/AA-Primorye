@@ -266,3 +266,20 @@
 .event-photo{aspect-ratio:auto!important;height:auto!important;max-height:none!important;background:#eef2f9;display:flex;justify-content:center}
 .event-photo img{width:100%;height:auto!important;max-height:640px;object-fit:contain!important;object-position:center!important}
 .event-photo:after{display:none}
+
+/* Новость: карточка «Краткая сводка» */
+.nr-summary{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;margin:22px 0 26px;padding:20px 22px;border-radius:14px;background:#1c3b7d;color:#fff;text-decoration:none;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(28,59,125,.22);transition:transform .2s,box-shadow .2s}
+.nr-summary:before{content:"АА АА АА АА АА АА АА АА АА АА АА АА АА АА АА АА АА АА АА АА";position:absolute;inset:-10px -20px auto;font:900 34px/1.25 "Roboto Condensed",Arial,sans-serif;color:#fff;opacity:.06;letter-spacing:8px;word-spacing:20px;pointer-events:none;white-space:normal}
+.nr-summary:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(28,59,125,.3)}
+.nr-summary:focus-visible{outline:3px solid #f0b429;outline-offset:3px}
+.nr-sum-pic{position:relative;display:block;aspect-ratio:210/297;background:#fff;border-radius:4px;box-shadow:0 8px 18px rgba(0,0,0,.35);transform:rotate(-4deg);overflow:hidden}
+.nr-sum-pic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.nr-sum-pic.doc{background:linear-gradient(#1c3b7d 0 26%,#fff 26%);}
+.nr-sum-pic.doc:after{content:"";position:absolute;left:12%;right:12%;top:36%;height:50%;background:repeating-linear-gradient(#c5c6c8 0 3px,transparent 3px 11px)}
+.nr-sum-text{position:relative;display:flex;flex-direction:column;gap:8px}
+.nr-sum-kicker{align-self:flex-start;border:1.5px solid #fff;border-radius:4px;padding:2px 9px;font:700 12px "Roboto Condensed",Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.nr-sum-title{font-size:21px;font-weight:700;line-height:1.2}
+.nr-sum-lead{font-size:15px;line-height:1.45;color:#e4e9f3}
+.nr-sum-btn{align-self:flex-start;margin-top:4px;background:#fff;color:#1c3b7d;font-weight:700;border-radius:8px;padding:9px 16px;font-size:15px}
+@media(max-width:560px){.nr-summary{grid-template-columns:96px 1fr;gap:16px;padding:16px}.nr-sum-title{font-size:18px}.nr-sum-lead{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.nr-summary{transition:none}}

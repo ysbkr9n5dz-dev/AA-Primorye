@@ -25,6 +25,16 @@
   if(e.img){const f=el('figure','nr-main zoomable'+(e.imgFit==='contain'?' contain':''));const im=document.createElement('img');im.src=e.img;im.alt=e.imgAlt||'';f.append(im);f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-label','Открыть фото крупно');f.onclick=()=>zoom(e.img);f.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();zoom(e.img)}};body.append(f)}
   const text=e.body&&e.body.length?e.body:(e.p?[e.p]:[]);
   text.forEach(p=>body.append(el('p','nr-p',p)));
+  /* Краткая сводка: заметная карточка между текстом и аудио */
+  const isSum=e.file&&(/svodka/i.test(e.file)||/сводк/i.test(e.fileTitle||''));
+  if(isSum){
+   const c=el('a','nr-summary');c.href=e.file;c.target='_blank';c.rel='noopener';
+   const pic=el('span','nr-sum-pic');if(e.fileCover){const im=document.createElement('img');im.src=e.fileCover;im.alt='';im.loading='lazy';pic.append(im)}else pic.classList.add('doc');
+   const tx=el('span','nr-sum-text');
+   tx.append(el('span','nr-sum-kicker','Краткая сводка'),el('span','nr-sum-title',e.audio&&e.audio.length?'Не хотите слушать запись целиком?':'Коротко о главном'),
+     el('span','nr-sum-lead','Прочитайте краткую сводку: кто выступал, главные мысли, вопросы и ответы. 2–3 страницы — 5–10 минут.'),el('span','nr-sum-btn','Открыть сводку (PDF)'));
+   c.append(pic,tx);body.append(c);
+  }
   if(e.audio&&e.audio.length){
    const box=el('section','nr-audio');box.append(el('h3',null,'Аудиозаписи'));
    e.audio.forEach((a,i)=>{const row=el('div','nr-track');row.append(el('span','nr-track-title',a.title||('Запись '+(i+1))));const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=a.src;au.addEventListener('play',()=>box.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause()}));row.append(au);box.append(row)});
@@ -36,7 +46,7 @@
    g.append(grid);body.append(g);
   }
   const act=el('div','nr-actions');
-  if(e.file){const a=el('a','btn',e.fileTitle||(/\.pdf$/i.test(e.file)?'Скачать PDF':'Скачать файл'));a.href=e.file;a.download='';act.append(a)}
+  if(e.file&&!isSum){const a=el('a','btn',e.fileTitle||(/\.pdf$/i.test(e.file)?'Скачать PDF':'Скачать файл'));a.href=e.file;a.download='';act.append(a)}
   if(/^https?:/.test(e.u||'')){const a=el('a','btn line','Подробнее на сайте источника');a.href=e.u;a.target='_blank';a.rel='noopener';act.append(a)}
   if(e.source)body.append(el('p','nr-source','Источник: '+e.source));
   if(act.childElementCount)body.append(act);
