@@ -23,7 +23,9 @@
         "src": "media/news/seminar-online-2026-11-29.mp3",
         "title": "Запись семинара «Несение вести онлайн», 29.11.2026 (1 ч 39 мин)"
       }
-    ]
+    ],
+    "file": "media/news/seminar-nesenie-vesti-29-11-2026-svodka.pdf",
+    "fileTitle": "Краткая сводка (PDF)"
   },
   {
     "id": "n-infosession-pkso",
@@ -49,7 +51,9 @@
         "title": "Запись информационной сессии, 22.11.2026 (1 ч 30 мин)"
       }
     ],
-    "eventEnd": null
+    "eventEnd": null,
+    "file": "media/news/infosessiya-22-11-2026-svodka.pdf",
+    "fileTitle": "Краткая сводка (PDF)"
   },
   {
     "d": "13.11.2026",

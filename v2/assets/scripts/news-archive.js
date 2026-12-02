@@ -7,7 +7,7 @@
  const label=e=>{if(!e.eventDate)return e.d?fmt.format(parse(e.d)):'';if(!e.eventEnd)return fmt.format(parse(e.eventDate));const a=parse(e.eventDate),b=parse(e.eventEnd);return a.getMonth()===b.getMonth()?`${a.getDate()}–${fmt.format(b)}`:`${fmt.format(a).replace(/ \d{4}.*$/,'')} – ${fmt.format(b)}`};
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
  const photos=e=>[e.img,...(e.gallery||[])].filter(Boolean);
- const counts=e=>{const p=photos(e).length,a=(e.audio||[]).length,out=[];if(p>1)out.push(p+' фото');if(a)out.push(a+' аудио');if(e.file)out.push('файл');return out.join(' · ')};
+ const counts=e=>{const p=photos(e).length,a=(e.audio||[]).length,out=[];if(p>1)out.push(p+' фото');if(a)out.push(a+' аудио');if(e.file)out.push(/svodka/i.test(e.file)?'краткая сводка':'файл');return out.join(' · ')};
 
  /* ---------- Окно новости ---------- */
  const dlg=el('dialog','news-reader');dlg.setAttribute('aria-labelledby','nr-title');
@@ -36,7 +36,7 @@
    g.append(grid);body.append(g);
   }
   const act=el('div','nr-actions');
-  if(e.file){const a=el('a','btn',/\.pdf$/i.test(e.file)?'Скачать PDF':'Скачать файл');a.href=e.file;a.download='';act.append(a)}
+  if(e.file){const a=el('a','btn',e.fileTitle||(/\.pdf$/i.test(e.file)?'Скачать PDF':'Скачать файл'));a.href=e.file;a.download='';act.append(a)}
   if(/^https?:/.test(e.u||'')){const a=el('a','btn line','Подробнее на сайте источника');a.href=e.u;a.target='_blank';a.rel='noopener';act.append(a)}
   if(e.source)body.append(el('p','nr-source','Источник: '+e.source));
   if(act.childElementCount)body.append(act);

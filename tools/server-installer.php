@@ -404,6 +404,17 @@ try {
         out('Сохранён media/news/' . $name . ': ' . round(filesize($dest . '/media/news/' . $name) / 1048576, 1) . ' МБ');
         break;
 
+    case 'patchnews':
+        // Изменить поля существующих новостей из tools/news-patch.json: {"id": {"поле": "значение"}}
+        require $dest . '/admin/lib.php';
+        require_once $dest . '/admin/validate.php';
+        $patch = json_decode((string)file_get_contents('https://raw.githubusercontent.com/ysbkr9n5dz-dev/AA-Primorye/main/tools/news-patch.json?' . time()), true) ?: [];
+        $d = read_content('news'); $n = 0;
+        foreach ($d as $i => $e) if (isset($patch[$e['id'] ?? ''])) { $d[$i] = array_merge($e, $patch[$e['id']]); $n++; }
+        if ($n) write_content('news', validate_news($d), 'установщик', 'файлы к новостям');
+        out("Изменено новостей: $n");
+        break;
+
     case 'addnews':
         // Новые новости из tools/news-add.json (добавляются наверх, если такого id ещё нет)
         require $dest . '/admin/lib.php';
