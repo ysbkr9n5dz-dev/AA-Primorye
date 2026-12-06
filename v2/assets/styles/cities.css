@@ -318,3 +318,33 @@
   .mp-gc { display:none }
   .mp-sea-t { font-size:22px }
 }
+
+/* --- фото групп: миниатюры и просмотр --- */
+.gph { position:relative; display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; border-radius:6px; overflow:hidden }
+.gph img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; transition:transform .3s }
+.gph:hover img { transform:scale(1.03) }
+.gph:focus-visible { outline:3px solid #977124; outline-offset:2px }
+.gph-more { position:absolute; inset:auto 8px 8px auto; background:#0d1f45cc; color:#fff; font-size:13px; font-weight:600; border-radius:20px; padding:4px 10px }
+.city-group-photos .gph-more { inset:0; display:grid; place-items:center; border-radius:0; font-size:22px; background:#0d1f4599 }
+.city-place-ph { margin-top:10px }
+.city-place-ph .gph img { aspect-ratio:16/9; max-height:260px }
+.city-group-photos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+@media (max-width:700px) { .city-group-photos { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+dialog.gv { position:fixed; inset:0; width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; color:#fff }
+dialog.gv::backdrop { background:transparent }
+.gv-bg { position:absolute; inset:0; background:#0b1424f2 }
+.gv-track { position:absolute; inset:0; display:flex; touch-action:none; user-select:none; will-change:transform }
+.gv-slide { flex:0 0 100vw; height:100%; display:grid; place-items:center; padding:64px 16px 56px; box-sizing:border-box }
+.gv-slide img { width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 124px); object-fit:contain; border-radius:6px; box-shadow:0 20px 60px #0008; pointer-events:none }
+.gv-top { position:absolute; inset:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 12px 12px 20px; background:linear-gradient(#0b1424cc,#0b142400) }
+.gv-cap { font-size:15px; opacity:.9 }
+.gv-x { width:48px; height:48px; border-radius:50%; border:0; background:#ffffff26; color:#fff; font:300 32px/1 system-ui; cursor:pointer }
+.gv-x:hover { background:#ffffff40 }
+.gv-nav { position:absolute; top:50%; translate:0 -50%; width:52px; height:52px; border-radius:50%; border:0; background:#ffffff26; color:#fff; font:300 38px/1 system-ui; cursor:pointer }
+.gv-nav:hover { background:#ffffff45 }
+.gv-prev { left:16px } .gv-next { right:16px }
+.gv-dots { position:absolute; left:0; right:0; bottom:18px; display:flex; justify-content:center; gap:7px }
+.gv-dots i { width:7px; height:7px; border-radius:50%; background:#ffffff55; transition:background .2s,transform .2s }
+.gv-dots i.on { background:#fff; transform:scale(1.25) }
+.gv :focus-visible { outline:3px solid #fff; outline-offset:2px }
+@media (hover:none) { .gv-nav { display:none } }

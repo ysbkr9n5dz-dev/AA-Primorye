@@ -117,13 +117,19 @@ function city_shell(array $o): void {
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c3b7d">'
       . '<title>' . h($o['title']) . '</title><meta name="description" content="' . h($o['desc']) . '"><link rel="canonical" href="' . h($o['canon']) . '">'
       . '<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="' . h($o['title']) . '"><meta property="og:description" content="' . h($o['desc']) . '"><meta property="og:url" content="' . h($o['canon']) . '"><meta property="og:image" content="' . SITE . $og . '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Анонимные Алкоголики Приморского края"><meta name="twitter:card" content="summary_large_image">'
-      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206i">'
+      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206j">'
       . '<script type="application/ld+json">' . $ldj . '</script></head>'
       . '<body class="city-site" style="--hero:url(' . $img . '.jpg);--hero-m:url(' . $img . '-m.jpg)">'
       . '<a class="city-skip" href="#city-main">Перейти к содержимому</a>'
       . $head . $crumbs . '<main id="city-main">' . $o['main'] . '</main>' . $foot . $ch['mnav'] . $ch['menu']
-      . '<script src="/assets/scripts/city-page.js?v=20261206c" defer></script></body></html>';
+      . '<script src="/assets/scripts/city-page.js?v=20261206d" defer></script></body></html>';
     exit;
+}
+/* миниатюра фото: открывает просмотр всех фото группы (листание, свайпы, закрытие свайпом вниз — city-page.js) */
+function photo_btn(array $g, int $i, string $more = ''): string {
+    $all = array_values(array_map(fn($p) => preg_match('~^https?://~', (string)$p) ? (string)$p : '/' . ltrim((string)$p, '/'), $g['photos'] ?? []));
+    return '<button type="button" class="gph" data-gallery="' . h(json_encode($all, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '" data-i="' . $i . '" data-title="«' . h($g['name']) . '»" aria-label="Открыть фото ' . ($i + 1) . ' из ' . count($all) . '">'
+        . '<img src="' . h($all[$i]) . '" alt="Вход к месту собраний группы «' . h($g['name']) . '»" loading="lazy">' . ($more ? '<span class="gph-more">' . $more . '</span>' : '') . '</button>';
 }
 function meeting_row(array $m, array $g, DateTimeImmutable $d, int $ts, array $addr, string $city, string $nameHref = ''): string {
     $nameHref = $nameHref ?: '/gruppa/' . $g['id'] . '/';
@@ -229,7 +235,7 @@ if (isset($_GET['city'])) {
         if (!empty($g['map']) && preg_match('~^https://~', $g['map'])) $places .= '<a class="city-inline" href="' . h($g['map']) . '" rel="noopener" target="_blank">Маршрут в 2ГИС</a>';
         if (!empty($g['phone'])) $places .= '<a class="city-inline" href="' . h(tel($g['phone'])) . '">' . h($g['phone']) . '</a>';
         $places .= '<a class="city-inline" href="/gruppa/' . h($g['id']) . '/">Страница группы</a></div>';
-        if (!empty($g['photos'][0])) $places .= '<img src="/' . h(ltrim($g['photos'][0], '/')) . '" alt="Вход к месту собраний группы «' . h($g['name']) . '»" loading="lazy" data-zoom>';
+        if (!empty($g['photos'][0])) $places .= '<div class="city-place-ph">' . photo_btn($g, 0, count($g['photos']) > 1 ? 'ещё ' . (count($g['photos']) - 1) . ' фото' : '') . '</div>';
         $places .= '</article>';
         $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$i, 'item' => place_ld($g, $gm, $addr)];
     }
@@ -293,7 +299,7 @@ if (isset($_GET['group'])) {
     if ($plat) $act .= '<p class="city-muted">Онлайн: ' . h(implode(' / ', $plat)) . '</p>';
     if (!empty($g['onlineNote'])) $act .= '<p class="city-muted">' . h($g['onlineNote']) . '</p>';
     $about = ''; foreach ($g['about'] ?? [] as $pp) if (trim((string)$pp) !== '') $about .= '<p>' . h($pp) . '</p>';
-    $photos = ''; foreach (array_slice($g['photos'] ?? [], 0, 4) as $ph) $photos .= '<img src="/' . h(ltrim($ph, '/')) . '" alt="Вход к месту собраний группы «' . h($g['name']) . '»" loading="lazy" data-zoom>';
+    $photos = ''; $np = count($g['photos'] ?? []); for ($k = 0; $k < min(4, $np); $k++) $photos .= photo_btn($g, $k, $k === 3 && $np > 4 ? '+' . ($np - 4) : '');
     $main = '<section class="city-hero city-hero-group"><div class="city-wrap city-hero-copy">'
         . '<h1>Группа «' . h($g['name']) . '»</h1><p>Анонимные Алкоголики ' . h(v($in)) . (in_array('женская', $g['tags'] ?? [], true) ? ' · женская группа' : '') . '</p></div></section>'
         . '<div class="city-wrap city-body"><div class="city-layout">'
