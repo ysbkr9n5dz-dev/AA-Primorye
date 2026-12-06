@@ -90,7 +90,7 @@ function page(string $title, string $desc, string $canon, string $body, array $l
     exit;
 }
 function cities_nav(array $cities, array $groups, string $except = ''): string {
-    $l = []; foreach ($cities as $n => $c) if ($n !== $except && array_filter($groups, fn($g) => $g['city'] === $n)) $l[] = '<a href="/aa-' . slug($n) . '/">АА в ' . h($c['in'] ?? $n) . '</a>';
+    $l = []; foreach ($cities as $n => $c) if ($n !== $except && array_filter($groups, fn($g) => $g['city'] === $n)) $l[] = '<a href="/aa-' . slug($n) . '/">АА ' . h(v($c['in'] ?? $n)) . '</a>';
     return $l ? '<h2>Другие города Приморья</h2><p class="cities">' . implode(' ', $l) . '</p>' : '';
 }
 function phone_html(?array $p): string { return $p ? '<p>Информационный телефон АА' . ($p['label'] ? ' (' . h(preg_replace('~,.*$~u', '', $p['label'])) . ')' : '') . ': <a href="' . h($p['href']) . '"><b>' . h($p['value']) . '</b></a>. Звонок анонимный — ответит член АА.</p>' : ''; }
@@ -131,7 +131,7 @@ if (isset($_GET['group'])) {
     $name = $g['city']; $in = $cities[$name]['in'] ?? $name; $phone = city_phone($C, $name, $phone); $ms = $meet[$g['id']] ?? [];
     $ads = array_values(array_unique(array_filter(array_column($ms, 'address'))));
     $first = $ads && isset($addr[$ads[0]]) ? $addr[$ads[0]] : null;
-    $b = '<nav class="bc"><a href="/">Главная</a> › <a href="/aa-' . slug($name) . '/">АА в ' . h($in) . '</a> › «' . h($g['name']) . '»</nav>'
+    $b = '<nav class="bc"><a href="/">Главная</a> › <a href="/aa-' . slug($name) . '/">АА ' . h(v($in)) . '</a> › «' . h($g['name']) . '»</nav>'
        . '<h1>Группа АА «' . h($g['name']) . '», ' . h($name) . '</h1>';
     foreach ($ads as $k) if (isset($addr[$k])) $b .= '<p class="addr">' . h(place($name) . ', ' . $addr[$k]['address']) . '</p>' . (!empty($addr[$k]['entrance']) ? '<p class="entry">Как пройти: ' . h($addr[$k]['entrance']) . '</p>' : '');
     $b .= '<h2>Расписание собраний</h2>' . meetings_html($ms, $addr, $name) . '<p class="note">Время владивостокское. Собрание длится около часа.</p>';
