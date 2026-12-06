@@ -119,7 +119,7 @@ function city_shell(array $o): void {
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c3b7d">'
       . '<title>' . h($o['title']) . '</title><meta name="description" content="' . h($o['desc']) . '"><link rel="canonical" href="' . h($o['canon']) . '">'
       . '<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="' . h($o['title']) . '"><meta property="og:description" content="' . h($o['desc']) . '"><meta property="og:url" content="' . h($o['canon']) . '"><meta property="og:image" content="' . SITE . $img . '.jpg">'
-      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206g">'
+      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206h">'
       . '<script type="application/ld+json">' . $ldj . '</script></head>'
       . '<body class="city-site" style="--hero:url(' . $img . '.jpg);--hero-m:url(' . $img . '-m.jpg)">'
       . '<a class="city-skip" href="#city-main">Перейти к содержимому</a>'
@@ -152,11 +152,14 @@ if (isset($_GET['cities'])) {
         $next = null; foreach (upcoming(array_filter($ms, fn($m) => ($m['format'] ?? 'in') !== 'online'), $today, 8) as $u) if ($u[2] + 3600 > $now) { $next = $u; break; }
         $days = array_unique(array_map(fn($m) => (int)$m['day'], array_filter($ms, fn($m) => ($m['format'] ?? 'in') !== 'online'))); sort($days);
         $cp = city_phone($C, $n, $phone); $s = slug($n);
-        $cards .= '<li class="city-card"><h2><a href="/' . $s . '/">' . h($n) . '</a></h2>'
-            . ($next ? '<p class="city-card-date">' . h(($next[2] <= $now ? 'Идёт сейчас' : day_label($next[0], $today)) . ' · ' . $next[1]['time']) . '</p><p class="city-muted">«' . h($groups[$next[1]['group']]['name']) . '»</p>' : '<p class="city-card-date">Смотрите онлайн-собрания</p>')
-            . '<p class="city-card-count">' . plural(count($list), 'группа', 'группы', 'групп') . ', ' . plural(count($ms), 'собрание', 'собрания', 'собраний') . ' в неделю</p>'
-            . ($days ? '<p class="city-card-count">Очно: ' . implode(', ', array_map(fn($d) => ['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][$d], $days)) . '</p>' : '')
-            . '<div class="city-card-actions"><a class="city-inline" href="/' . $s . '/">Собрания и адреса</a>' . ($cp ? '<a class="city-button secondary" href="' . h($cp['href']) . '" aria-label="Позвонить, ' . h($n) . ', ' . h($cp['value']) . '">Позвонить</a>' : '') . '</div></li>';
+        $im = is_file(__DIR__ . '/assets/images/cities/' . $s . '-m.jpg') ? $s : 'vladivostok';
+        $live = $next && $next[2] <= $now; $na = $next && isset($addr[$next[1]['address']]) ? ', ' . $addr[$next[1]['address']]['address'] : '';
+        $cards .= '<li class="city-card city-card-photo"><a class="city-card-ph" href="/' . $s . '/" style="background-image:url(/assets/images/cities/' . $im . '-m.jpg)"><span class="city-card-cnt">' . plural(count($list), 'группа', 'группы', 'групп') . '</span><h2>' . h($n) . '</h2></a>'
+            . '<div class="city-card-bd">'
+            . ($next ? '<p class="city-card-lbl">Ближайшее собрание</p><p class="city-card-date' . ($live ? ' is-live' : '') . '">' . h(($live ? 'Идёт сейчас' : day_label($next[0], $today)) . ' · ' . $next[1]['time']) . '</p><p class="city-card-where">«' . h($groups[$next[1]['group']]['name']) . '»' . h($na) . '</p>'
+                : '<p class="city-card-date">Сейчас только онлайн-собрания</p>')
+            . '<p class="city-days" aria-label="Дни очных собраний: ' . h(implode(', ', array_map(fn($d) => DAYS[$d], $days))) . '">' . implode('', array_map(fn($d) => '<i' . (in_array($d, $days, true) ? ' class="on"' : '') . ' aria-hidden="true">' . ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][$d] . '</i>', range(1, 7))) . '</p>'
+            . '<div class="city-card-actions"><a class="city-inline" href="/' . $s . '/">Собрания и адреса →</a>' . ($cp ? '<a class="city-button secondary" href="' . h($cp['href']) . '" aria-label="Позвонить, ' . h($n) . ', ' . h($cp['value']) . '">Позвонить</a>' : '') . '</div></div></li>';
         $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => SITE . '/' . $s . '/', 'name' => 'Анонимные Алкоголики ' . v($c['in'] ?? $n)];
     }
     $main = '<section class="city-hero city-hero-index"><div class="city-wrap city-hero-copy"><h1>Собрания АА в Приморье</h1><p>Выберите свой город: там расписание на неделю, адреса с подсказкой, как найти вход, и телефон, по которому можно спросить о первой встрече.</p><div class="city-actions"><a class="city-button secondary" href="/#newcomer">Я в первый раз</a></div></div></section>'
