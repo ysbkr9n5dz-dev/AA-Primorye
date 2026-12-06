@@ -68,25 +68,65 @@ const citySel=$("#city");
 citySel.value=state.city;
 citySel.onchange=()=>{state.city=citySel.value;try{localStorage.setItem("aa25city",state.city)}catch(e){};renderNext()};
 
+/* ---------- ТАБЛО «Ближайшие собрания» ----------
+   Цифры — перекидные плашки: при открытии и при смене собрания «перещёлкиваются» до нужной.
+   Часы тикают, двоеточие мигает раз в секунду. */
+const TB_RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flapBox(cls){const s=document.createElement('span');s.className='tb-flap '+(cls||'');s.setAttribute('aria-hidden','true');return s}
+function flapSet(box,text,delay){
+  // text вида "19:00": цифры в плашках, двоеточие — отдельно
+  const chars=[...text];
+  if(box.children.length!==chars.length){box.replaceChildren(...chars.map(c=>{const i=document.createElement('i');if(c===':'){i.className='tb-c';i.textContent=':'}else{i.textContent=box.dataset.init==='0'?c:'0'}return i}));}
+  chars.forEach((c,k)=>{const el=box.children[k];if(c===':')return;
+    if(el.textContent===c&&el.dataset.done)return; el.dataset.done='1';
+    if(TB_RM){el.textContent=c;return}
+    let cur=+el.textContent||0,target=+c,steps=(target-cur+10)%10||(box.dataset.first?10:0);
+    clearInterval(el._t); if(!steps){el.textContent=c;return}
+    setTimeout(()=>{el._t=setInterval(()=>{cur=(cur+1)%10;el.textContent=cur;el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');if(--steps<=0){clearInterval(el._t);el.textContent=c}},70)},(delay||0)+k*90);
+  });
+  box.dataset.first='';
+}
+function tbStatus(diff,date){
+  if(diff<=0) return ['идёт сейчас','live'];
+  if(diff<60) return ['через '+diff+' мин','soon'];
+  const t=Schedule.today(),d=Math.round((date-t)/864e5);
+  if(d===0) return ['сегодня','soon'];
+  if(d===1) return ['завтра',''];
+  return [date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}).replace('.',''),''];
+}
 function renderNext(){
   const now=nowVl();
-  $("#next-title").textContent=state.city==="Все"?"Ближайшие собрания в крае":"Ближайшие собрания "+(state.city==="Владивосток"?"во ":"в ")+GEN[CITIES.indexOf(state.city)+1];
+  $("#next-title").textContent="Ближайшие собрания";
+  const sub=$("#next-sub"); if(sub) sub.textContent=(state.city==="Все"?"Все города края":state.city)+" · время местное";
   const list=M.filter(m=>state.city==="Все"||m.city===state.city).map(m=>Schedule.next(m,now)).filter(Boolean).sort((a,b)=>a.diff-b.diff).slice(0,3);
-  const ul=$("#next-list"); ul.innerHTML="";
+  const ul=$("#next-list"); const first=!ul.children.length&&!ul.dataset.ready; ul.dataset.ready='1';
+  while(ul.children.length>list.length) ul.lastElementChild.remove();
   list.forEach(({m,diff,date},i)=>{
-    const li=document.createElement("li");
-    const b=document.createElement("button"); b.className="next-item"+(i===0?" first":"");
-    const dayTxt=date.getTime()===Schedule.today().getTime()?"сегодня":date.toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
-    b.innerHTML=`${i===0?`<span class="priority-label">${diff<=0?"Собрание идёт сейчас":"Ближайшее собрание"}</span>`:""}<span class="t">${m.t}</span><span><span class="when">${human(diff)}, ${dayTxt}</span><br><span class="gname">${m.grp.name}</span><br><span class="where">${m.type==="online"?"Онлайн, "+m.plat:A[m.a][0]}</span></span>`;
-    b.onclick=()=>openGroup(m.g);
-    li.append(b); ul.append(li);
+    let li=ul.children[i];
+    if(!li){li=document.createElement("li");li.innerHTML='<button class="tb-row" type="button"><span class="tb-info"><b class="tb-name"></b><span class="tb-where"></span></span><span class="tb-st"></span></button>';
+      const f=flapBox();f.dataset.first='1';li.firstChild.prepend(f);ul.append(li)}
+    const b=li.firstChild; b.onclick=()=>openGroup(m.g);
+    const [st,cls]=tbStatus(diff,date), open=Schedule.status(m,date)==='open';
+    b.className='tb-row'+(i===0?' first':'');
+    b.setAttribute('aria-label',`${m.t}, ${st}: группа «${m.grp.name}», ${m.type==="online"?"онлайн":A[m.a][0]}`);
+    b.querySelector('.tb-name').textContent='«'+m.grp.name+'»';
+    b.querySelector('.tb-where').textContent=(m.type==="online"?"Онлайн, "+m.plat:(state.city==="Все"?m.city+", ":"")+A[m.a][0])+' · '+(open?'открытое':'закрытое');
+    const sp=b.querySelector('.tb-st'); sp.textContent=st; sp.className='tb-st '+(cls||(i===0?'next':''));
+    flapSet(b.querySelector('.tb-flap'),m.t,first?250+i*220:0);
   });
   // онлайн: aa24.online каждый чётный час по Москве
   const u=new Date(); let h=(u.getUTCHours()+MSK_OFFSET)%24; let nextMsk=h+1; if(nextMsk%2) nextMsk++;
   const t=new Date(Date.UTC(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours()+(nextMsk-h),0));
   const loc=t.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Vladivostok"});
-  $("#next-online").innerHTML=`<span>Не хотите ждать? Онлайн-собрание <b>в ${loc}</b> по Владивостоку</span><a class="btn online small" href="#online">Онлайн</a>`;
+  $("#next-online").innerHTML=`<span>Онлайн — уже <a href="#online">в ${loc}</a> по Владивостоку</span><a class="tb-all" href="#schedule">Всё расписание <span aria-hidden="true">→</span></a>`;
 }
+/* часы табло: ЧЧ:ММ по Владивостоку, двоеточие мигает, минуты перещёлкиваются */
+(()=>{const box=document.getElementById('tb-clock');if(!box)return;
+  const f=flapBox('tb-clockf');f.dataset.first='1';box.append(f);
+  const fmtT=()=>new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Vladivostok'}).format(new Date());
+  let last='';const tick=()=>{const v=fmtT();if(v!==last){flapSet(f,v,last?0:150);if(last)renderNext();last=v}};
+  tick();setInterval(tick,1000);
+})();
 
 /* ---------- РАСПИСАНИЕ ---------- */
 function chips(box,items,key){
@@ -245,4 +285,4 @@ dlg.addEventListener("click",e=>{if(e.target===dlg) dlg.close()});
 renderNext(); renderDays(); renderOnline();
 /* Ссылка на карточку группы: ?group=briz — для QR-кодов на объявлениях */
 {const want=new URLSearchParams(location.search).get('group');if(want&&GROUPS[want])location.replace('/gruppa/'+encodeURIComponent(want)+'/')}
-setInterval(()=>{renderNext()},60000);
+// табло обновляют часы (tb-clock) раз в минуту

@@ -327,3 +327,42 @@
  .fa-call{display:flex;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;margin:14px 0 0}
  .fa-call .btn{flex:1;justify-content:center;background:var(--dusk);border-color:var(--dusk);box-shadow:0 10px 24px -10px #3f356699}
 }
+/* --- Табло «Ближайшие собрания» на главной (светлое, перекидные цифры) --- */
+.next.tablo{position:relative;background:#fff!important;border-radius:14px!important;border-top:6px solid #1c3b7d;padding:20px 22px 16px!important;box-shadow:0 30px 60px -34px #1c3b7d99,inset 0 0 0 1px #d6dde8!important;color:#24334e}
+.tb-hang:before,.tb-hang:after{content:'';position:absolute;top:-20px;width:4px;height:16px;background:#b7c2d4;border-radius:2px}
+.tb-hang:before{left:70px}.tb-hang:after{right:70px}
+.tb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid #e3e8f0}
+.next.tablo h2{font:600 13px/1.3 "Golos Text",sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase;color:#1c3b7d!important;margin:0!important}
+.tb-head small{display:block;font-size:12.5px;color:#536079;margin-top:3px}
+.tb-clock{display:flex}
+.tb-flap{display:inline-flex;gap:3px;flex:none}
+.tb-flap i{position:relative;font-style:normal;display:grid;place-items:center;width:25px;height:38px;border-radius:4px;background:linear-gradient(#24478f 50%,#1c3b7d 50%);color:#fff;font:600 26px/1 "Golos Text",sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 -1px #0004;overflow:hidden;perspective:120px}
+.tb-flap i:after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#13295a}
+.tb-flap i.tb-c{width:10px;background:none;box-shadow:none;color:#1c3b7d}
+.tb-flap i.tb-c:after{display:none}
+.tb-flap i.flip{animation:tbflip .07s linear}
+@keyframes tbflip{0%{transform:rotateX(0)}50%{transform:rotateX(-80deg);filter:brightness(.7)}100%{transform:rotateX(0)}}
+.tb-clockf i{width:19px;height:28px;font-size:19px}
+.tb-clockf i.tb-c{width:8px;animation:tbblink 1s steps(1) infinite}
+@keyframes tbblink{50%{opacity:.15}}
+.tb-list{list-style:none;margin:4px 0 0;padding:0}
+.tb-list li{border-bottom:1px dashed #dfe5ee}
+.tb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:12px 4px;border:0;background:none;text-align:left;cursor:pointer;border-radius:8px;color:inherit;font:inherit}
+.tb-row:hover{background:#f3f6fb}
+.tb-row:focus-visible{outline:3px solid #9db7e8;outline-offset:2px}
+.tb-name{display:block;font-size:17px;color:#1c3b7d}
+.tb-where{display:block;font-size:13.5px;color:#536079;margin-top:2px}
+.tb-st{font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px;white-space:nowrap;background:#edf2fa;color:#1c3b7d}
+.tb-st.next,.tb-st.soon{background:#1c3b7d;color:#fff}
+.tb-st.live{background:#dff3ea;color:#1d6a4a}
+.tb-foot{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-top:12px;font-size:14px;color:#536079}
+.tb-foot a{color:#1c3b7d;font-weight:600;text-decoration:none}
+.tb-foot a:hover{text-decoration:underline}
+@media (max-width:700px){
+ .next.tablo{padding:16px 14px 12px!important;margin-top:26px}
+ .tb-row{grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+ .tb-row .tb-st{grid-column:2;justify-self:start;margin-top:6px}
+ .tb-flap i{width:20px;height:32px;font-size:21px}.tb-flap i.tb-c{width:7px}
+ .tb-clockf i{width:16px;height:24px;font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.tb-flap i.flip{animation:none}.tb-clockf i.tb-c{animation:none}}
