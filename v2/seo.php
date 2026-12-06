@@ -18,6 +18,8 @@ function slug(string $city): string {
     return trim(preg_replace('~[^a-z0-9]+~', '-', strtr(mb_strtolower($city), $t)), '-');
 }
 function plural(int $n, string $one, string $few, string $many): string { $m = $n % 100; $k = $n % 10; return $n . ' ' . ($m > 10 && $m < 20 ? $many : ($k === 1 ? $one : ($k >= 2 && $k <= 4 ? $few : $many))); }
+/* «в Находке», но «во Владивостоке» */
+function v(string $in): string { return (preg_match('~^[ВвФф][^аеёиоуыэюяАЕЁИОУЫЭЮЯ]~u', $in) ? 'во ' : 'в ') . $in; }
 function place(string $city): string { return (SETTLEMENT[$city] ?? 'г.') . ' ' . $city; }
 
 $S = load_json('schedule'); $C = load_json('contacts');
@@ -100,12 +102,12 @@ if (isset($_GET['city'])) {
     if (!$list) { header('Location: ' . SITE . '/#schedule', true, 302); exit; }
     $in = $cities[$name]['in'] ?? $name; $phone = city_phone($C, $name, $phone);
     $cnt = 0; foreach ($list as $g) $cnt += count($meet[$g['id']] ?? []);
-    $b = '<nav class="bc"><a href="/">Главная</a> › АА в ' . h($in) . '</nav>'
-       . '<h1>Анонимные Алкоголики в ' . h($in) . '</h1>'
-       . '<p class="lead">В ' . h($in) . ' ' . plural(count($list), 'группа', 'группы', 'групп') . ' Анонимных Алкоголиков, ' . plural($cnt, 'собрание', 'собрания', 'собраний') . ' в неделю. Адреса, как пройти и расписание. Приходить можно без записи, участие бесплатное и анонимное.</p>'
+    $b = '<nav class="bc"><a href="/">Главная</a> › АА ' . h(v($in)) . '</nav>'
+       . '<h1>Анонимные Алкоголики ' . h(v($in)) . '</h1>'
+       . '<p class="lead">' . h(mb_strtoupper(mb_substr(v($in), 0, 1)) . mb_substr(v($in), 1)) . ' ' . plural(count($list), 'группа', 'группы', 'групп') . ' Анонимных Алкоголиков, ' . plural($cnt, 'собрание', 'собрания', 'собраний') . ' в неделю. Адреса, как пройти и расписание. Приходить можно без записи, участие бесплатное и анонимное.</p>'
        . phone_html($phone)
        . '<p><a class="btn" href="/?city=' . rawurlencode($name) . '#schedule">Расписание на сайте</a><a class="btn line" href="/#online">Онлайн-собрания</a></p>';
-    $ld = ['@type' => 'ItemList', 'name' => 'Группы Анонимных Алкоголиков в ' . $in, 'itemListElement' => []];
+    $ld = ['@type' => 'ItemList', 'name' => 'Группы Анонимных Алкоголиков ' . v($in), 'itemListElement' => []];
     $i = 0;
     foreach ($list as $g) {
         $ms = $meet[$g['id']] ?? []; $ads = array_values(array_unique(array_filter(array_column($ms, 'address'))));
@@ -118,7 +120,7 @@ if (isset($_GET['city'])) {
        . '<p>Если пьёт близкий человек — есть <a href="/#family">помощь и для родственников</a> (семейные группы Ал-Анон).</p>'
        . cities_nav($cities, $groups, $name);
     page('Анонимные Алкоголики (АА) ' . $name . ' — адреса групп и расписание собраний',
-        'АА в ' . $in . ': ' . plural(count($list), 'группа', 'группы', 'групп') . ' Анонимных Алкоголиков, адреса, как пройти, расписание собраний на неделю. Бесплатно и анонимно.' . ($phone ? ' Телефон: ' . $phone['value'] . '.' : ''),
+        'АА ' . v($in) . ': ' . plural(count($list), 'группа', 'группы', 'групп') . ' Анонимных Алкоголиков, адреса, как пройти, расписание собраний на неделю. Бесплатно и анонимно.' . ($phone ? ' Телефон: ' . $phone['value'] . '.' : ''),
         SITE . '/aa-' . slug($name) . '/', $b, $ld);
 }
 
@@ -138,7 +140,7 @@ if (isset($_GET['group'])) {
     if (!empty($g['phone'])) $b .= '<p>Телефон группы: <a href="tel:' . h(preg_replace('~[^\d+]~', '', $g['phone'])) . '">' . h($g['phone']) . '</a></p>';
     $b .= '<p><a class="btn" href="/?group=' . h($g['id']) . '">Открыть карточку группы</a>' . (!empty($g['map']) ? '<a class="btn line" href="' . h($g['map']) . '" rel="noopener" target="_blank">Маршрут на карте</a>' : '') . '</p>'
        . phone_html($phone)
-       . '<p>Другие группы: <a href="/aa-' . slug($name) . '/">все группы АА в ' . h($in) . '</a>.</p>' . cities_nav($cities, $groups, $name);
+       . '<p>Другие группы: <a href="/aa-' . slug($name) . '/">все группы АА ' . h(v($in)) . '</a>.</p>' . cities_nav($cities, $groups, $name);
     page('Группа АА «' . $g['name'] . '» — ' . $name . ($first ? ', ' . $first['address'] : '') . ' | Анонимные Алкоголики',
         'Группа Анонимных Алкоголиков «' . $g['name'] . '», ' . place($name) . ($first ? ', ' . $first['address'] : '') . '. Расписание собраний, как пройти. Бесплатно и анонимно.',
         SITE . '/gruppa/' . $g['id'] . '/', $b, place_ld($g, $ms, $addr));
