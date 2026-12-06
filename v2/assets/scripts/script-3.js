@@ -74,18 +74,26 @@ citySel.onchange=()=>{state.city=citySel.value;try{localStorage.setItem("aa25cit
 const TB_RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flapBox(cls){const s=document.createElement('span');s.className='tb-flap '+(cls||'');s.setAttribute('aria-hidden','true');return s}
 function flapSet(box,text,delay){
-  // text вида "19:00": цифры в плашках, двоеточие — отдельно
+  // text вида "19:00": цифры в плашках, двоеточие — отдельно.
+  // У каждой плашки своя цель (_to): новая команда отменяет прежнюю анимацию целиком — ничего не «подвисает».
   const chars=[...text];
-  if(box.children.length!==chars.length){box.replaceChildren(...chars.map(c=>{const i=document.createElement('i');if(c===':'){i.className='tb-c';i.textContent=':'}else{i.textContent=box.dataset.init==='0'?c:'0'}return i}));}
+  if(box.children.length!==chars.length){box.replaceChildren(...chars.map(c=>{const i=document.createElement('i');if(c===':'){i.className='tb-c';i.textContent=':'}else i.textContent='0';return i}));}
+  const intro=!!box.dataset.first; box.dataset.first='';
   chars.forEach((c,k)=>{const el=box.children[k];if(c===':')return;
-    if(el.textContent===c&&el.dataset.done)return; el.dataset.done='1';
+    if(el._to===c)return;                       // уже показывает или уже едет к этой цифре
+    clearTimeout(el._d);clearInterval(el._t);el._to=c;
     if(TB_RM){el.textContent=c;return}
-    let cur=+el.textContent||0,target=+c,steps=(target-cur+10)%10||(box.dataset.first?10:0);
-    clearInterval(el._t); if(!steps){el.textContent=c;return}
-    setTimeout(()=>{el._t=setInterval(()=>{cur=(cur+1)%10;el.textContent=cur;el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');if(--steps<=0){clearInterval(el._t);el.textContent=c}},70)},(delay||0)+k*90);
+    let cur=+el.textContent||0;const target=+c;let steps=(target-cur+10)%10||(intro?10:0);
+    if(!steps){el.textContent=c;return}
+    el._d=setTimeout(()=>{el._t=setInterval(()=>{
+      if(el._to!==c){clearInterval(el._t);return}
+      cur=(cur+1)%10;el.textContent=cur;el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');
+      if(--steps<=0){clearInterval(el._t);el.textContent=c}
+    },70)},(intro?(delay||0):0)+k*(intro?90:40));
   });
-  box.dataset.first='';
 }
+/* если вкладка была в фоне, таймеры браузер притормаживает — по возвращении ставим цифры точно */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;document.querySelectorAll('.tb-flap i').forEach(el=>{if(el._to){clearTimeout(el._d);clearInterval(el._t);el.textContent=el._to}})});
 function tbStatus(diff,date){
   if(diff<=0) return ['идёт сейчас','live'];
   if(diff<60) return ['через '+diff+' мин','soon'];

@@ -366,3 +366,6 @@
  .tb-clockf i{width:16px;height:24px;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.tb-flap i.flip{animation:none}.tb-clockf i.tb-c{animation:none}}
+/* --- Море на главной: светлее и мягко растворяется в следующий блок (вариант А) --- */
+.hero-sea{height:560px!important;background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.9) 18%,rgba(255,255,255,.35) 42%,rgba(245,247,250,0) 60%,rgba(245,247,250,.55) 82%,#f5f7fa 100%),var(--photo-1) center 70%/cover no-repeat!important;filter:saturate(.8) brightness(1.04)}
+.hero-sea:after{display:none!important}
