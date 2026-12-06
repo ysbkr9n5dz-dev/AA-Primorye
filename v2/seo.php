@@ -97,10 +97,6 @@ function site_chrome(): array {
         'menu' => $abs($grab('~<dialog id="site-menu".*?</dialog>~s'))];
     return $c;
 }
-function footer_cities(array $cities, array $groups): string {
-    $l = []; foreach ($cities as $n => $c) if (array_filter($groups, fn($g) => $g['city'] === $n)) $l[] = '<a href="/' . slug($n) . '/">' . h($n) . '</a>';
-    return 'Группы АА по городам: ' . implode(' · ', $l);
-}
 function city_shell(array $o): void {
     /* $o: title, desc, canon, img, ld, phone, main, crumbs */
     global $cities, $groups;
@@ -114,7 +110,7 @@ function city_shell(array $o): void {
         $head = preg_replace('~<a class="header-phone" href="[^"]*" aria-label="[^"]*">(.*?)<span>[^<]*</span></a>~s', '<a class="header-phone" href="' . h($p['href']) . '" aria-label="Позвонить: ' . h($city) . ', ' . h($p['value']) . '">$1<span>' . h($p['value']) . '</span></a>', $head, 1);
         $head = preg_replace('~(<div class="header-contact-meta"><span>)[^<]*(</span>)~u', '${1}' . h($city) . '$2', $head, 1);
     }
-    $foot = preg_replace('~(<nav class="footer-cities"[^>]*>).*?(</nav>)~s', '${1}' . footer_cities($cities, $groups) . '$2', $ch['footer']);
+    $foot = $ch['footer'];
     $crumbs = ''; if (!empty($o['crumbs'])) { $l = []; foreach ($o['crumbs'] as [$t, $u]) $l[] = $u ? '<a href="' . h($u) . '">' . h($t) . '</a>' : '<span aria-current="page">' . h($t) . '</span>'; $crumbs = '<nav class="city-crumbs" aria-label="Вы здесь"><div class="city-wrap">' . implode(' <span aria-hidden="true">›</span> ', $l) . '</div></nav>'; }
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c3b7d">'
       . '<title>' . h($o['title']) . '</title><meta name="description" content="' . h($o['desc']) . '"><link rel="canonical" href="' . h($o['canon']) . '">'
