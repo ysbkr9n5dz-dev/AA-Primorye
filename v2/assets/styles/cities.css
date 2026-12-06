@@ -132,11 +132,10 @@
   .city-directory { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
 @media (max-width:800px) {
-  .city-site { --hero:var(--hero-m) }
   .city-nav { display:none }
-  .city-hero:not(.city-hero-index) { background-image:linear-gradient(90deg,#f8fafcf8 0%,#f8fafce8 40%,#f8fafc98 79%,#f8fafc45),var(--hero); background-position:center,63% center }
+  .city-hero:not(.city-hero-index) { background-image:linear-gradient(90deg,#f8fafcf8 0%,#f8fafce8 40%,#f8fafc98 79%,#f8fafc45),var(--hero-m); background-position:center,63% center }
   .city-hero-index {
-    background-image:linear-gradient(90deg,#f8fafc 0%,#f8fafcf0 38%,#f8fafcc0 68%,#f8fafc60 100%),var(--hero);
+    background-image:linear-gradient(90deg,#f8fafc 0%,#f8fafcf0 38%,#f8fafcc0 68%,#f8fafc60 100%),var(--hero-m);
     background-position:center,69% center;
   }
   .city-hero-copy, .city-hero-index .city-hero-copy { padding-block:23px 30px }
