@@ -122,7 +122,7 @@ function city_shell(array $o): void {
       . '<body class="city-site" style="--hero:url(' . $img . '.jpg);--hero-m:url(' . $img . '-m.jpg)">'
       . '<a class="city-skip" href="#city-main">Перейти к содержимому</a>'
       . $head . $crumbs . '<main id="city-main">' . $o['main'] . '</main>' . $foot . $ch['mnav'] . $ch['menu']
-      . '<script src="/assets/scripts/city-page.js?v=20261206e" defer></script></body></html>';
+      . '<script src="/assets/scripts/city-page.js?v=20261207a" defer></script></body></html>';
     exit;
 }
 /* миниатюра фото: открывает просмотр всех фото группы (листание, свайпы, закрытие свайпом вниз — city-page.js) */
@@ -210,7 +210,7 @@ if (isset($_GET['city'])) {
     $next = null; foreach (upcoming(array_filter($ms, fn($m) => ($m['format'] ?? 'in') !== 'online'), $today, 8) as $u) if ($u[2] + 3600 > $now) { $next = $u; break; }
     $nextHtml = $next ? '<div class="city-next-date"><p>Ближайшее очное собрание</p><strong id="next-when">' . h(($next[2] <= $now ? 'Идёт сейчас' : day_label($next[0], $today)) . ' · ' . $next[1]['time']) . '</strong></div>'
         . '<div class="city-meeting-info" id="next-info"><h3>«' . h($groups[$next[1]['group']]['name']) . '»</h3><p class="city-muted">' . h(isset($addr[$next[1]['address']]) ? place($name) . ', ' . $addr[$next[1]['address']]['address'] : '') . '</p></div>'
-        . '<div class="city-meeting-actions"><a class="city-button secondary" id="next-go" href="#g-' . h($next[1]['group']) . '">Как пройти</a></div>'
+        . '<div class="city-meeting-actions"><a class="city-button secondary" id="next-go" href="/gruppa/' . h($next[1]['group']) . '/">Как пройти</a></div>'
         : '<p>Очных собраний в ближайшие дни нет.</p><a class="city-inline" href="/#online">Выбрать онлайн-собрание</a>';
     /* неделя */
     $week = ''; $cur = null;
@@ -260,7 +260,6 @@ if (isset($_GET['city'])) {
         . '<section class="city-panel city-contact"><h2>Хотите сначала поговорить?</h2><p>' . ($own ? 'Ответит участник АА. Можно спросить, какую встречу выбрать и как найти вход.' : 'Позвоните на телефон АА во Владивостоке — подскажут, как связаться с местной группой.') . '</p>'
         . ($cp ? '<a class="city-button" href="' . h($cp['href']) . '">' . h($cp['value']) . '</a>' : '') . '</section>'
         . '</div></div>'
-        . '<h2 class="city-section-title" id="adresa">Адреса групп и как пройти</h2><div class="city-places">' . $places . '</div>'
         . '<div class="city-more">'
         . '<section class="city-panel city-online"><h2>Собрания онлайн</h2><p class="city-muted">Если удобнее из дома — каждый день есть собрания по ссылке.</p>' . ($onl ? '<ul class="city-family">' . $onl . '</ul>' : '') . '<a class="city-inline" href="/#online">Все онлайн-собрания</a></section>'
         . '<section class="city-panel city-family"><h2>Если пьёт близкий</h2><p>Помощь есть и для родственников — семейные группы Ал-Анон.</p>' . ($al ? '<ul>' . $al . '</ul>' : '') . '<a class="city-inline" href="/#family">Подробнее для близких</a></section>'
@@ -281,9 +280,9 @@ if (isset($_GET['group'])) {
     $first = $ads && isset($addr[$ads[0]]) ? $addr[$ads[0]] : null;
     $today = new DateTimeImmutable('today'); $now = time();
     $rows = ''; $cur = null;
-    foreach (upcoming($ms, $today, 14) as [$d, $m, $ts]) {
+    foreach (upcoming($ms, $today, 7) as [$d, $m, $ts]) {
         if ($cur !== $d->format('Y-m-d')) { if ($cur !== null) $rows .= '</section>'; $cur = $d->format('Y-m-d'); $rows .= '<section class="city-day' . ($cur === $today->format('Y-m-d') ? ' is-today' : '') . '"><h3>' . h(day_label($d, $today)) . '</h3>'; }
-        $rows .= meeting_row($m, $g, $d, $ts, $addr, $name, '/' . $s . '/#g-' . $g['id']);
+        $rows .= meeting_row($m, $g, $d, $ts, $addr, $name, '/gruppa/' . $g['id'] . '/');
     }
     if ($cur !== null) $rows .= '</section>';
     $where = '';
@@ -305,7 +304,7 @@ if (isset($_GET['group'])) {
         . '<div class="city-wrap city-body"><div class="city-layout">'
         . '<section class="city-panel city-schedule" id="sobraniya"><h2>Где и когда</h2><div class="city-group-where">' . $where . $act . '</div>'
         . ($photos ? '<div class="city-group-photos">' . $photos . '</div>' : '')
-        . '<h3 class="city-subtitle">Ближайшие две недели</h3><div class="city-results" id="week" data-today="' . $today->format('Y-m-d') . '">' . ($rows ?: '<p class="city-muted">Собраний в ближайшие две недели нет.</p>') . '</div>'
+        . '<h3 class="city-subtitle">Ближайшая неделя</h3><div class="city-results" id="week" data-today="' . $today->format('Y-m-d') . '">' . ($rows ?: '<p class="city-muted">Собраний в ближайшую неделю нет.</p>') . '</div>'
         . '<p class="city-data-note">Время владивостокское. Собрание длится около часа.</p>' . ($about ? '<div class="city-group-about">' . $about . '</div>' : '') . '</section>'
         . '<div class="city-side">'
         . '<section class="city-panel city-first" id="vpervye"><h2>Впервые на собрании?</h2><p>Можно прийти за десять минут и сказать, что вы здесь впервые. Участие бесплатное, говорить не обязательно.</p><a class="city-inline" href="/#newcomer">Как проходит первая встреча</a></section>'

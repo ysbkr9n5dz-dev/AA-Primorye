@@ -22,7 +22,7 @@
       when.textContent = (live ? 'Идёт сейчас' : day) + ' · ' + next.querySelector('time').textContent;
       const src = next.querySelector('.city-meeting-info');
       info.replaceChildren(src.querySelector('h3').cloneNode(true), src.querySelector('.city-muted')?.cloneNode(true) || '');
-      const a = next.querySelector('.city-meeting-actions a[href^="#g-"]');
+      const a = next.querySelector('.city-meeting-info h3 a');
       if (go && a) go.href = a.getAttribute('href');
     }
   }
@@ -123,6 +123,6 @@
     try { open(JSON.parse(b.dataset.gallery), +b.dataset.i || 0, b.dataset.title); } catch (_) {}
   });
 
-  /* переход по #g-<id> из 2ГИС/Яндекса — подсветить карточку группы */
-  if (/^#g-/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+  /* старые ссылки вида /vladivostok/#g-<id> (2ГИС, Яндекс) — на страницу группы */
+  { const m = location.hash.match(/^#g-([a-z0-9-]+)$/); if (m) location.replace('/gruppa/' + m[1] + '/'); }
 })();
