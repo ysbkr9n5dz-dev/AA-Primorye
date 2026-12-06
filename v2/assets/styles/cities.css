@@ -169,66 +169,9 @@
   .city-footer-row,.city-footer nav { justify-content:flex-start }
 }
 
-/* The city catalog and every city expose the regional sections at both breakpoints. */
-.city-header-row { min-height:69px }
-.city-nav { justify-content:space-between; gap:0 10px; flex-wrap:wrap; border-top:1px solid var(--city-line) }
-.city-nav a { padding-inline:2px }
-.mobile-nav { display:none }
-.city-static-list { display:flex; flex-wrap:wrap; gap:8px 20px; padding:0; list-style:none }
-.city-static-list a { display:inline-flex; align-items:center; min-height:44px }
-.site-menu {
-  box-sizing:border-box; inset:auto 0 0; width:min(100%,560px); max-width:none;
-  max-height:84svh; margin:0 auto; padding:16px 20px max(16px,env(safe-area-inset-bottom));
-  border:0; border-top:3px solid #1c3b7d; border-radius:14px 14px 0 0;
-  background:white; color:#1c3b7d; box-shadow:0 -16px 50px #132a5b1a; overflow:auto;
-  font:400 16px/1.4 "Golos Text",system-ui,sans-serif;
-}
-.site-menu::backdrop { background:#10233d66 }
-.site-menu-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:9px }
-.site-menu-head h2 { margin:0; color:inherit; font:400 clamp(25px,6.6vw,32px)/1.2 Literata,Georgia,serif }
-.site-menu-head button {
-  display:grid; place-items:center; width:44px; height:44px; padding:0;
-  border:1px solid #ccd5e2; border-radius:6px; background:white;
-  color:inherit; font:400 25px/1 "Golos Text",system-ui,sans-serif; cursor:pointer;
-}
-.site-menu nav { display:grid }
-.site-menu nav a {
-  display:flex; justify-content:space-between; align-items:center; min-height:48px; padding:6px 6px 6px 2px;
-  border-top:1px solid #dbe1eb; color:inherit; text-decoration:none; text-underline-offset:3px;
-}
-.site-menu nav a::after { content:'→'; color:#536079 }
-.site-menu nav a:hover { text-decoration:underline }
-.site-menu nav a[aria-current] { background:#edf2f8; font-weight:600 }
-.site-menu :focus-visible { outline:2px solid #1c3b7d; outline-offset:2px }
 .city-meeting-actions { display:grid; justify-items:start }
 .city-meeting-actions .city-inline { min-height:44px }
 .city-meeting-note { margin-top:5px; font-size:13px !important; color:var(--city-muted) }
-@media (max-width:820px) {
-  .city-site { padding-bottom:calc(65px + env(safe-area-inset-bottom)) }
-  .city-site [id] { scroll-margin-block-end:84px }
-  .city-header-row { min-height:69px }
-  .city-nav { display:none }
-  .mobile-nav {
-    position:fixed; z-index:30; inset:auto 0 0; width:100%;
-    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px;
-    padding:5px 4px max(5px,env(safe-area-inset-bottom));
-    background:white; border-top:1px solid #dbe1eb; box-shadow:0 -4px 20px #112d5c10;
-  }
-  .mobile-nav a,.mobile-nav .nav-more {
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px;
-    min-width:0; min-height:54px; padding:8px 0 2px; border:0; border-radius:6px; background:transparent;
-    color:#5c6a7d; font:400 11px/1.15 "Golos Text",system-ui,sans-serif;
-    text-align:center; text-decoration:none; cursor:pointer;
-  }
-  .mobile-nav [data-mobile-icon] {
-    display:grid; place-items:center; width:23px; height:23px; font-size:21px; line-height:1;
-  }
-  .mobile-nav [data-mobile-icon] svg { width:23px; height:23px }
-  .mobile-nav a.active svg { transform:none }
-  .mobile-nav a.active,.mobile-nav a[aria-current],.mobile-nav .nav-more.active {
-    color:#1c3b7d; background:#edf2f8; font-weight:600;
-  }
-}
 
 /* --- aa25: короткое меню, телефон, адреса групп, другие города --- */
 .city-nav { border-top:0; justify-content:flex-end; gap:0 clamp(14px,2vw,26px); flex-wrap:nowrap }
@@ -311,3 +254,21 @@
 }
 .city-footer .city-footer-links { justify-content:flex-start }
 @media (max-width:530px) { .city-group-photos { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+
+/* --- общая шапка с главной: строка пути под ней --- */
+.city-crumbs { background:#fff; border-bottom:1px solid var(--city-line); font-size:13px; color:var(--city-muted) }
+.city-crumbs .city-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-height:40px }
+.city-crumbs a { color:var(--city-blue); text-decoration:none }
+.city-crumbs a:hover { text-decoration:underline }
+.city-crumbs [aria-current] { color:var(--city-ink) }
+.city-place-card h3 a { color:inherit; text-decoration:none }
+.city-place-card h3 a:hover { text-decoration:underline }
+/* общие стили главной не должны раздувать блоки страниц городов */
+#city-main section { padding:0 }
+#city-main section.city-panel { padding:clamp(18px,2.5vw,30px) }
+@media (max-width:530px) { #city-main section.city-panel { padding:16px } }
+#city-main .city-day { padding:0 }
+.city-site footer a { color:#fff }
+.city-site footer .footer-cities a { color:inherit }
+/* та же ширина и поля, что у .wrap главной */
+.city-site .city-wrap { width:min(100%,1320px); margin-inline:auto; padding-inline:clamp(20px,5vw,72px); box-sizing:border-box }

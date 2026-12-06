@@ -30,6 +30,13 @@
   setInterval(tick, 60e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
+  /* значки нижней панели — те же, что на главной (script-6.js) */
+  const icons = { home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>', schedule:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m3 0h3"/>',
+    newcomer:'<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h9A1.5 1.5 0 0 1 17 4.5V21M3 21h18"/><path d="M17 7l3 1.2V21"/><path d="M13.5 12.5h.01"/>', about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',
+    online:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M1 21h22"/>' };
+  document.querySelectorAll('.mobile-nav a').forEach(a => { const k = a.hash.slice(1), sp = a.querySelector('span'); if (sp && icons[k]) sp.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`; });
+  document.getElementById('menu-close')?.addEventListener('click', () => document.getElementById('site-menu')?.close());
+
   /* меню «Меню» в нижней панели */
   const more = document.querySelector('.mobile-nav .nav-more');
   const menu = document.getElementById('site-menu');

@@ -203,6 +203,8 @@ if($("#events-list"))$("#events-list").innerHTML=EVENTS.map(e=>{const[d,mo,y]=e.
 /* ---------- КАРТОЧКА ГРУППЫ ---------- */
 const dlg=$("#dlg");
 function openGroup(id){
+  /* группа открывается своей страницей /gruppa/<id>/ — как в городах */
+  if(GROUPS[id]){location.href='/gruppa/'+encodeURIComponent(id)+'/';return}
   const g=GROUPS[id],ms=M.filter(m=>m.g===id).sort((a,b)=>a.d-b.d||mins(a.t)-mins(b.t));
   $('#dlg-name').textContent=g.name;
   $('#dlg-city').textContent=[g.city,...(g.tags||[])].join(' / ');
@@ -242,5 +244,5 @@ dlg.addEventListener("click",e=>{if(e.target===dlg) dlg.close()});
 
 renderNext(); renderDays(); renderOnline();
 /* Ссылка на карточку группы: ?group=briz — для QR-кодов на объявлениях */
-{const want=new URLSearchParams(location.search).get('group');if(want&&GROUPS[want]){if(!location.hash)location.hash='#schedule';setTimeout(()=>openGroup(want),300)}}
+{const want=new URLSearchParams(location.search).get('group');if(want&&GROUPS[want])location.replace('/gruppa/'+encodeURIComponent(want)+'/')}
 setInterval(()=>{renderNext()},60000);

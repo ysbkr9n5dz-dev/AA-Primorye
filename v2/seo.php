@@ -82,46 +82,53 @@ function upcoming(array $ms, DateTimeImmutable $today, int $days = 7): array {
     return $out;
 }
 function tel(string $s): string { return 'tel:' . preg_replace('~[^\d+]~', '', $s); }
-function icon(string $k): string {
-    $p = ['schedule' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m3 0h3"/>',
-        'newcomer' => '<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h9A1.5 1.5 0 0 1 17 4.5V21M3 21h18m-3-14 3 1.2V21M13.5 12.5h.01"/>',
-        'online' => '<rect x="3" y="5" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
-        'phone' => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
-        'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>'][$k];
-    return '<span data-mobile-icon aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' . $p . '</svg></span>';
+/* Шапка, подвал, нижняя панель и меню — берутся прямо с главной (index.html),
+   чтобы меню на всех страницах было одно: поменяли на главной — поменялось везде. */
+function site_chrome(): array {
+    static $c = null; if ($c) return $c;
+    $html = (string)@file_get_contents(__DIR__ . '/index.html');
+    $grab = function (string $re) use ($html): string { return preg_match($re, $html, $m) ? $m[0] : ''; };
+    $abs = fn(string $x): string => preg_replace(['~href="#top"~', '~href="#~', '~(src|href)="(?!/|https?:|tel:|mailto:|#)~'], ['href="/"', 'href="/#', '$1="/'], $x);
+    preg_match_all('~<link rel="stylesheet" href="assets/styles/[^"]+">|<link href="assets/styles/[^"]+" rel="stylesheet">~', $html, $css);
+    $c = ['css' => implode('', array_map($abs, $css[0])),
+        'header' => $abs($grab('~<header class="top">.*?</header>~s')),
+        'footer' => $abs($grab('~<footer>.*?</footer>~s')),
+        'mnav' => $abs($grab('~<nav class="mobile-nav".*?</nav>~s')),
+        'menu' => $abs($grab('~<dialog id="site-menu".*?</dialog>~s'))];
+    return $c;
+}
+function footer_cities(array $cities, array $groups): string {
+    $l = []; foreach ($cities as $n => $c) if (array_filter($groups, fn($g) => $g['city'] === $n)) $l[] = '<a href="/' . slug($n) . '/">' . h($n) . '</a>';
+    return 'Группы АА по городам: ' . implode(' · ', $l);
 }
 function city_shell(array $o): void {
-    /* $o: title, desc, canon, img, ld, phone, here (slug|''), main, schedHref, firstHref */
+    /* $o: title, desc, canon, img, ld, phone, main, crumbs */
+    global $cities, $groups;
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-cache');
-    $p = $o['phone']; $ldj = json_encode(['@context' => 'https://schema.org'] + $o['ld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    $img = '/assets/images/cities/' . $o['img'];
+    $ch = site_chrome(); $p = $o['phone']; $ldj = json_encode(['@context' => 'https://schema.org'] + $o['ld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $img = '/assets/images/cities/' . (is_file(__DIR__ . '/assets/images/cities/' . $o['img'] . '.jpg') ? $o['img'] : 'vladivostok');
+    /* шапка: «Города» отмечен, телефон — города */
+    $head = preg_replace('~(<a href="/cities/")~', '$1 class="active" aria-current="page"', $ch['header'], 1);
+    if ($p) {
+        $city = preg_replace('~,.*$~u', '', (string)$p['label']);
+        $head = preg_replace('~<a class="header-phone" href="[^"]*" aria-label="[^"]*">(.*?)<span>[^<]*</span></a>~s', '<a class="header-phone" href="' . h($p['href']) . '" aria-label="Позвонить: ' . h($city) . ', ' . h($p['value']) . '">$1<span>' . h($p['value']) . '</span></a>', $head, 1);
+        $head = preg_replace('~(<div class="header-contact-meta"><span>)[^<]*(</span>)~u', '${1}' . h($city) . '$2', $head, 1);
+    }
+    $foot = preg_replace('~(<nav class="footer-cities"[^>]*>).*?(</nav>)~s', '${1}' . footer_cities($cities, $groups) . '$2', $ch['footer']);
+    $crumbs = ''; if (!empty($o['crumbs'])) { $l = []; foreach ($o['crumbs'] as [$t, $u]) $l[] = $u ? '<a href="' . h($u) . '">' . h($t) . '</a>' : '<span aria-current="page">' . h($t) . '</span>'; $crumbs = '<nav class="city-crumbs" aria-label="Вы здесь"><div class="city-wrap">' . implode(' <span aria-hidden="true">›</span> ', $l) . '</div></nav>'; }
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c3b7d">'
       . '<title>' . h($o['title']) . '</title><meta name="description" content="' . h($o['desc']) . '"><link rel="canonical" href="' . h($o['canon']) . '">'
       . '<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="' . h($o['title']) . '"><meta property="og:description" content="' . h($o['desc']) . '"><meta property="og:url" content="' . h($o['canon']) . '"><meta property="og:image" content="' . SITE . $img . '.jpg">'
-      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png"><link rel="stylesheet" href="/assets/styles/fonts.css"><link rel="stylesheet" href="/assets/styles/cities.css?v=20261206f">'
+      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206g">'
       . '<script type="application/ld+json">' . $ldj . '</script></head>'
       . '<body class="city-site" style="--hero:url(' . $img . '.jpg);--hero-m:url(' . $img . '-m.jpg)">'
       . '<a class="city-skip" href="#city-main">Перейти к содержимому</a>'
-      . '<header class="city-header"><div class="city-wrap city-header-row">'
-      . '<a class="city-brand" href="/" aria-label="Анонимные Алкоголики Приморского края — на главную"><img src="/assets/images/image-821b70e8bd1e.png" width="48" height="48" alt=""><span><span class="city-brand-name">Анонимные Алкоголики</span><small>Приморский край</small></span></a>'
-      . '<nav class="city-nav" aria-label="Разделы страницы"><a href="' . $o['schedHref'] . '">Собрания</a><a href="' . $o['firstHref'] . '">Впервые здесь</a><a href="/#online">Онлайн</a><a href="/#family">Близким</a></nav>'
-      . ($p ? '<div class="city-header-contact"><a href="' . h($p['href']) . '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>' . h($p['value']) . '</a><span>' . h(preg_replace('~,.*$~u', '', (string)$p['label'])) . ' · <a href="/#phones">Все контакты →</a></span></div>' : '')
-      . '</div></header><main id="city-main">' . $o['main'] . '</main>'
-      . '<footer class="city-footer"><div class="city-wrap">'
-      . '<nav class="city-footer-links" aria-label="Разделы сайта"><a href="/">Главная</a><a href="/cities/">Все города</a><a href="/#schedule">Расписание края</a><a href="/#calendar">События</a><a href="/#library">Литература</a><a href="/#speakers">Спикерские</a><a href="/#about">Об АА</a><a href="/#phones">Контакты</a></nav>'
-      . '<div>Почта содружества: aavladivostock@yandex.ru. Служба переписки АА России: perepiska@rsoaa.ru.</div>'
-      . '<div class="city-footer-legal">Оператор сайта: Фонд поддержки движения анонимных алкоголиков «Единство». <a href="/privacy.html">Политика обработки персональных данных</a></div>'
-      . '</div></footer>'
-      . '<nav class="mobile-nav" aria-label="Быстрые действия"><a href="' . $o['schedHref'] . '">' . icon('schedule') . 'Собрания</a><a href="' . $o['firstHref'] . '">' . icon('newcomer') . 'Впервые</a><a href="/#online">' . icon('online') . 'Онлайн</a>'
-      . ($p ? '<a href="' . h($p['href']) . '">' . icon('phone') . 'Позвонить</a>' : '<a href="/#phones">' . icon('phone') . 'Позвонить</a>')
-      . '<button type="button" class="nav-more" aria-controls="site-menu" aria-expanded="false">' . icon('menu') . 'Меню</button></nav>'
-      . '<dialog id="site-menu" class="site-menu" aria-labelledby="site-menu-title"><div class="site-menu-head"><h2 id="site-menu-title">Разделы сайта</h2><form method="dialog"><button type="submit" aria-label="Закрыть меню">×</button></form></div><nav>'
-      . '<a href="/cities/">Все города</a><a href="/">Главная</a><a href="/#schedule">Расписание края</a><a href="/#family">Близким</a><a href="/#calendar">События</a><a href="/#library">Литература</a><a href="/#speakers">Спикерские</a><a href="/#about">Об АА</a><a href="/#phones">Контакты</a></nav></dialog>'
-      . '<script src="/assets/scripts/city-page.js?v=20261206b" defer></script></body></html>';
+      . $head . $crumbs . '<main id="city-main">' . $o['main'] . '</main>' . $foot . $ch['mnav'] . $ch['menu']
+      . '<script src="/assets/scripts/city-page.js?v=20261206c" defer></script></body></html>';
     exit;
 }
 function meeting_row(array $m, array $g, DateTimeImmutable $d, int $ts, array $addr, string $city, string $nameHref = ''): string {
-    $nameHref = $nameHref ?: '#g-' . $g['id'];
+    $nameHref = $nameHref ?: '/gruppa/' . $g['id'] . '/';
     $f = $m['format'] ?? 'in'; $open = is_open($m, $g, $d);
     $x = '<article class="city-meeting" data-start="' . $ts . '" data-format="' . h($f) . '"><time datetime="' . $d->format('Y-m-d') . 'T' . h($m['time']) . ':00+10:00">' . h($m['time']) . '</time><div class="city-meeting-info">'
        . '<h3><a href="' . h($nameHref) . '">«' . h($g['name']) . '»</a></h3>';
@@ -156,14 +163,14 @@ if (isset($_GET['cities'])) {
         . '<div class="city-wrap city-body" id="goroda"><ul class="city-directory">' . $cards . '</ul>'
         . '<aside class="city-help-strip"><div>Нет собрания рядом? Можно присоединиться из дома или позвонить нам.</div><div class="city-actions"><a class="city-button" href="/#online">Собрания онлайн</a>' . ($phone ? '<a class="city-button secondary" href="' . h($phone['href']) . '">' . h($phone['value']) . '</a>' : '') . '</div></aside></div>';
     city_shell(['title' => 'Анонимные Алкоголики в Приморье — собрания АА по городам', 'desc' => 'Группы Анонимных Алкоголиков в Приморском крае: Владивосток, Артём, Находка, Уссурийск, Дальнегорск, Большой Камень, Краскино. Расписание, адреса, телефоны. Бесплатно и анонимно.',
-        'canon' => SITE . '/cities/', 'img' => 'vladivostok', 'ld' => $ld, 'phone' => $phone, 'main' => $main, 'schedHref' => '#goroda', 'firstHref' => '/#newcomer']);
+        'canon' => SITE . '/cities/', 'img' => 'vladivostok', 'ld' => $ld, 'phone' => $phone, 'main' => $main, 'crumbs' => [['Главная', '/'], ['Города', '']]]);
 }
 
 /* ---------- страница города /<slug>/ ---------- */
 if (isset($_GET['city'])) {
     $name = null; foreach ($cities as $n => $c) if (slug($n) === $_GET['city']) $name = $n;
     $list = $name ? array_filter($groups, fn($g) => $g['city'] === $name) : [];
-    if (!$list) { header('Location: ' . SITE . '/cities/', true, 302); exit; }
+    if (!$list) { http_response_code(404); header('Content-Type: text/html; charset=utf-8'); echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена</title><p style="font:18px/1.5 sans-serif;margin:40px">Такой страницы нет. <a href="/cities/">Собрания АА по городам Приморья</a> · <a href="/">Главная</a></p>'; exit; }
     $s = slug($name); $in = $cities[$name]['in'] ?? $name; $where = v($in); $own = city_phone($C, $name, null); $cp = $own ?: $phone;
     $ms = []; foreach ($list as $g) foreach ($meet[$g['id']] ?? [] as $m) $ms[] = $m;
     $today = new DateTimeImmutable('today'); $now = time(); $up = upcoming($ms, $today);
@@ -189,7 +196,7 @@ if (isset($_GET['city'])) {
     foreach ($list as $g) {
         $gm = $meet[$g['id']] ?? []; $ads = array_values(array_unique(array_filter(array_column(array_filter($gm, fn($m) => ($m['format'] ?? 'in') !== 'online'), 'address'))));
         $whenTxt = implode(', ', array_map(fn($m) => mb_strtolower(['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][(int)$m['day']]) . ' ' . $m['time'] . (($m['format'] ?? 'in') === 'online' ? ' (онлайн)' : ''), $gm));
-        $places .= '<article class="city-place-card" id="g-' . h($g['id']) . '"><h3>«' . h($g['name']) . '»' . (in_array('женская', $g['tags'] ?? [], true) ? ' · женская группа' : '') . '</h3>';
+        $places .= '<article class="city-place-card" id="g-' . h($g['id']) . '"><h3><a href="/gruppa/' . h($g['id']) . '/">«' . h($g['name']) . '»</a>' . (in_array('женская', $g['tags'] ?? [], true) ? ' · женская группа' : '') . '</h3>';
         foreach ($ads as $k) if (isset($addr[$k])) $places .= '<p class="addr">' . h(place($name) . ', ' . $addr[$k]['address']) . '</p>' . (!empty($addr[$k]['entrance']) ? '<p class="entry">Как пройти: ' . h($addr[$k]['entrance']) . '</p>' : '');
         if (!$ads) $places .= '<p class="addr">Собрания онлайн</p>';
         $places .= '<p class="when">' . h($whenTxt) . '</p><div class="city-actions">';
@@ -202,7 +209,7 @@ if (isset($_GET['city'])) {
     }
     $other = ''; foreach ($cities as $n => $c) if ($n !== $name && array_filter($groups, fn($g) => $g['city'] === $n)) $other .= '<li><a href="/' . slug($n) . '/">' . h($n) . '</a></li>';
     $cnt = count($ms); $Where = mb_strtoupper(mb_substr($where, 0, 1)) . mb_substr($where, 1);
-    $main = '<section class="city-hero"><div class="city-wrap city-hero-copy"><a class="city-back" href="/cities/">← Все города</a>'
+    $main = '<section class="city-hero"><div class="city-wrap city-hero-copy">'
         . '<h1>Анонимные Алкоголики <span>' . h($where) . '</span></h1>'
         . '<p>Если вы хотите бросить пить, можно начать с одной встречи. Приходите без записи. Участие бесплатное, можно просто послушать.</p>'
         . '<p class="city-lead-facts">' . h($Where) . ' ' . plural(count($list), 'группа', 'группы', 'групп') . ', ' . plural($cnt, 'собрание', 'собрания', 'собраний') . ' в неделю.</p>'
@@ -229,7 +236,7 @@ if (isset($_GET['city'])) {
         . '<h2 class="city-section-title">Другие города Приморья</h2><ul class="city-other">' . $other . '</ul></div>';
     city_shell(['title' => 'Анонимные Алкоголики (АА) ' . $name . ' — адреса групп и расписание собраний',
         'desc' => 'АА ' . $where . ': ' . plural(count($list), 'группа', 'группы', 'групп') . ' Анонимных Алкоголиков, адреса, как пройти, расписание собраний на неделю. Бесплатно и анонимно.' . ($cp ? ' Телефон: ' . $cp['value'] . '.' : ''),
-        'canon' => SITE . '/' . $s . '/', 'img' => $s, 'ld' => $ld, 'phone' => $cp, 'main' => $main, 'schedHref' => '#sobraniya', 'firstHref' => '#vpervye']);
+        'canon' => SITE . '/' . $s . '/', 'img' => $s, 'ld' => $ld, 'phone' => $cp, 'main' => $main, 'crumbs' => [['Главная', '/'], ['Города', '/cities/'], [$name, '']]]);
 }
 
 /* ---------- страница группы /gruppa/<id>/ — в том же виде, что и город ---------- */
@@ -250,11 +257,18 @@ if (isset($_GET['group'])) {
     $where = '';
     foreach ($ads as $k) if (isset($addr[$k])) $where .= '<p class="addr">' . h(place($name) . ', ' . $addr[$k]['address']) . '</p>' . (!empty($addr[$k]['entrance']) ? '<p class="entry">Как пройти: ' . h($addr[$k]['entrance']) . '</p>' : '');
     if (!$ads) $where = '<p class="addr">Собрания онлайн</p>';
-    $act = '<div class="city-actions">' . (!empty($g['map']) && preg_match('~^https://~', $g['map']) ? '<a class="city-button" href="' . h($g['map']) . '" rel="noopener" target="_blank">Маршрут в 2ГИС</a>' : '')
-        . (!empty($g['phone']) ? '<a class="city-button secondary" href="' . h(tel($g['phone'])) . '">Телефон группы ' . h($g['phone']) . '</a>' : '') . '</div>';
+    $act = '<div class="city-actions">' . (!empty($g['map']) && preg_match('~^https://~', $g['map']) && $ads ? '<a class="city-button" href="' . h($g['map']) . '" rel="noopener" target="_blank">Маршрут в 2ГИС</a>' : '');
+    $links = array_values(array_unique(array_filter(array_column($ms, 'link'), fn($u) => preg_match('~^https://~', (string)$u))));
+    foreach ($links as $i => $u) $act .= '<a class="city-button" href="' . h($u) . '" rel="noopener" target="_blank">' . (count($links) > 1 ? 'Подключиться / ' . ($i + 1) : 'Подключиться онлайн') . '</a>';
+    foreach (array_filter(array_map('trim', explode(',', (string)($g['phone'] ?? '')))) as $ph) $act .= '<a class="city-button secondary" href="' . h(tel($ph)) . '">Позвонить: ' . h($ph) . '</a>';
+    if (!empty($g['channel']) && preg_match('~^https://~', $g['channel'])) $act .= '<a class="city-button secondary" href="' . h($g['channel']) . '" rel="noopener" target="_blank">' . (preg_match('~t\.me/~', $g['channel']) ? 'Канал группы в Telegram' : (preg_match('~max\.ru~', $g['channel']) ? 'Чат группы в MAX' : 'Канал группы')) . '</a>';
+    $act .= '</div>';
+    $plat = array_values(array_unique(array_filter(array_column($ms, 'platform'))));
+    if ($plat) $act .= '<p class="city-muted">Онлайн: ' . h(implode(' / ', $plat)) . '</p>';
+    if (!empty($g['onlineNote'])) $act .= '<p class="city-muted">' . h($g['onlineNote']) . '</p>';
     $about = ''; foreach ($g['about'] ?? [] as $pp) if (trim((string)$pp) !== '') $about .= '<p>' . h($pp) . '</p>';
     $photos = ''; foreach (array_slice($g['photos'] ?? [], 0, 4) as $ph) $photos .= '<img src="/' . h(ltrim($ph, '/')) . '" alt="Вход к месту собраний группы «' . h($g['name']) . '»" loading="lazy" data-zoom>';
-    $main = '<section class="city-hero city-hero-group"><div class="city-wrap city-hero-copy"><a class="city-back" href="/' . $s . '/">← Все группы ' . h(v($in)) . '</a>'
+    $main = '<section class="city-hero city-hero-group"><div class="city-wrap city-hero-copy">'
         . '<h1>Группа «' . h($g['name']) . '»</h1><p>Анонимные Алкоголики ' . h(v($in)) . (in_array('женская', $g['tags'] ?? [], true) ? ' · женская группа' : '') . '</p></div></section>'
         . '<div class="city-wrap city-body"><div class="city-layout">'
         . '<section class="city-panel city-schedule" id="sobraniya"><h2>Где и когда</h2><div class="city-group-where">' . $where . $act . '</div>'
@@ -268,6 +282,6 @@ if (isset($_GET['group'])) {
         . '</div></div></div>';
     city_shell(['title' => 'Группа АА «' . $g['name'] . '» — ' . $name . ($first ? ', ' . $first['address'] : '') . ' | Анонимные Алкоголики',
         'desc' => 'Группа Анонимных Алкоголиков «' . $g['name'] . '», ' . place($name) . ($first ? ', ' . $first['address'] : '') . '. Расписание собраний, как пройти. Бесплатно и анонимно.',
-        'canon' => SITE . '/gruppa/' . $g['id'] . '/', 'img' => $s, 'ld' => place_ld($g, $ms, $addr), 'phone' => $cp, 'main' => $main, 'schedHref' => '#sobraniya', 'firstHref' => '#vpervye']);
+        'canon' => SITE . '/gruppa/' . $g['id'] . '/', 'img' => $s, 'ld' => place_ld($g, $ms, $addr), 'phone' => $cp, 'main' => $main, 'crumbs' => [['Главная', '/'], ['Города', '/cities/'], [$name, '/' . $s . '/'], ['«' . $g['name'] . '»', '']]]);
 }
 header('Location: ' . SITE . '/', true, 302);

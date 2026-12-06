@@ -48,6 +48,10 @@ function live_htaccess(): string {
         $r[] = "RewriteRule ^$slug(/.*)?$ https://aa25.ru/#$hash [R=301,NE,L]";
     $r[] = "RewriteRule ^\\d{4}/\\d{2}/\\d{2}/ https://aa25.ru/#daily [R=301,NE,L]";
     $r[] = "RewriteRule ^(feed|category|tag|author|comments)(/|$) https://aa25.ru/ [R=301,L]";
+    // город, добавленный позже в админке: /<город-латиницей>/ (после всех старых адресов WordPress)
+    $r[] = "RewriteCond %{REQUEST_FILENAME} !-d";
+    $r[] = "RewriteCond %{REQUEST_FILENAME} !-f";
+    $r[] = "RewriteRule ^([a-z0-9-]+)/$ seo.php?city=$1 [L,QSA]";
     $r[] = "RewriteCond %{DOCUMENT_ROOT}/media/aa25/$1 -f";
     $r[] = "RewriteRule ^wp-content/uploads/(.*)$ https://aa25.ru/media/aa25/$1 [R=301,L]";
     $r[] = "</IfModule>";
