@@ -4,33 +4,41 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   const shown = list => (list || []).filter(i => !i.hidden);
 
-  const aa = shown(data.phones)[0], aaBox = document.getElementById('family-aa-phone');
-  if (aa && aaBox) { const a = el('a', null, aa.value); a.href = aa.href; aaBox.append(a); if (aa.label) aaBox.append(el('span', null, ' · ' + aa.label)); }
-
-  const box = document.getElementById('family-groups');
-  if (box) {
-    const byCity = new Map();
-    shown(data.alanon).forEach(g => { if (!byCity.has(g.city)) byCity.set(g.city, []); byCity.get(g.city).push(g); });
-    byCity.forEach((groups, city) => {
-      const sec = el('div', 'family-city'); sec.append(el('h4', null, city));
-      groups.forEach(g => {
-        const card = el('article', 'family-group');
-        card.append(el('p', 'fg-name', 'Группа ' + g.name), el('p', 'fg-when', g.when), el('p', 'fg-addr', g.address));
-        if (g.entry) card.append(el('p', 'fg-entry', g.entry));
-        const route = el('a', 'fg-route', 'Построить маршрут');
-        route.href = 'https://2gis.ru/search/' + encodeURIComponent(city + ', ' + g.address);
-        route.target = '_blank'; route.rel = 'noopener';
-        card.append(route); sec.append(card);
-      });
-      box.append(sec);
-    });
+  /* телефон АА — в шаге «Дайте наш номер» и в кнопке наверху */
+  const aa = shown(data.phones)[0];
+  if (aa) {
+    const box = document.getElementById('family-aa-phone');
+    if (box) { const a = el('a', null, aa.value); a.href = aa.href; box.append(a); }
+    const call = document.getElementById('family-aa-call'); if (call) call.href = aa.href;
   }
 
+  /* группы Ал-Анон — строками, как в расписании */
+  const list = document.getElementById('family-groups');
+  if (list) shown(data.alanon).forEach(g => {
+    const row = el('div', 'fa-row');
+    row.append(el('span', 'fa-c', g.city), el('span', 'fa-w', g.when), el('span', 'fa-n', g.name));
+    const ad = el('span', 'fa-a', g.address); if (g.entry) ad.append(el('small', null, g.entry)); row.append(ad);
+    const route = el('a', 'fa-m', 'Маршрут');
+    route.href = 'https://2gis.ru/search/' + encodeURIComponent(g.city + ', ' + g.address); route.target = '_blank'; route.rel = 'noopener';
+    row.append(route); list.append(row);
+  });
+
+  /* телефоны Ал-Анон */
+  const phones = shown(data.alanonPhones);
   const ph = document.getElementById('family-phones');
-  if (ph) shown(data.alanonPhones).forEach(p => {
-    const c = el('div', 'pcard'); c.append(el('span', null, p.label));
+  if (ph) phones.forEach(p => {
+    const c = el('div', 'fa-ph'); c.append(el('small', null, p.label));
     const a = el('a', null, p.value); a.href = p.href; c.append(a);
     if (p.note) c.append(el('em', null, p.note));
     ph.append(c);
   });
+  /* на телефоне — кнопка «Позвонить в Ал-Анон», прилипает к низу, пока виден блок Ал-Анон */
+  const sticky = document.getElementById('family-alanon-call');
+  if (sticky && phones[0]) { const a = el('a', 'btn primary', 'Позвонить в Ал-Анон'); a.href = phones[0].href; sticky.append(a); }
+
+  /* «Группы ниже» — плавно к блоку Ал-Анон, не меняя адрес раздела */
+  document.querySelectorAll('#family [data-scroll]').forEach(a => a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href')); if (!t) return;
+    e.preventDefault(); t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }));
 })();
