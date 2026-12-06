@@ -1,5 +1,6 @@
 /* ---------- ДАННЫЕ: берутся из content/schedule.json и content/online.json (через content/content.js) ---------- */
 const CONTENT=window.AA_CONTENT||{};
+const PLACE=c=>(c==='Краскино'?'пгт ':'г. ')+c;
 const SCHED=CONTENT.schedule||{cities:[],groups:[],addresses:[],meetings:[]};
 const ONLINE=(CONTENT.online||[]).filter(o=>!o.hidden);
 const CITIES=SCHED.cities.map(c=>c.name);
@@ -59,7 +60,7 @@ function mapUrl(m){
 
 /* ---------- ПЕРВЫЙ ЭКРАН ---------- */
 const $=s=>document.querySelector(s);
-const state={city:"Владивосток",fCity:"Все",fDay:"Сегодня",scheduleDate:Schedule.today(),fType:"Все"};
+const state={city:"Владивосток",fCity:"Все",fDay:"Вся неделя",scheduleDate:Schedule.today(),fType:"Все"};
 try{const s=localStorage.getItem("aa25city"); if(s&&["Все",...CITIES].includes(s)){state.city=s;}}catch(e){}
 
 const citySel=$("#city");
@@ -103,8 +104,8 @@ chips("#f-type",["Все","Очно","Онлайн"],"fType");
 
 function renderDays(){
   const today=Schedule.today(),now=nowVl(),picked=state.scheduleDate||today;
-  const monday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-((today.getDay()+6)%7));
-  const week=Array.from({length:7},(_,i)=>new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i));
+  /* неделя — с сегодняшнего дня на 7 дней вперёд, без прошедших дней */
+  const week=Array.from({length:7},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i));
   const all=state.fDay==='Вся неделя';
   const days=all?week:[picked];
   const key=date=>[date.getFullYear(),pad(date.getMonth()+1),pad(date.getDate())].join('-');
@@ -116,7 +117,7 @@ function renderDays(){
   const accepts=m=>!(m.city==='Онлайн'&&state.fType!=='Онлайн')&&(state.fCity==='Все'||m.city===state.fCity||m.city==='Онлайн')&&!(state.fType==='Очно'&&m.type==='online')&&!(state.fType==='Онлайн'&&m.type==='in');
   const groups=days.map(date=>({date,meetings:M.filter(m=>accepts(m)&&Schedule.occurs(m,date)).sort((a,b)=>mins(a.t)-mins(b.t)||a.grp.name.localeCompare(b.grp.name,'ru'))}));
   const n=groups.reduce((sum,g)=>sum+g.meetings.length,0),word=n%10===1&&n%100!==11?'собрание':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'собрания':'собраний';
-  $('#count').textContent=`${n} ${word} / ${all?'за выбранную неделю':key(picked)===key(today)?'сегодня':new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(picked)}`;
+  $('#count').textContent=`${n} ${word} / ${all?'на 7 дней вперёд':key(picked)===key(today)?'сегодня':new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(picked)}`;
   const box=$('#days');box.replaceChildren();
   let priority=null;
   groups.forEach(g=>g.meetings.forEach(m=>{const distance=(g.date.getTime()-today.getTime())/86400000*1440+mins(m.t)-now.min;if(distance>-60&&(!priority||distance<priority.distance))priority={m,date:g.date,distance}}));
@@ -133,7 +134,7 @@ function renderDays(){
     meetings.forEach(m=>{
       const li=document.createElement('li');li.className='agenda-meeting'+(priority&&priority.m===m&&priority.date===date?' nearest':'');
       const status=Schedule.status(m,date)==='open'?'Открытое':'Закрытое',type=m.type==='online'?'Онлайн':m.type==='hybrid'?'Очно и онлайн':'Очно';
-      const address=m.a?A[m.a][0]:m.plat||'Онлайн';const entry=m.a&&A[m.a][1]?A[m.a][1]:'';
+      const address=m.a?(m.grp&&m.grp.city?PLACE(m.grp.city)+', ':'')+A[m.a][0]:m.plat||'Онлайн';const entry=m.a&&A[m.a][1]?A[m.a][1]:'';
       li.innerHTML=`<div class="agenda-time"><span>${m.t}</span><small>до ${fmt(mins(m.t)+60)}</small></div><div class="agenda-info"><button class="agenda-name" type="button">${m.grp.name}</button><p>${state.fCity==='Все'&&m.city!=='Онлайн'?m.city+', ':''}${address}</p>${entry?`<small class="agenda-entry">${entry}</small>`:''}<div class="agenda-meta"><span class="${status==='Открытое'?'is-open':''}" title="${status==='Открытое'?'Может прийти любой: родственник, друг, специалист':'Для всех, кто хочет бросить пить, в том числе впервые'}">${status}</span><span>${type}</span>${(m.grp.tags||[]).map(t=>`<span>${t}</span>`).join('')}</div><small class="status-hint">${status==='Открытое'?'Открытое — может прийти любой: родственник, друг, специалист':'Закрытое — для всех, кто хочет бросить пить, в том числе впервые'}</small></div><div class="agenda-actions"></div>`;
       li.querySelector('.agenda-name').onclick=()=>openGroup(m.g);
       const actions=li.querySelector('.agenda-actions');for(const[label,url]of [['Маршрут',mapUrl(m)],['Подключиться',m.link]]){if(!url)continue;const a=document.createElement('a');a.className='btn line small';a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener';actions.append(a)}list.append(li);
@@ -223,7 +224,7 @@ function openGroup(id){
   const how=$('#dlg-how');how.replaceChildren();
   const addresses=[...new Set(ms.filter(m=>m.a).map(m=>m.a))];
   const heading=document.createElement('h4');heading.textContent=addresses.length?'Адрес и как пройти':'Подключение к собраниям';how.append(heading);
-  addresses.forEach(key=>{const block=document.createElement('div');block.className='group-location';const address=document.createElement('p');address.textContent=A[key][0];block.append(address);if(A[key][1]){const entry=document.createElement('small');entry.textContent=A[key][1];block.append(entry)}const m=ms.find(m=>m.a===key),url=mapUrl(m);if(url){const a=document.createElement('a');a.textContent='Построить маршрут';a.href=url;a.target='_blank';a.rel='noopener';block.append(a)}how.append(block)});
+  addresses.forEach(key=>{const block=document.createElement('div');block.className='group-location';const address=document.createElement('p');address.textContent=PLACE(g.city)+', '+A[key][0];block.append(address);if(A[key][1]){const entry=document.createElement('small');entry.textContent=A[key][1];block.append(entry)}const m=ms.find(m=>m.a===key),url=mapUrl(m);if(url){const a=document.createElement('a');a.textContent='Построить маршрут';a.href=url;a.target='_blank';a.rel='noopener';block.append(a)}how.append(block)});
   g.about.forEach(t=>{const p=document.createElement('p');p.className='group-about';p.textContent=t;how.append(p)});
   const platforms=[...new Set(ms.map(m=>m.plat).filter(Boolean))];
   if(platforms.length){const text=document.createElement('p');text.className='group-platform';text.textContent=platforms.join(' / ');how.append(text)}

@@ -29,10 +29,16 @@ function live_htaccess(): string {
         "RewriteCond %{HTTP_HOST} ^(www\\.)?aaprim\\.ru$ [NC,OR]", "RewriteCond %{HTTP_HOST} ^www\\.aa25\\.ru$ [NC]", "RewriteRule ^(.*)$ https://aa25.ru/$1 [R=301,L]",
         "RewriteRule ^_wp_old(/|$) - [F,L]", "RewriteRule ^\\.aa-site$ - [F,L]", "RewriteRule ^v2/?(.*)$ https://aa25.ru/$1 [R=301,L]",
         "RewriteRule ^(wp-admin|wp-login\\.php|xmlrpc\\.php|wp-json|wp-includes)(/|$) - [G,L]"];
+    // страницы для поисковиков (seo.php): города, группы, карта сайта
+    $r[] = "RewriteRule ^sitemap\\.xml$ seo.php?sitemap=1 [L]";
+    $r[] = "RewriteRule ^aa-([a-z0-9-]+)$ https://aa25.ru/aa-$1/ [R=301,L]";
+    $r[] = "RewriteRule ^aa-([a-z0-9-]+)/$ seo.php?city=$1 [L,QSA]";
+    $r[] = "RewriteRule ^gruppa/([a-z0-9-]+)$ https://aa25.ru/gruppa/$1/ [R=301,L]";
+    $r[] = "RewriteRule ^gruppa/([a-z0-9-]+)/$ seo.php?group=$1 [L,QSA]";
     foreach (['12-09-2026' => 'n2678', '28102025-2' => 'n2512', '23092025-2' => 'n2413', '01072025-2' => 'n2475', '02092024-2' => 'n2461', '01092024-2' => 'n2447'] as $slug => $id)
         $r[] = "RewriteRule ^news/$slug/?$ https://aa25.ru/?news=$id [R=301,L]";
     foreach (['transformation' => 'preo', 'yourway' => 'path', 'ourdistrict' => 'nash', 'prim' => 'prim', 'funnyguys' => 'fun', 'secondary' => 'vtor', 'joy' => 'joy', 'briz' => 'briz', 'ussureshen' => 'resh', 'pier611' => 'pier', 'vostok' => 'vost'] as $slug => $id)
-        $r[] = "RewriteRule ^$slug/?$ https://aa25.ru/?group=$id [R=301,L]";
+        $r[] = "RewriteRule ^$slug/?$ https://aa25.ru/gruppa/$id/ [R=301,L]";
     foreach (['news' => 'calendar', 'books' => 'library', 'speaker' => 'speakers', 'cont' => 'phones', 'info' => 'newcomer', 'podhod' => 'newcomer', 'closedgroup' => 'newcomer', 'opengroup' => 'newcomer', 'al-anon' => 'newcomer', 'group' => 'schedule', 'exit' => 'schedule', 'pier_olga' => 'schedule'] as $slug => $hash)
         $r[] = "RewriteRule ^$slug(/.*)?$ https://aa25.ru/#$hash [R=301,NE,L]";
     $r[] = "RewriteRule ^\\d{4}/\\d{2}/\\d{2}/ https://aa25.ru/#daily [R=301,NE,L]";

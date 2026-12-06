@@ -84,8 +84,9 @@
     group('Впереди',future.filter(e=>e!==featured),true,6);group('Прошедшие встречи',past.filter(e=>e!==featured),true);group('Новости',EVENTS.filter(e=>!e.eventDate),false);container.append(rail);
   }
   renderNews();
+  {const want=new URLSearchParams(location.search).get('city');if(want&&SCHED.cities.some(c=>c.name===want)){setTimeout(()=>{syncCity(want);if(!location.hash||location.hash==='#')location.hash='#schedule'},250)}}
   document.querySelector('#reset-filters').onclick=()=>{
-    state.fDay='Сегодня';state.scheduleDate=Schedule.today();state.fType='Все';
+    state.fDay='Вся неделя';state.scheduleDate=Schedule.today();state.fType='Все';
     for(const [selector,value] of [['#f-type','Все']])document.querySelectorAll(selector+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.textContent===value));
     syncCity('Все');
   };
