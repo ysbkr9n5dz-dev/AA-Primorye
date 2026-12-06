@@ -197,6 +197,15 @@ try {
         out('Ключ настройки удалён. Создание пользователей через браузер закрыто.');
         break;
 
+    case 'hidebooks':
+        // Книги АА временно не раздаём: PDF уносим из папки сайта (nginx отдаёт .pdf мимо .htaccess)
+        $arch = dirname($root) . '/aa-books-archive'; @mkdir($arch, 0750, true);
+        foreach (['bigbook', 'steps', 'living'] as $b) {
+            $f = $dest . '/library-files/' . $b . '.pdf';
+            if (!is_file($f)) { out($b . '.pdf — на сайте уже нет'); continue; }
+            out($b . '.pdf → ' . (@rename($f, $arch . '/' . $b . '.pdf') ? 'убран в ' . $arch : 'НЕ удалось убрать'));
+        }
+        break;
     case 'du':
         // Сколько места занимают папки в корне сайта
         $size = function ($p) use (&$size) { if (is_link($p)) return 0; if (is_file($p)) return filesize($p); $t = 0; foreach (@scandir($p) ?: [] as $f) if ($f !== '.' && $f !== '..') $t += $size($p . '/' . $f); return $t; };
