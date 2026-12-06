@@ -29,6 +29,8 @@ function live_htaccess(): string {
         "RewriteCond %{HTTP_HOST} ^(www\\.)?aaprim\\.ru$ [NC,OR]", "RewriteCond %{HTTP_HOST} ^www\\.aa25\\.ru$ [NC]", "RewriteRule ^(.*)$ https://aa25.ru/$1 [R=301,L]",
         "RewriteRule ^_wp_old(/|$) - [F,L]", "RewriteRule ^\\.aa-site$ - [F,L]", "RewriteRule ^v2/?(.*)$ https://aa25.ru/$1 [R=301,L]",
         "RewriteRule ^(wp-admin|wp-login\\.php|xmlrpc\\.php|wp-json|wp-includes)(/|$) - [G,L]"];
+    // книги АА временно не раздаём (готовим заявки на печатную литературу); дайджест журнала — можно
+    $r[] = "RewriteRule ^library-files/(bigbook|steps|living)\\.pdf$ - [G,L]";
     // страницы для поисковиков (seo.php): города, группы, карта сайта
     $r[] = "RewriteRule ^sitemap\\.xml$ seo.php?sitemap=1 [L]";
     // города: короткий адрес /nakhodka/ (QR, 2ГИС, Яндекс); /aa-x/ и /cities/x/ — переадресация на него
