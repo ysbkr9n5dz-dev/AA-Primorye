@@ -102,6 +102,8 @@ function city_shell(array $o): void {
     global $cities, $groups;
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-cache');
     $ch = site_chrome(); $p = $o['phone']; $ldj = json_encode(['@context' => 'https://schema.org'] + $o['ld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    /* превью ссылки в мессенджерах: фирменная карточка города (tools/og_cards.py), иначе общая */
+    $og = '/assets/images/og/og-' . (is_file(__DIR__ . '/assets/images/og/og-' . $o['img'] . '.jpg') && empty($o['ogMain']) ? $o['img'] : 'main') . '.jpg';
     $img = '/assets/images/cities/' . (is_file(__DIR__ . '/assets/images/cities/' . $o['img'] . '.jpg') ? $o['img'] : 'vladivostok');
     /* шапка: «Города» отмечен, телефон — города */
     $head = preg_replace('~(<a href="/cities/")~', '$1 class="active" aria-current="page"', $ch['header'], 1);
@@ -114,7 +116,7 @@ function city_shell(array $o): void {
     $crumbs = ''; if (!empty($o['crumbs'])) { $l = []; foreach ($o['crumbs'] as [$t, $u]) $l[] = $u ? '<a href="' . h($u) . '">' . h($t) . '</a>' : '<span aria-current="page">' . h($t) . '</span>'; $crumbs = '<nav class="city-crumbs" aria-label="Вы здесь"><div class="city-wrap">' . implode(' <span aria-hidden="true">›</span> ', $l) . '</div></nav>'; }
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c3b7d">'
       . '<title>' . h($o['title']) . '</title><meta name="description" content="' . h($o['desc']) . '"><link rel="canonical" href="' . h($o['canon']) . '">'
-      . '<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="' . h($o['title']) . '"><meta property="og:description" content="' . h($o['desc']) . '"><meta property="og:url" content="' . h($o['canon']) . '"><meta property="og:image" content="' . SITE . $img . '.jpg">'
+      . '<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="' . h($o['title']) . '"><meta property="og:description" content="' . h($o['desc']) . '"><meta property="og:url" content="' . h($o['canon']) . '"><meta property="og:image" content="' . SITE . $og . '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Анонимные Алкоголики Приморского края"><meta name="twitter:card" content="summary_large_image">'
       . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206i">'
       . '<script type="application/ld+json">' . $ldj . '</script></head>'
       . '<body class="city-site" style="--hero:url(' . $img . '.jpg);--hero-m:url(' . $img . '-m.jpg)">'
@@ -187,7 +189,7 @@ if (isset($_GET['cities'])) {
         . '<div class="city-wrap city-body" id="goroda"><ul class="city-directory">' . $cards . '</ul>'
         . '<aside class="city-help-strip"><div>Нет собрания рядом? Можно присоединиться из дома или позвонить нам.</div><div class="city-actions"><a class="city-button" href="/#online">Собрания онлайн</a>' . ($phone ? '<a class="city-button secondary" href="' . h($phone['href']) . '">' . h($phone['value']) . '</a>' : '') . '</div></aside></div>';
     city_shell(['title' => 'Анонимные Алкоголики в Приморье — собрания АА по городам', 'desc' => 'Группы Анонимных Алкоголиков в Приморском крае: Владивосток, Артём, Находка, Уссурийск, Дальнегорск, Большой Камень, Краскино. Расписание, адреса, телефоны. Бесплатно и анонимно.',
-        'canon' => SITE . '/cities/', 'img' => 'vladivostok', 'ld' => $ld, 'phone' => $phone, 'main' => $main, 'crumbs' => [['Главная', '/'], ['Города', '']]]);
+        'canon' => SITE . '/cities/', 'img' => 'vladivostok', 'ogMain' => true, 'ld' => $ld, 'phone' => $phone, 'main' => $main, 'crumbs' => [['Главная', '/'], ['Города', '']]]);
 }
 
 /* ---------- страница города /<slug>/ ---------- */
