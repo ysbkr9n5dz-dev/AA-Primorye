@@ -54,7 +54,7 @@ function place_ld(array $g, array $ms, array $addr): array {
     $oh = [];
     foreach ($ms as $m) { $t = $m['time']; [$hh, $mm] = array_map('intval', explode(':', $t)); $oh[] = ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => SCHEMA_DAYS[(int)$m['day']] ?? 'Monday', 'opens' => $t, 'closes' => sprintf('%02d:%02d', ($hh + 1) % 24, $mm)]; }
     if ($oh) $ld['openingHoursSpecification'] = $oh;
-    if (!empty($g['phone'])) $ld['telephone'] = $g['phone'];
+    if (!empty($g['phone'])) $ld['telephone'] = trim(explode(',', $g['phone'])[0]);
     return $ld;
 }
 
@@ -117,7 +117,7 @@ function city_shell(array $o): void {
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c3b7d">'
       . '<title>' . h($o['title']) . '</title><meta name="description" content="' . h($o['desc']) . '"><link rel="canonical" href="' . h($o['canon']) . '">'
       . '<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="' . h($o['title']) . '"><meta property="og:description" content="' . h($o['desc']) . '"><meta property="og:url" content="' . h($o['canon']) . '"><meta property="og:image" content="' . SITE . $og . '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Анонимные Алкоголики Приморского края"><meta name="twitter:card" content="summary_large_image">'
-      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206k">'
+      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261207a">'
       . '<script type="application/ld+json">' . $ldj . '</script><script src="/assets/scripts/metrika.js?v=20261207a" async></script></head>'
       . '<body class="city-site" style="--hero:url(' . $img . '.jpg);--hero-m:url(' . $img . '-m.jpg)">'
       . '<a class="city-skip" href="#city-main">Перейти к содержимому</a>'
@@ -183,6 +183,7 @@ if (isset($_GET['cities'])) {
             . '<div class="city-card-bd">'
             . ($next ? '<p class="city-card-lbl">Ближайшее собрание</p><p class="city-card-date' . ($live ? ' is-live' : '') . '">' . h(($live ? 'Идёт сейчас' : day_label($next[0], $today)) . ' · ' . $next[1]['time']) . '</p><p class="city-card-where">«' . h($groups[$next[1]['group']]['name']) . '»' . h($na) . '</p>'
                 : '<p class="city-card-date">Сейчас только онлайн-собрания</p>')
+            . '<p class="city-card-groups">' . (count($list) > 1 ? 'Группы: ' : 'Группа: ') . implode(', ', array_map(fn($g) => '<a href="/gruppa/' . h($g['id']) . '/">' . h($g['name']) . '</a>', array_values($list))) . '</p>'
             . '<p class="city-days" aria-label="Дни очных собраний: ' . h(implode(', ', array_map(fn($d) => DAYS[$d], $days))) . '">' . implode('', array_map(fn($d) => '<i' . (in_array($d, $days, true) ? ' class="on"' : '') . ' aria-hidden="true">' . ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][$d] . '</i>', range(1, 7))) . '</p>'
             . '<div class="city-card-actions"><a class="city-inline" href="/' . $s . '/">Собрания и адреса →</a>' . ($cp ? '<a class="city-button secondary" href="' . h($cp['href']) . '" aria-label="Позвонить, ' . h($n) . ', ' . h($cp['value']) . '">Позвонить</a>' : '') . '</div></div></li>';
         $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => SITE . '/' . $s . '/', 'name' => 'Анонимные Алкоголики ' . v($c['in'] ?? $n)];
@@ -264,9 +265,11 @@ if (isset($_GET['city'])) {
         . '<section class="city-panel city-online"><h2>Собрания онлайн</h2><p class="city-muted">Если удобнее из дома — каждый день есть собрания по ссылке.</p>' . ($onl ? '<ul class="city-family">' . $onl . '</ul>' : '') . '<a class="city-inline" href="/#online">Все онлайн-собрания</a></section>'
         . '<section class="city-panel city-family"><h2>Если пьёт близкий</h2><p>Помощь есть и для родственников — семейные группы Ал-Анон.</p>' . ($al ? '<ul>' . $al . '</ul>' : '') . '<a class="city-inline" href="/#family">Подробнее для близких</a></section>'
         . '</div>'
-        . '<h2 class="city-section-title">Другие города Приморья</h2><ul class="city-other">' . $other . '</ul></div>';
-    city_shell(['title' => 'Анонимные Алкоголики (АА) ' . $name . ' — адреса групп и расписание собраний',
-        'desc' => 'АА ' . $where . ': ' . plural(count($list), 'группа', 'группы', 'групп') . ' Анонимных Алкоголиков, адреса, как пройти, расписание собраний на неделю. Бесплатно и анонимно.' . ($cp ? ' Телефон: ' . $cp['value'] . '.' : ''),
+        . '<h2 class="city-section-title">Другие города Приморья</h2><ul class="city-other">' . $other . '<li><a href="/cities/">Все города Приморья →</a></li></ul></div>';
+    $gdesc = []; foreach ($list as $g) { $gm = $meet[$g['id']] ?? []; if (!$gm) continue; $m0 = $gm[0]; $gdesc[] = '«' . $g['name'] . '» — ' . implode(', ', array_unique(array_map(fn($m) => mb_strtolower(['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][(int)$m['day']]) . ' ' . $m['time'], array_slice($gm, 0, 3)))) . (isset($addr[$m0['address'] ?? '']) ? ', ' . $addr[$m0['address']]['address'] : ''); }
+    $gtxt = count($gdesc) <= 3 ? ' ' . implode('; ', $gdesc) . '.' : ' ' . plural(count($list), 'группа', 'группы', 'групп') . ', ' . plural($cnt, 'собрание', 'собрания', 'собраний') . ' в неделю.';
+    city_shell(['title' => 'Анонимные Алкоголики (АА) ' . $where . ' — адреса групп, расписание собраний и телефон',
+        'desc' => 'Расписание собраний и адреса групп Анонимных Алкоголиков ' . $where . '.' . $gtxt . ($cp ? ' Телефон: ' . $cp['value'] . '.' : '') . ' Бесплатно и анонимно.',
         'canon' => SITE . '/' . $s . '/', 'img' => $s, 'ld' => $ld, 'phone' => $cp, 'main' => $main, 'crumbs' => [['Главная', '/'], ['Города', '/cities/'], [$name, '']]]);
 }
 

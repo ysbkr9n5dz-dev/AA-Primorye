@@ -350,3 +350,5 @@ dialog.gv::backdrop { background:transparent }
 .gv-dots i.on { background:#fff; transform:scale(1.25) }
 .gv :focus-visible { outline:3px solid #fff; outline-offset:2px }
 @media (hover:none) { .gv-nav { display:none } }
+.city-card-groups { font-size:13.5px; color:var(--city-muted); margin-top:8px !important; line-height:1.5 }
+.city-card-groups a { color:var(--city-blue); text-decoration:underline; text-decoration-color:#b7c3d8; text-underline-offset:3px }
