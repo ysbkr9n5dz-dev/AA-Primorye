@@ -61,6 +61,8 @@
     document.querySelector('#schedule-city').value=city;
     try{localStorage.setItem('aa25city',city)}catch(e){}
     renderNext();renderDays();renderCalendar();
+    const cp=document.getElementById('home-city-page'),SL={'Владивосток':'vladivostok','Артём':'artem','Находка':'nakhodka','Уссурийск':'ussuriysk','Дальнегорск':'dalnegorsk','Большой Камень':'bolshoy-kamen','Краскино':'kraskino'};
+    if(cp){const s=SL[city];cp.href=s?'/'+s+'/':'/cities/';cp.textContent=s?'Страница города '+city+' →':'Все города →'}
   }
   citySel.onchange=()=>syncCity(citySel.value);
   document.querySelector('#schedule-city').onchange=()=>syncCity(document.querySelector('#schedule-city').value);

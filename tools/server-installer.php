@@ -31,8 +31,13 @@ function live_htaccess(): string {
         "RewriteRule ^(wp-admin|wp-login\\.php|xmlrpc\\.php|wp-json|wp-includes)(/|$) - [G,L]"];
     // страницы для поисковиков (seo.php): города, группы, карта сайта
     $r[] = "RewriteRule ^sitemap\\.xml$ seo.php?sitemap=1 [L]";
-    $r[] = "RewriteRule ^aa-([a-z0-9-]+)$ https://aa25.ru/aa-$1/ [R=301,L]";
-    $r[] = "RewriteRule ^aa-([a-z0-9-]+)/$ seo.php?city=$1 [L,QSA]";
+    // города: короткий адрес /nakhodka/ (QR, 2ГИС, Яндекс); /aa-x/ и /cities/x/ — переадресация на него
+    $c = "(vladivostok|artem|nakhodka|ussuriysk|dalnegorsk|bolshoy-kamen|kraskino)";
+    $r[] = "RewriteRule ^(?:aa-|cities/)$c/?$ https://aa25.ru/$1/ [R=301,L]";
+    $r[] = "RewriteRule ^$c$ https://aa25.ru/$1/ [R=301,L]";
+    $r[] = "RewriteRule ^$c/$ seo.php?city=$1 [L,QSA]";
+    $r[] = "RewriteRule ^cities$ https://aa25.ru/cities/ [R=301,L]";
+    $r[] = "RewriteRule ^cities/$ seo.php?cities=1 [L,QSA]";
     $r[] = "RewriteRule ^gruppa/([a-z0-9-]+)$ https://aa25.ru/gruppa/$1/ [R=301,L]";
     $r[] = "RewriteRule ^gruppa/([a-z0-9-]+)/$ seo.php?group=$1 [L,QSA]";
     foreach (['12-09-2026' => 'n2678', '28102025-2' => 'n2512', '23092025-2' => 'n2413', '01072025-2' => 'n2475', '02092024-2' => 'n2461', '01092024-2' => 'n2447'] as $slug => $id)

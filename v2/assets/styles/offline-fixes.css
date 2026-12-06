@@ -287,3 +287,6 @@
 /* Ссылки на страницы городов в подвале */
 .footer-cities{font-size:14px;line-height:1.7;margin:0 0 10px;opacity:.9}
 .footer-cities a{color:inherit;white-space:nowrap}
+/* ссылка на страницу города рядом с выбором города */
+#home-city-page{display:inline-flex;align-items:center;min-height:44px;margin-left:10px;color:#1c3b7d;font-size:14px;font-weight:600;text-underline-offset:4px}
+@media (max-width:440px){#home-city-page{margin-left:0;flex-basis:100%}}
