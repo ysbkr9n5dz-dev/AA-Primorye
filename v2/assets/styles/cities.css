@@ -310,3 +310,4 @@
   .city-header-contact > span { font-size:11px }
 }
 .city-footer .city-footer-links { justify-content:flex-start }
+@media (max-width:530px) { .city-group-photos { grid-template-columns:repeat(2,minmax(0,1fr)) } }
