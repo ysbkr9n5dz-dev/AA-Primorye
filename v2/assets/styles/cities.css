@@ -290,3 +290,31 @@
 .city-days i.on { background:var(--city-blue); color:#fff; border-color:var(--city-blue) }
 .city-card-photo .city-card-actions { margin-top:auto; padding-top:10px }
 @media (max-width:530px) { .city-card-ph { height:120px } .city-card-bd { padding:13px 15px 10px } .city-days i { width:28px; height:28px; font-size:11px } }
+
+/* --- /cities/: карта Приморья вместо картинки --- */
+.city-hero.city-hero-map { background:linear-gradient(90deg,#f8fafd 0%,#f1f5fb 55%,#e9f0f9 100%); background-image:none; background-color:#f3f6fb }
+.city-map-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); align-items:center; gap:24px }
+.city-hero-map .city-hero-copy { padding-block:36px }
+.city-hero-map h1 { font-size:clamp(38px,4.6vw,62px) }
+.city-map svg { display:block; width:100%; height:auto }
+.mp-sea { fill:#e6eef8 }
+.mp-nb { fill:#f4f6f9; stroke:#d5dce6; stroke-width:1 }
+.mp-land { fill:#fff; stroke:#1c3b7d; stroke-width:1.4; stroke-linejoin:round }
+.mp-sea-t { font:italic 400 18px Literata,Georgia,serif; fill:#7f93b5; letter-spacing:.06em }
+.mp-dot { fill:#1c3b7d; stroke:#fff; stroke-width:2 }
+.mp-halo { fill:#1c3b7d; opacity:.13; transition:opacity .15s }
+.mp-nm { font:600 15px "Golos Text",sans-serif; fill:#1c3b7d; paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round }
+.mp-gc { font:400 12px "Golos Text",sans-serif; fill:#536079; paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round }
+.mp-pt:hover .mp-halo, .mp-pt:focus-visible .mp-halo { opacity:.3 }
+.mp-pt:hover .mp-nm { text-decoration:underline }
+.mp-pt:focus-visible { outline:none }
+@media (max-width:900px) {
+  .city-map-grid { grid-template-columns:minmax(0,1fr); gap:0 }
+  .city-hero-map .city-hero-copy { padding-block:22px 4px }
+  .city-map { margin-inline:calc(-1 * clamp(20px,5vw,72px)) }
+}
+@media (max-width:600px) {
+  .mp-nm { font-size:23px; stroke-width:6px }
+  .mp-gc { display:none }
+  .mp-sea-t { font-size:22px }
+}

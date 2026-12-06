@@ -115,7 +115,7 @@ function city_shell(array $o): void {
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c3b7d">'
       . '<title>' . h($o['title']) . '</title><meta name="description" content="' . h($o['desc']) . '"><link rel="canonical" href="' . h($o['canon']) . '">'
       . '<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="' . h($o['title']) . '"><meta property="og:description" content="' . h($o['desc']) . '"><meta property="og:url" content="' . h($o['canon']) . '"><meta property="og:image" content="' . SITE . $img . '.jpg">'
-      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206h">'
+      . '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">' . $ch['css'] . '<link rel="stylesheet" href="/assets/styles/cities.css?v=20261206i">'
       . '<script type="application/ld+json">' . $ldj . '</script></head>'
       . '<body class="city-site" style="--hero:url(' . $img . '.jpg);--hero-m:url(' . $img . '-m.jpg)">'
       . '<a class="city-skip" href="#city-main">Перейти к содержимому</a>'
@@ -139,6 +139,27 @@ function meeting_row(array $m, array $g, DateTimeImmutable $d, int $ts, array $a
     return $x . '</div></article>';
 }
 
+/* Карта Приморья: контур из map-primorye.php, точки городов — по координатам ниже.
+   Город, добавленный в админке без координат, на карте не появится (в списке — появится). */
+const CITY_GEO = ['vladivostok' => [43.115, 131.885, -12, 22, 'end'], 'artem' => [43.355, 132.19, 12, -4, 'start'], 'nakhodka' => [42.82, 132.87, 12, 6, 'start'],
+    'ussuriysk' => [43.80, 131.95, 12, 5, 'start'], 'dalnegorsk' => [44.555, 135.565, -12, 5, 'end'], 'bolshoy-kamen' => [43.11, 132.35, 12, 8, 'start'], 'kraskino' => [42.71, 130.79, 12, 6, 'start']];
+function primorye_map(array $cities, array $groups): string {
+    $m = require __DIR__ . '/map-primorye.php'; $c = cos(deg2rad(43.8)); $pts = '';
+    foreach ($cities as $n => $city) {
+        $s = slug($n); $cnt = count(array_filter($groups, fn($g) => $g['city'] === $n));
+        if (!$cnt || !isset(CITY_GEO[$s])) continue;
+        [$lat, $lon, $dx, $dy, $an] = CITY_GEO[$s]; $x = ($lon - 129.55) * $c * 130; $y = (45.75 - $lat) * 130; $r = $cnt > 5 ? 7 : 5;
+        $pts .= '<a href="/' . $s . '/" class="mp-pt" aria-label="' . h($n) . ': ' . plural($cnt, 'группа', 'группы', 'групп') . '"><circle cx="' . round($x, 1) . '" cy="' . round($y, 1) . '" r="' . ($r + 7) . '" class="mp-halo"/><circle cx="' . round($x, 1) . '" cy="' . round($y, 1) . '" r="' . $r . '" class="mp-dot"/>'
+            . '<text x="' . round($x + $dx, 1) . '" y="' . round($y + $dy, 1) . '" text-anchor="' . $an . '" class="mp-nm">' . h($n) . '</text><text x="' . round($x + $dx, 1) . '" y="' . round($y + $dy + 15, 1) . '" text-anchor="' . $an . '" class="mp-gc">' . plural($cnt, 'группа', 'группы', 'групп') . '</text></a>';
+    }
+    return '<svg viewBox="0 0 ' . $m['W'] . ' ' . $m['H'] . '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта Приморского края: города, где есть группы АА">'
+        . '<defs><linearGradient id="mpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="mpl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        . '<mask id="mpm1"><rect width="100%" height="100%" fill="url(#mpf)"/></mask><mask id="mpm2"><rect width="100%" height="100%" fill="url(#mpl)"/></mask>'
+        . '<pattern id="mpd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#1c3b7d" opacity=".1"/></pattern></defs>'
+        . '<g mask="url(#mpm2)"><g mask="url(#mpm1)"><rect width="100%" height="100%" class="mp-sea"/><path d="' . $m['nb'] . '" class="mp-nb"/><path d="' . $m['prim'] . '" class="mp-land"/><path d="' . $m['prim'] . '" fill="url(#mpd)"/></g></g>'
+        . '<text x="' . round($m['W'] * .63) . '" y="' . round($m['H'] * .88) . '" class="mp-sea-t">Японское море</text>' . $pts . '</svg>';
+}
+
 /* ---------- каталог /cities/ ---------- */
 if (isset($_GET['cities'])) {
     $today = new DateTimeImmutable('today'); $now = time(); $cards = ''; $ld = ['@type' => 'ItemList', 'name' => 'Анонимные Алкоголики в городах Приморского края', 'itemListElement' => []]; $i = 0;
@@ -158,7 +179,11 @@ if (isset($_GET['cities'])) {
             . '<div class="city-card-actions"><a class="city-inline" href="/' . $s . '/">Собрания и адреса →</a>' . ($cp ? '<a class="city-button secondary" href="' . h($cp['href']) . '" aria-label="Позвонить, ' . h($n) . ', ' . h($cp['value']) . '">Позвонить</a>' : '') . '</div></div></li>';
         $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => SITE . '/' . $s . '/', 'name' => 'Анонимные Алкоголики ' . v($c['in'] ?? $n)];
     }
-    $main = '<section class="city-hero city-hero-index"><div class="city-wrap city-hero-copy"><h1>Собрания АА в Приморье</h1><p>Выберите свой город: там расписание на неделю, адреса с подсказкой, как найти вход, и телефон, по которому можно спросить о первой встрече.</p><div class="city-actions"><a class="city-button secondary" href="/#newcomer">Я в первый раз</a></div></div></section>'
+    $totG = 0; $totM = 0; $nC = 0; foreach ($cities as $n => $c) { $gl = array_filter($groups, fn($g) => $g['city'] === $n); if (!$gl) continue; $nC++; $totG += count($gl); foreach ($gl as $g) $totM += count($meet[$g['id']] ?? []); }
+    $main = '<section class="city-hero city-hero-map"><div class="city-wrap city-map-grid"><div class="city-hero-copy"><h1>Собрания АА в Приморье</h1><p>Выберите свой город на карте или в списке ниже: там расписание на неделю, адреса с подсказкой, как найти вход, и телефон, по которому можно спросить о первой встрече.</p>'
+        . '<p class="city-lead-facts">' . plural($nC, 'город', 'города', 'городов') . ' · ' . plural($totG, 'группа', 'группы', 'групп') . ' · ' . plural($totM, 'собрание', 'собрания', 'собраний') . ' в неделю</p>'
+        . '<div class="city-actions"><a class="city-button secondary" href="/#newcomer">Я в первый раз</a><a class="city-inline" href="/#online">Собрания онлайн</a></div></div>'
+        . '<div class="city-map">' . primorye_map($cities, $groups) . '</div></div></section>'
         . '<div class="city-wrap city-body" id="goroda"><ul class="city-directory">' . $cards . '</ul>'
         . '<aside class="city-help-strip"><div>Нет собрания рядом? Можно присоединиться из дома или позвонить нам.</div><div class="city-actions"><a class="city-button" href="/#online">Собрания онлайн</a>' . ($phone ? '<a class="city-button secondary" href="' . h($phone['href']) . '">' . h($phone['value']) . '</a>' : '') . '</div></aside></div>';
     city_shell(['title' => 'Анонимные Алкоголики в Приморье — собрания АА по городам', 'desc' => 'Группы Анонимных Алкоголиков в Приморском крае: Владивосток, Артём, Находка, Уссурийск, Дальнегорск, Большой Камень, Краскино. Расписание, адреса, телефоны. Бесплатно и анонимно.',
