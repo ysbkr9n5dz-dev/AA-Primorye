@@ -52,69 +52,72 @@
     });
   }
 
-  /* Просмотр фото: листание кнопками, свайпом влево-вправо и стрелками клавиатуры,
-     закрытие — ×, Esc или свайп вниз (фото уезжает за пальцем, фон гаснет). */
+  /* Просмотр фото. Листание — родная прокрутка браузера с «примагничиванием» (scroll-snap):
+     так свайп влево-вправо одинаково надёжно работает на iPhone и Android.
+     Свайп вниз — закрывает (фото уезжает за пальцем, фон гаснет). Ещё: ‹ ›, стрелки, ×, Esc. */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lb = document.createElement('dialog');
   lb.className = 'gv'; lb.setAttribute('aria-label', 'Просмотр фото');
-  lb.innerHTML = '<div class="gv-bg"></div><div class="gv-track"></div><div class="gv-top"><span class="gv-cap"></span><button type="button" class="gv-x" aria-label="Закрыть">×</button></div>'
+  lb.innerHTML = '<div class="gv-bg"></div><div class="gv-stage"><div class="gv-track"></div></div><div class="gv-top"><span class="gv-cap"></span><button type="button" class="gv-x" aria-label="Закрыть">×</button></div>'
     + '<button type="button" class="gv-nav gv-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="gv-nav gv-next" aria-label="Следующее фото">›</button><div class="gv-dots"></div>';
   document.body.append(lb);
-  const track = lb.querySelector('.gv-track'), bg = lb.querySelector('.gv-bg'), cap = lb.querySelector('.gv-cap'), dots = lb.querySelector('.gv-dots');
-  let list = [], cur = 0, title = '', W = 0;
-  const T = reduce ? 'none' : 'transform .32s cubic-bezier(.22,1,.36,1)';
-  function place(dx = 0, dy = 0, anim = true) {
-    track.style.transition = anim ? T : 'none';
-    track.style.transform = `translate3d(${-cur * W + dx}px,${dy}px,0)`;
-    const k = Math.min(Math.abs(dy) / 300, 1);
-    bg.style.transition = anim ? (reduce ? 'none' : 'opacity .32s') : 'none';
-    bg.style.opacity = String(1 - k * .85);
-    track.style.scale = dy ? String(1 - k * .12) : '';
-  }
+  const stage = lb.querySelector('.gv-stage'), track = lb.querySelector('.gv-track'), bg = lb.querySelector('.gv-bg'), cap = lb.querySelector('.gv-cap'), dots = lb.querySelector('.gv-dots');
+  let list = [], cur = 0, title = '';
   function info() {
     cap.textContent = (title ? title + ' · ' : '') + (cur + 1) + ' из ' + list.length;
     lb.querySelector('.gv-prev').hidden = cur === 0; lb.querySelector('.gv-next').hidden = cur === list.length - 1;
     [...dots.children].forEach((d, i) => d.classList.toggle('on', i === cur));
   }
-  function go(k) { cur = Math.max(0, Math.min(list.length - 1, cur + k)); place(); info(); }
+  const to = (i, smooth = true) => { cur = Math.max(0, Math.min(list.length - 1, i)); track.scrollTo({ left: cur * track.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'auto' }); info(); };
+  track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== cur && i >= 0 && i < list.length) { cur = i; info(); } }, { passive: true });
+  function drag(dy, anim) {
+    const k = Math.min(Math.max(dy, 0) / 300, 1);
+    stage.style.transition = bg.style.transition = anim && !reduce ? 'transform .3s cubic-bezier(.22,1,.36,1), opacity .3s' : 'none';
+    stage.style.transform = dy ? `translate3d(0,${dy}px,0) scale(${1 - k * .12})` : '';
+    bg.style.opacity = String(1 - k * .85);
+  }
   function open(photos, start, name) {
-    list = photos; cur = start || 0; title = name || '';
+    list = photos; title = name || '';
     track.replaceChildren(...list.map(src => { const f = document.createElement('div'); f.className = 'gv-slide'; const im = new Image(); im.src = src; im.alt = ''; im.draggable = false; f.append(im); return f; }));
     dots.replaceChildren(...list.map(() => document.createElement('i'))); dots.hidden = list.length < 2;
-    lb.showModal(); W = lb.clientWidth; place(0, 0, false); info();
+    drag(0, false); lb.showModal(); document.documentElement.style.overflow = 'hidden';
+    to(start || 0, false);
     if (!reduce) lb.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
   }
   function close(down) {
     if (!lb.open) return;
-    if (reduce) return lb.close();
-    if (down) { track.style.transition = 'transform .25s ease-in'; track.style.transform = `translate3d(${-cur * W}px,${innerHeight}px,0)`; bg.style.transition = 'opacity .25s'; bg.style.opacity = '0'; setTimeout(() => lb.close(), 230); }
-    else lb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).onfinish = () => lb.close();
+    const done = () => { lb.close(); drag(0, false); };
+    if (reduce) return done();
+    if (down) { stage.style.transition = bg.style.transition = 'transform .25s ease-in, opacity .25s'; stage.style.transform = `translate3d(0,${innerHeight}px,0)`; bg.style.opacity = '0'; setTimeout(done, 230); }
+    else lb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).onfinish = done;
   }
+  lb.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
   lb.querySelector('.gv-x').onclick = () => close();
-  lb.querySelector('.gv-prev').onclick = () => go(-1);
-  lb.querySelector('.gv-next').onclick = () => go(1);
+  lb.querySelector('.gv-prev').onclick = () => to(cur - 1);
+  lb.querySelector('.gv-next').onclick = () => to(cur + 1);
   lb.addEventListener('cancel', e => { e.preventDefault(); close(); });
-  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
-  addEventListener('resize', () => { if (lb.open) { W = lb.clientWidth; place(0, 0, false); } });
-  /* пальцем: сначала решаем направление — по горизонтали листаем, вниз закрываем */
-  let sx = 0, sy = 0, dir = '', t0 = 0, down = false;
-  track.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; dir = ''; t0 = Date.now(); track.setPointerCapture(e.pointerId); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); to(cur - 1); } if (e.key === 'ArrowRight') { e.preventDefault(); to(cur + 1); } });
+  addEventListener('resize', () => { if (lb.open) to(cur, false); });
+  /* вертикальный жест: браузер его не забирает (touch-action: pan-x), ведём фото пальцем сами.
+     Горизонтальный жест браузер берёт себе и присылает pointercancel — тогда просто сбрасываем. */
+  let p = null;
+  track.addEventListener('pointerdown', e => { p = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), dir: '' }; });
   track.addEventListener('pointermove', e => {
-    if (!down) return;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (!dir && Math.hypot(dx, dy) > 8) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    if (dir === 'x') place((cur === 0 && dx > 0) || (cur === list.length - 1 && dx < 0) ? dx / 3 : dx, 0, false);
-    if (dir === 'y') place(0, Math.max(0, dy), false);
+    if (!p || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (!p.dir && Math.hypot(dx, dy) > 10) p.dir = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+    if (p.dir === 'y') drag(dy, false);
   });
   const end = e => {
-    if (!down) return; down = false;
-    const dx = e.clientX - sx, dy = e.clientY - sy, fast = Date.now() - t0 < 250;
-    if (dir === 'x' && (Math.abs(dx) > W * .18 || (fast && Math.abs(dx) > 30))) go(dx < 0 ? 1 : -1);
-    else if (dir === 'y' && (dy > 120 || (fast && dy > 50))) close(true);
-    else if (!dir && e.type === 'pointerup' && document.elementsFromPoint(e.clientX, e.clientY).every(n => n.tagName !== 'IMG')) close();
-    else place();
+    if (!p || e.pointerId !== p.id) return;
+    const dy = e.clientY - p.y, dx = e.clientX - p.x, fast = Date.now() - p.t < 250, dir = p.dir; p = null;
+    if (e.type === 'pointercancel') return drag(0, true);
+    if (dir === 'y' && (dy > 110 || (fast && dy > 45))) return close(true);
+    if (dir === 'y') return drag(0, true);
+    if (!dir && Math.hypot(dx, dy) < 10 && document.elementsFromPoint(e.clientX, e.clientY).every(n => n.tagName !== 'IMG')) close();
   };
   track.addEventListener('pointerup', end); track.addEventListener('pointercancel', end);
+
   document.addEventListener('click', e => {
     const b = e.target.closest('.gph[data-gallery]'); if (!b) return;
     try { open(JSON.parse(b.dataset.gallery), +b.dataset.i || 0, b.dataset.title); } catch (_) {}
