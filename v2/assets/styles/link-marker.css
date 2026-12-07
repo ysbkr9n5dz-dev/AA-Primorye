@@ -1,0 +1,14 @@
+/* Ссылки-«маркер» вместо стрелок «→» (07.12.2026, выбор Романа).
+   Текст ссылки обёрнут в <span class="mk">: под словами светло-синяя полоса,
+   как от текстмаркера; при наведении она закрашивает всю ссылку. */
+.mk{
+  --mk:rgba(28,59,125,.16);
+  padding:0 3px;margin:0 -3px;
+  background:linear-gradient(var(--mk),var(--mk)) 0 100%/100% .45em no-repeat;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  transition:background-size .28s ease;
+}
+a:hover .mk,a:focus-visible .mk{background-size:100% 100%}
+a:has(>.mk),a:has(>.mk):hover{text-decoration:none!important}
+.fr-src .mk{margin:0}
+@media(prefers-reduced-motion:reduce){.mk{transition:none}}

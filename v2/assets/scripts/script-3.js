@@ -126,7 +126,7 @@ function renderNext(){
   const u=new Date(); let h=(u.getUTCHours()+MSK_OFFSET)%24; let nextMsk=h+1; if(nextMsk%2) nextMsk++;
   const t=new Date(Date.UTC(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours()+(nextMsk-h),0));
   const loc=t.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Vladivostok"});
-  $("#next-online").innerHTML=`<span>Онлайн — уже <a href="#online">в ${loc}</a> по Владивостоку</span><a class="tb-all" href="#schedule">Всё расписание <span aria-hidden="true">→</span></a>`;
+  $("#next-online").innerHTML=`<span>Онлайн — уже <a href="#online">в ${loc}</a> по Владивостоку</span><a class="tb-all" href="#schedule"><span class="mk">Всё расписание</span></a>`;
 }
 /* часы табло: ЧЧ:ММ по Владивостоку, двоеточие мигает, минуты перещёлкиваются */
 (()=>{const box=document.getElementById('tb-clock');if(!box)return;

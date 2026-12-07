@@ -62,7 +62,7 @@
     try{localStorage.setItem('aa25city',city)}catch(e){}
     renderNext();renderDays();renderCalendar();
     const cp=document.getElementById('home-city-page');
-    if(cp){const s=city&&city!=='Все'?citySlug(city):'';cp.href=s?'/'+s+'/':'/cities/';cp.textContent=s?'Страница города '+city+' →':'Все города →'}
+    if(cp){const s=city&&city!=='Все'?citySlug(city):'';cp.href=s?'/'+s+'/':'/cities/';cp.innerHTML='<span class="mk"></span>';cp.firstChild.textContent=s?'Страница города '+city:'Все города'}
   }
   citySel.onchange=()=>syncCity(citySel.value);
   document.querySelector('#schedule-city').onchange=()=>syncCity(document.querySelector('#schedule-city').value);

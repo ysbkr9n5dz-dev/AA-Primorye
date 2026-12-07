@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/styles/photos.css?v=20261123a">
 <link rel="stylesheet" href="assets/styles/style-4.css?v=20261123a">
 <link rel="stylesheet" href="assets/styles/header-polish.css?v=20261123a">
-<link rel="stylesheet" href="assets/styles/library-styles.css?v=20261206a">
+<link rel="stylesheet" href="assets/styles/library-styles.css?v=20261207a">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
@@ -50,7 +50,7 @@
     </nav>
     <div class="header-contact" aria-label="Телефоны содружества">
       <a class="header-phone" href="tel:+74232967957" aria-label="Позвонить на телефон доверия во Владивостоке: +7 (423) 296-79-57"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 3 3 5-2 2a14 14 0 0 0 6 6l2-2 5 3c0 3-2 5-5 4C9 19 5 15 3 8 2 5 4 3 7 3Z"/></svg><span>+7 (423) 296-79-57</span></a>
-      <div class="header-contact-meta"><span>Владивосток</span><span aria-hidden="true">·</span><a href="#phones">Все контакты <span aria-hidden="true">→</span></a></div>
+      <div class="header-contact-meta"><span>Владивосток</span><span aria-hidden="true">·</span><a href="#phones"><span class="mk">Все контакты</span></a></div>
     </div>
   </div>
 </header>
@@ -65,14 +65,14 @@
       <div class="citypick">
         <label for="city">Ваш город</label>
         <select id="city"></select>
-        <a id="home-city-page" href="/cities/">Все города →</a>
+        <a id="home-city-page" href="/cities/"><span class="mk">Все города</span></a>
       </div>
       <div class="hero-links">
         <a class="btn primary" href="#schedule">Всё расписание</a>
         <a class="btn ghost" href="#newcomer">Как проходит собрание</a>
       </div>
-      <p class="hero-selftest">Не уверены, подходит ли вам АА? <a href="#newcomer" data-selftest>Пройдите тест из 12 вопросов <span aria-hidden="true">→</span></a></p>
-      <p class="hero-family">Пьёт близкий человек? <a href="#family">Помощь есть и для вас <span aria-hidden="true">→</span></a></p>
+      <p class="hero-selftest">Не уверены, подходит ли вам АА? <a href="#newcomer" data-selftest><span class="mk">Пройдите тест из 12 вопросов</span></a></p>
+      <p class="hero-family">Пьёт близкий человек? <a href="#family"><span class="mk">Помощь есть и для вас</span></a></p>
     </div>
     <aside class="next tablo" aria-label="Ближайшие собрания">
       <span class="tb-hang" aria-hidden="true"></span>
@@ -166,7 +166,7 @@
  </div>
  <div class="library-journals" id="journals"><h3>Журнал и дайджест</h3><div class="journal-grid book-grid">
   <article class="library-book journal-card"><div class="book-shelf"><div class="book-volume"><img src="library-files/digest.png" alt="Обложка дайджеста журнала АА России" width="400" height="550"></div></div><h4>Дайджест журнала АА России</h4><p>Подборка материалов журнала в одном выпуске.<br>№1 · 2024 год · 16 страниц</p><span class="library-file">PDF · 3,4 МБ</span><div class="library-actions"><a class="btn primary" href="#reader" data-read="digest">Читать</a><a class="btn line" href="library-files/digest.pdf" download>Скачать PDF</a></div></article>
-  <article class="library-book journal-card journal-channel"><div class="book-shelf"><div class="book-volume journal-placeholder" role="img" aria-label="Журнал АА России в Telegram — условная обложка раздела"><span class="journal-cover-top">СОДРУЖЕСТВО · ОПЫТ · НАДЕЖДА</span><strong>Журнал<br>АА России</strong><span class="journal-cover-rule"></span><span class="journal-cover-caption">Материалы журнала<br>в Telegram</span><span class="journal-cover-bottom">АНОНИМНЫЕ АЛКОГОЛИКИ</span></div></div><h4>Журнал АА России</h4><p>Публикации и материалы журнала в Telegram.</p><span class="library-file">Канал журнала · Telegram</span><div class="library-actions"><a class="btn line" href="https://t.me/+ZmYb3eb3ohRmZTQ6" target="_blank" rel="noopener">Открыть журнал ↗</a></div></article>
+  <article class="library-book journal-card journal-channel"><div class="book-shelf"><div class="book-volume journal-placeholder" role="img" aria-label="Журнал АА России в Telegram — условная обложка раздела"><span class="journal-cover-top">СОДРУЖЕСТВО · ОПЫТ · НАДЕЖДА</span><strong>Журнал<br>АА России</strong><span class="journal-cover-rule"></span><span class="journal-cover-caption">Материалы журнала<br>в Telegram</span><span class="journal-cover-bottom">АНОНИМНЫЕ АЛКОГОЛИКИ</span></div></div><h4>Журнал АА России</h4><p>Публикации и материалы журнала в Telegram.</p><span class="library-file">Канал журнала · Telegram</span><div class="library-actions"><a class="btn line" href="https://t.me/+ZmYb3eb3ohRmZTQ6" target="_blank" rel="noopener">Открыть журнал</a></div></article>
  </div></div>
 </div></section>
 <aa-speakers id="speakers" collapsed tabindex="-1" aria-label="Спикерские"></aa-speakers>
@@ -182,7 +182,7 @@
 <div class="fsec fsec-lilac" id="family-alanon"><div class="wrap"><h3 class="fsec-h">Ал-Анон — группы для родственников и друзей</h3><p class="fsec-lead">Отдельное от АА содружество для тех, кого задевает чужое пьянство. Бесплатно и анонимно — неважно, пьёт ли близкий сейчас или уже бросил.</p>
 <div class="fa-list" id="family-groups"></div><div class="fa-call" id="family-alanon-call"></div><div class="fa-phones" id="family-phones"></div>
 <p class="fa-online">Нет группы в вашем городе? Есть <a href="https://al-anon.org.ru/najti-sobranie/jelektronnye-sobranija/" target="_blank" rel="noopener">онлайн-собрания Ал-Анон</a> и <a href="https://al-anon.org.ru/najti-sobranie/" target="_blank" rel="noopener">поиск групп по всей России</a>.</p></div></div>
-<div class="fsec"><div class="wrap"><h3 class="fsec-h">Полезно прочитать</h3><p class="fsec-lead">Материалы Ал-Анон России — откроются на их сайте.</p><div class="fr-row"><a class="fr" href="https://al-anon.org.ru/home/20-voprosov/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#3d5a99"><small>20 вопросов</small><b>«Вы обеспокоены пьянством близкого?»</b></span><span class="fr-tx">Помогает понять, как чужое пьянство сказывается на вашей жизни.</span><span class="fr-src">al-anon.org.ru ↗</span></a><a class="fr" href="https://al-anon.org.ru/home/vy-rosli-rjadom-s-alkogolikom/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#5b4a8b"><small>20 вопросов</small><b>«Вы росли рядом с алкоголиком?»</b></span><span class="fr-tx">Для взрослых, у которых в детстве пил кто-то из родителей.</span><span class="fr-src">al-anon.org.ru ↗</span></a><a class="fr" href="https://al-anon.org.ru/alatin/chem-alatin-pomozhet-mne/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#2f7a78"><small>Подросткам</small><b>Если на твою жизнь влияет пьянство близкого</b></span><span class="fr-tx">Когда пьёт мама, папа, брат или сестра.</span><span class="fr-src">al-anon.org.ru ↗</span></a><a class="fr" href="https://al-anon.org.ru/home/page-kak-rabotaet-al-anon/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#1c3b7d"><small>Об Ал-Аноне</small><b>Как работает Ал-Анон</b></span><span class="fr-tx">Что происходит на собраниях и кому они подходят.</span><span class="fr-src">al-anon.org.ru ↗</span></a><a class="fr" href="https://al-anon.org.ru/home/page-chto-delaet-i-chego-ne-delaet-al-anon/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#6b5f4c"><small>Об Ал-Аноне</small><b>Что делает и чего не делает Ал-Анон</b></span><span class="fr-tx">Чего ждать и чего не ждать от групп.</span><span class="fr-src">al-anon.org.ru ↗</span></a><a class="fr" href="https://al-anon.org.ru/najti-sobranie/neskolko-idej-kotorye-vam-prigodjatsja-na-pervom-sobranii/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#8a4f5c"><small>Новичку</small><b>Несколько идей для первого собрания</b></span><span class="fr-tx">Как прийти в первый раз и что там будет.</span><span class="fr-src">al-anon.org.ru ↗</span></a></div>
+<div class="fsec"><div class="wrap"><h3 class="fsec-h">Полезно прочитать</h3><p class="fsec-lead">Материалы Ал-Анон России — откроются на их сайте.</p><div class="fr-row"><a class="fr" href="https://al-anon.org.ru/home/20-voprosov/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#3d5a99"><small>20 вопросов</small><b>«Вы обеспокоены пьянством близкого?»</b></span><span class="fr-tx">Помогает понять, как чужое пьянство сказывается на вашей жизни.</span><span class="fr-src"><span class="mk">al-anon.org.ru</span></span></a><a class="fr" href="https://al-anon.org.ru/home/vy-rosli-rjadom-s-alkogolikom/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#5b4a8b"><small>20 вопросов</small><b>«Вы росли рядом с алкоголиком?»</b></span><span class="fr-tx">Для взрослых, у которых в детстве пил кто-то из родителей.</span><span class="fr-src"><span class="mk">al-anon.org.ru</span></span></a><a class="fr" href="https://al-anon.org.ru/alatin/chem-alatin-pomozhet-mne/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#2f7a78"><small>Подросткам</small><b>Если на твою жизнь влияет пьянство близкого</b></span><span class="fr-tx">Когда пьёт мама, папа, брат или сестра.</span><span class="fr-src"><span class="mk">al-anon.org.ru</span></span></a><a class="fr" href="https://al-anon.org.ru/home/page-kak-rabotaet-al-anon/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#1c3b7d"><small>Об Ал-Аноне</small><b>Как работает Ал-Анон</b></span><span class="fr-tx">Что происходит на собраниях и кому они подходят.</span><span class="fr-src"><span class="mk">al-anon.org.ru</span></span></a><a class="fr" href="https://al-anon.org.ru/home/page-chto-delaet-i-chego-ne-delaet-al-anon/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#6b5f4c"><small>Об Ал-Аноне</small><b>Что делает и чего не делает Ал-Анон</b></span><span class="fr-tx">Чего ждать и чего не ждать от групп.</span><span class="fr-src"><span class="mk">al-anon.org.ru</span></span></a><a class="fr" href="https://al-anon.org.ru/najti-sobranie/neskolko-idej-kotorye-vam-prigodjatsja-na-pervom-sobranii/" target="_blank" rel="noopener"><span class="fr-cv" style="--c:#8a4f5c"><small>Новичку</small><b>Несколько идей для первого собрания</b></span><span class="fr-tx">Как прийти в первый раз и что там будет.</span><span class="fr-src"><span class="mk">al-anon.org.ru</span></span></a></div>
 <p class="fa-note">АА и Ал-Анон — разные содружества. Адреса групп Ал-Анон взяты с сайта Ал-Анон России <a href="https://al-anon.org.ru/" target="_blank" rel="noopener">al-anon.org.ru</a>.</p></div></div>
 </section>
 <section id="phones" class="phones">
@@ -234,9 +234,9 @@
 <script src="assets/scripts/script-1.js?v=20261123a"></script>
 <script src="assets/scripts/contacts.js?v=20261123a" defer></script>
 <script src="assets/scripts/script-2.js?v=20261130h"></script>
-<script src="assets/scripts/script-3.js?v=20261206d"></script>
+<script src="assets/scripts/script-3.js?v=20261207a"></script>
 <script src="components/speakers/speakers.js?v=20261130e"></script>
-<script src="assets/scripts/script-4.js?v=20261206d"></script><script src="assets/scripts/script-5.js?v=20261130b"></script><script src="assets/scripts/script-6.js?v=20261123a"></script>
+<script src="assets/scripts/script-4.js?v=20261207a"></script><script src="assets/scripts/script-5.js?v=20261130b"></script><script src="assets/scripts/script-6.js?v=20261123a"></script>
 <link rel="stylesheet" href="assets/styles/anim-layer.css?v=20261123a">
 <script src="assets/scripts/anim-layer-js.js?v=20261123a"></script>
 
@@ -245,7 +245,8 @@
 <script src="assets/scripts/reader-mobile.js?v=20261123a"></script>
 <link rel="stylesheet" href="assets/styles/offline-fixes.css?v=20261206e">
 <script src="assets/scripts/offline-fixes.js?v=20261207a"></script>
-<link rel="stylesheet" href="assets/styles/about-paper.css?v=20261123a"><script src="assets/scripts/about-paper.js?v=20261123a" defer></script><script src="assets/scripts/news-archive.js?v=20261202b" defer></script>
+<link rel="stylesheet" href="assets/styles/about-paper.css?v=20261123a">
+<link rel="stylesheet" href="assets/styles/link-marker.css?v=20261207a"><script src="assets/scripts/about-paper.js?v=20261123a" defer></script><script src="assets/scripts/news-archive.js?v=20261202b" defer></script>
 <script src="assets/scripts/lightbox.js?v=20261201a" defer></script>
 <script src="assets/scripts/family.js?v=20261206a" defer></script>
 </body>
