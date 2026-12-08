@@ -7,7 +7,7 @@
  const label=e=>{if(!e.eventDate)return e.d?fmt.format(parse(e.d)):'';if(!e.eventEnd)return fmt.format(parse(e.eventDate));const a=parse(e.eventDate),b=parse(e.eventEnd);return a.getMonth()===b.getMonth()?`${a.getDate()}–${fmt.format(b)}`:`${fmt.format(a).replace(/ \d{4}.*$/,'')} – ${fmt.format(b)}`};
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
  const photos=e=>[e.img,...(e.gallery||[])].filter(Boolean);
- const counts=e=>{const p=photos(e).length,a=(e.audio||[]).length,out=[];if(p>1)out.push(p+' фото');if(a)out.push(a+' аудио');if(e.file)out.push(/svodka/i.test(e.file)?'краткая сводка':'файл');return out.join(' · ')};
+ const counts=e=>{const p=photos(e).length,a=(e.audio||[]).length,out=[];if(p>1)out.push(p+' фото');if(a)out.push(a+' аудио');if(e.file)out.push(/svodka/i.test(e.file)?'краткая сводка':'файл');return out.join(', ')};
 
  /* ---------- Окно новости ---------- */
  const dlg=el('dialog','news-reader');dlg.setAttribute('aria-labelledby','nr-title');
@@ -69,7 +69,7 @@
    const t=el('time','news-card-date',label(e));t.dateTime=(e.eventDate||e.d).split('.').reverse().join('-');
    const h=el('h4','news-card-title');h.append(link);link.textContent=e.t;
    b.append(t,h,el('p','news-card-text',e.p));
-   const meta=counts(e);const more=el('span','news-card-more-link','Читать'+(meta?' · '+meta:''));b.append(more);
+   const meta=counts(e);const more=el('span','news-card-more-link','Читать'+(meta?' ('+meta+')':''));b.append(more);
    card.append(b);list.append(card);
  });
 })();

@@ -19,7 +19,7 @@
     if (next && when && info) {
       const day = next.closest('.city-day').querySelector('h3').textContent;
       const live = next.classList.contains('is-live');
-      when.textContent = (live ? 'Идёт сейчас' : day) + ' · ' + next.querySelector('time').textContent;
+      when.textContent = (live ? 'Идёт сейчас' : day) + ', ' + next.querySelector('time').textContent;
       const src = next.querySelector('.city-meeting-info');
       info.replaceChildren(src.querySelector('h3').cloneNode(true), src.querySelector('.city-muted')?.cloneNode(true) || '');
       const a = next.querySelector('.city-meeting-info h3 a');
@@ -64,7 +64,7 @@
   const stage = lb.querySelector('.gv-stage'), track = lb.querySelector('.gv-track'), bg = lb.querySelector('.gv-bg'), cap = lb.querySelector('.gv-cap'), dots = lb.querySelector('.gv-dots');
   let list = [], cur = 0, title = '';
   function info() {
-    cap.textContent = (title ? title + ' · ' : '') + (cur + 1) + ' из ' + list.length;
+    cap.textContent = (title ? title + ', ' : '') + (cur + 1) + ' из ' + list.length;
     lb.querySelector('.gv-prev').hidden = cur === 0; lb.querySelector('.gv-next').hidden = cur === list.length - 1;
     [...dots.children].forEach((d, i) => d.classList.toggle('on', i === cur));
   }

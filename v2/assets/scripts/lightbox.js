@@ -5,7 +5,7 @@
  document.body.append(d);
  const img=d.querySelector('img'),cap=d.querySelector('.lb-cap'),prev=d.querySelector('.lb-prev'),next=d.querySelector('.lb-next');
  let list=[],i=0,title='';
- const show=()=>{img.src=list[i];cap.textContent=(title?title+' · ':'')+(i+1)+' из '+list.length;prev.hidden=next.hidden=list.length<2;[i-1,i+1].forEach(k=>{if(list[k]){const p=new Image();p.src=list[k]}})};
+ const show=()=>{img.src=list[i];cap.textContent=(title?title+', ':'')+(i+1)+' из '+list.length;prev.hidden=next.hidden=list.length<2;[i-1,i+1].forEach(k=>{if(list[k]){const p=new Image();p.src=list[k]}})};
  const go=k=>{if(list.length<2)return;i=(i+k+list.length)%list.length;show()};
  prev.onclick=()=>go(-1);next.onclick=()=>go(1);d.querySelector('.lb-x').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('lb-fig'))d.close()});

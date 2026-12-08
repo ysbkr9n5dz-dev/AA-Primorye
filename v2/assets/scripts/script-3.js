@@ -105,7 +105,7 @@ function tbStatus(diff,date){
 function renderNext(){
   const now=nowVl();
   $("#next-title").textContent="Ближайшие собрания";
-  const sub=$("#next-sub"); if(sub) sub.textContent=(state.city==="Все"?"Все города края":state.city)+" · время местное";
+  const sub=$("#next-sub"); if(sub) sub.textContent=(state.city==="Все"?"Все города края":state.city)+", время местное";
   const list=M.filter(m=>state.city==="Все"||m.city===state.city).map(m=>Schedule.next(m,now)).filter(Boolean).sort((a,b)=>a.diff-b.diff).slice(0,3);
   const ul=$("#next-list"); const first=!ul.children.length&&!ul.dataset.ready; ul.dataset.ready='1';
   while(ul.children.length>list.length) ul.lastElementChild.remove();
@@ -118,7 +118,7 @@ function renderNext(){
     b.className='tb-row'+(i===0?' first':'');
     b.setAttribute('aria-label',`${m.t}, ${st}: группа «${m.grp.name}», ${m.type==="online"?"онлайн":A[m.a][0]}`);
     b.querySelector('.tb-name').textContent='«'+m.grp.name+'»';
-    b.querySelector('.tb-where').textContent=(m.type==="online"?"Онлайн, "+m.plat:(state.city==="Все"?m.city+", ":"")+A[m.a][0])+' · '+(open?'открытое':'закрытое');
+    b.querySelector('.tb-where').textContent=(m.type==="online"?"Онлайн, "+m.plat:(state.city==="Все"?m.city+", ":"")+A[m.a][0])+', '+(open?'открытое':'закрытое');
     const sp=b.querySelector('.tb-st'); sp.textContent=st; sp.className='tb-st '+(cls||(i===0?'next':''));
     flapSet(b.querySelector('.tb-flap'),m.t,first?250+i*220:0);
   });
@@ -231,7 +231,7 @@ function renderOnline(){
       const toV=h=>pad(((h-off+VL_OFFSET)%24+24)%24)+":00";
       let first,live=false,info;
       if(sel===0){let n=hTz+1;while(n%step)n++;live=hTz%step===0;first=live?toV(hTz):toV(n);
-        info="круглосуточно, каждые "+step+" ч · ближайшие: "+[0,1,2].map(k=>toV(n+k*step)).join(", ")}
+        info="круглосуточно, каждые "+step+" ч; ближайшие: "+[0,1,2].map(k=>toV(n+k*step)).join(", ")}
       else{const vs=[];for(let h=0;h<24;h+=step)vs.push(toV(h));vs.sort();first=(night.checked&&vs.find(v=>v>="07:00"))||vs[0];info="круглосуточно, каждые "+step+" ч: "+vs.join(", ")}
       return {m:mins(first)+(live?-1:0),h:`<a class="orow${live?" live":""}" href="${esc(o.link)}" target="_blank" rel="noopener"><span class="orow-time">${first}</span><span class="orow-name">${esc(o.name)}</span>
       <span class="orow-meta">${live?'<b class="orow-live">идёт сейчас</b>':""}<span class="orow-plat">${esc(where(o.platform))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}<span>${info}</span></span><span class="orow-go">Подключиться</span></a>`}});
