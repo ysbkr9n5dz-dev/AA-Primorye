@@ -252,6 +252,8 @@ if($("#events-list"))$("#events-list").innerHTML=EVENTS.map(e=>{const[d,mo,y]=e.
 const dlg=$("#dlg");
 function openGroup(id){
   /* группа открывается своей страницей /gruppa/<id>/ — как в городах */
+  /* онлайн-группы (content/online.json) своей страницы не имеют: /gruppa/<id>/ уводил на /cities/ — ведём в раздел онлайн-собраний */
+  if(GROUPS[id]&&GROUPS[id].city==="Онлайн"){location.hash="#online";return}
   if(GROUPS[id]){location.href='/gruppa/'+encodeURIComponent(id)+'/';return}
   const g=GROUPS[id],ms=M.filter(m=>m.g===id).sort((a,b)=>a.d-b.d||mins(a.t)-mins(b.t));
   $('#dlg-name').textContent=g.name;
