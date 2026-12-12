@@ -39,7 +39,7 @@ foreach ($list as $i => $r) {
     $cand = [];
     if (preg_match('#^https?://(?:www\.)?aa25\.ru/wp-content/uploads/(.+)$#i', $s, $m)) { $p = rawurldecode($m[1]); $cand = [$site . '/media/aa25/' . $p, $wpUploads . '/' . $p]; }
     elseif (preg_match('#^https?://(?:www\.)?aa25\.ru/(media/.+)$#i', $s, $m)) $cand = [$site . '/' . rawurldecode($m[1])];
-    elseif (preg_match('#^media/#', $s)) $cand = [$site . '/' . $s];
+    elseif (preg_match('#^media/#', $s)) $cand = [$site . '/' . rawurldecode($s)];   // в старых записях кириллица в пути закодирована (%D0%B0)
     else { $say('  оставлена внешняя ссылка: ' . ($r['id'] ?? '?') . ' ' . $s); continue; }
     $file = null;
     foreach ($cand as $c) if (!str_contains($c, '..') && is_file($c)) { $file = $c; break; }
