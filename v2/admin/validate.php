@@ -196,7 +196,7 @@ function validate_speakers($d): array {
         req($r, 'name', $w, 'Имя');
         req($r, 'description', $w, 'Подпись');
         $src = req($r, 'src', $w, 'Аудиофайл');
-        if (!url_ok($src)) fail($w, 'аудио — ссылка https:// или загруженный файл');
+        if (!preg_match('/^sp:[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(mp3|m4a)$/', $src) && !preg_match('#^https://[^\s<>"]+$#i', $src)) fail($w, 'аудио — загрузите файл заново (закрытая папка) или ссылка https://');
         $date = s($r['date'] ?? '');
         if ($date !== '' && !preg_match('/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $date)) fail($w, 'неверная дата');
         $r['year'] = $date ? substr($date, 0, 4) : '';

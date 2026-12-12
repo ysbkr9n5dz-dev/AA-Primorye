@@ -7,6 +7,15 @@ require __DIR__ . '/validate.php';
 security_headers();
 start_session();
 
+/* Прослушивание закрытой спикерской в админке: GET api.php?audio=<имя файла>, только для вошедшего редактора */
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['audio'])) {
+    $u = current_user();
+    if (!$u || !isset(users()[$u])) { http_response_code(403); exit; }
+    session_write_close();
+    $f = speaker_file('sp:' . (string)$_GET['audio']);
+    if (!$f) { http_response_code(404); exit; }
+    stream_file($f, audio_mime($f));
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['error' => 'Только POST'], 405);
 $isUpload = isset($_GET['upload']);
 $in = $isUpload ? $_POST : (json_decode((string)file_get_contents('php://input'), true) ?: []);
@@ -90,15 +99,16 @@ try {
             if (!in_array($ext, $rule['ext'], true) || !in_array($mime, $rule['mime'], true)) throw new InvalidArgumentException('Этот тип файла здесь не подходит: нужны ' . implode(', ', $rule['ext']) . '.');
             if ($kind === 'image' && !@getimagesize($f['tmp_name'])) throw new InvalidArgumentException('Файл не похож на изображение.');
             $sub = date('Y/m');
-            $dir = MEDIA_DIR . '/' . $sub;
+            $dir = $kind === 'speaker' ? SPEAKERS_FILES : MEDIA_DIR . '/' . $sub;
             if (!is_dir($dir) && !mkdir($dir, 0755, true)) throw new RuntimeException('Не удалось создать папку media. Проверьте права.');
             $base = preg_replace('/[^a-z0-9-]+/', '-', strtolower(translit(pathinfo((string)$f['name'], PATHINFO_FILENAME))));
             $name = trim(substr($base, 0, 50), '-') ?: 'file';
             $name .= '-' . bin2hex(random_bytes(3)) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
             if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $name)) throw new RuntimeException('Не удалось сохранить файл.');
             @chmod($dir . '/' . $name, 0644);
-            log_event($user, 'загрузка файла', "media/$sub/$name");
-            json_out(['ok' => true, 'path' => "media/$sub/$name", 'size' => $f['size']]);
+            $path = $kind === 'speaker' ? "sp:$name" : "media/$sub/$name";
+            log_event($user, 'загрузка файла', $path);
+            json_out(['ok' => true, 'path' => $path, 'size' => $f['size']]);
     }
     json_out(['error' => 'Неизвестное действие.'], 400);
 } catch (Invalid $e) {

@@ -402,12 +402,13 @@ function uploader(id, f, value, onChange) {
   const box = el('div', {class: 'upload'});
   const preview = el('div', {class: 'preview'});
   const status = el('p', {class: 'help', role: 'status'});
-  const file = el('input', {id, type: 'file', accept: f.kind === 'image' ? 'image/jpeg,image/png,image/webp' : f.kind === 'audio' ? 'audio/mpeg,audio/mp4,.mp3,.m4a' : f.kind === 'doc' ? '.pdf,.doc,.docx' : 'application/pdf'});
+  const isAudio = f.kind === 'audio' || f.kind === 'speaker';
+  const file = el('input', {id, type: 'file', accept: f.kind === 'image' ? 'image/jpeg,image/png,image/webp' : isAudio ? 'audio/mpeg,audio/mp4,.mp3,.m4a' : f.kind === 'doc' ? '.pdf,.doc,.docx' : 'application/pdf'});
   const url = f.allowUrl ? el('input', {type: 'url', placeholder: 'или ссылка https://…', value: /^https?:/.test(value) ? value : '', 'aria-label': 'Ссылка на файл', onchange: () => { if (url.value) onChange(url.value.trim()); }}) : null;
-  const src = v => /^https?:/.test(v) ? v : '../' + v;
+  const src = v => /^https?:/.test(v) ? v : /^sp:/.test(v) ? 'api.php?audio=' + encodeURIComponent(v.slice(3)) : '../' + v;
   if (value) {
     if (f.kind === 'image') preview.append(el('img', {src: src(value), alt: 'Выбранное фото'}));
-    else if (f.kind === 'audio') preview.append(el('audio', {controls: true, preload: 'none', src: src(value)}));
+    else if (isAudio) preview.append(el('audio', {controls: true, preload: 'none', src: src(value)}));
     preview.append(el('p', {class: 'help'}, value), el('button', {type: 'button', class: 'line small', onclick: () => onChange('')}, 'Убрать файл'));
   }
   file.addEventListener('change', async () => {

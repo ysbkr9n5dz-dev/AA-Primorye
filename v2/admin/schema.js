@@ -145,7 +145,7 @@ window.ADMIN_SCHEMA = (() => {
       },
       {
         id: 'speakers', group: 'Сайт', title: 'Спикерские', file: 'speakers', path: null, addTop: true,
-        hint: 'Имя — только с первой буквой фамилии: «Ирина Л.». Раздел на сайте закрыт паролем (меняется в «Настройках»).',
+        hint: 'Имя — только с первой буквой фамилии: «Ирина Л.». Раздел и записи закрыты паролем, его проверяет сервер (меняется в «Настройках»).',
         filter: {label: 'Год', options: all => [['', 'Все годы'], ...[...new Set(all.map(r => r.year).filter(Boolean))].sort().reverse().map(y => [y, y])], match: (r, v) => !v || r.year === v},
         itemTitle: r => r.name, itemMeta: r => (r.date ? r.date.split('-').reverse().join('.') : 'без даты') + ' · ' + (r.fellowship || 'АА'),
         newItem: () => ({id: 'speaker-' + hex(6), name: '', description: '', date: '', year: '', fellowship: 'АА', src: '', hidden: false}),
@@ -155,7 +155,7 @@ window.ADMIN_SCHEMA = (() => {
           {key: 'description', label: 'Подпись', type: 'textarea', rows: 3, required: true, help: 'Например: Ирина Л., 21 год трезвости, на группе «Вторяк», Владивосток 19/11/2026'},
           {key: 'date', label: 'Дата выступления', type: 'date'},
           {key: 'fellowship', label: 'Содружество', type: 'select', options: () => [['АА', 'АА'], ['Ал-Анон', 'Ал-Анон']]},
-          {key: 'src', label: 'Аудиозапись', type: 'upload', kind: 'audio', required: true, allowUrl: true, help: 'Загрузите mp3 или вставьте ссылку https://…'},
+          {key: 'src', label: 'Аудиозапись', type: 'upload', kind: 'speaker', required: true, allowUrl: true, help: 'Загрузите mp3: файл попадёт в закрытую папку и будет доступен только после ввода пароля. Ссылка https://… на чужой сайт паролем не закрывается.'},
           {key: 'hidden', label: 'Скрыть с сайта', type: 'checkbox'}
         ]
       },

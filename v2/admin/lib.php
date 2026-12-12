@@ -7,11 +7,15 @@
  */
 declare(strict_types=1);
 
-const ADMIN_VERSION = '1.1';
+const ADMIN_VERSION = '1.2';
 define('SITE_DIR', dirname(__DIR__));
 define('CONTENT_DIR', SITE_DIR . '/content');
 define('MEDIA_DIR', SITE_DIR . '/media');
 define('PRIVATE_DIR', __DIR__ . '/private');
+/* Спикерские: список и mp3 лежат вне папки сайта (рядом с public_html), из интернета их не взять.
+   Отдаёт их только speakers.php после проверки пароля (nginx хостинга раздаёт статику мимо .htaccess). */
+define('SPEAKERS_DIR', dirname(SITE_DIR) . '/aa-speakers');
+define('SPEAKERS_FILES', SPEAKERS_DIR . '/files');
 const GUARD = "<?php exit; ?>\n";
 
 /* Файлы, которые админка может править, и что из них попадает в content.js */
@@ -24,6 +28,7 @@ const UPLOAD_RULES = [
     'pdf'   => ['ext' => ['pdf'], 'mime' => ['application/pdf'], 'max' => 60 * 1024 * 1024],
     'doc'   => ['ext' => ['pdf', 'doc', 'docx'], 'mime' => ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/octet-stream'], 'max' => 30 * 1024 * 1024],
     'audio' => ['ext' => ['mp3', 'm4a'], 'mime' => ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'application/octet-stream'], 'max' => 250 * 1024 * 1024],
+    'speaker' => ['ext' => ['mp3', 'm4a'], 'mime' => ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'application/octet-stream'], 'max' => 250 * 1024 * 1024],
 ];
 
 function config(): array {
@@ -101,10 +106,12 @@ function login_locked(string $login): int {
 function note_attempt(string $login, bool $ok): void {
     $a = private_read('attempts', []);
     $key = hash('sha256', mb_strtolower($login) . '|' . client_ip());
-    foreach ($a as $k => $r) if (($r['until'] ?? 0) < time() - 86400) unset($a[$k]);
+    // чистим записи, где последней попытке и блокировке больше суток (раньше удалялись все записи без блокировки — счётчик не рос дальше 1)
+    foreach ($a as $k => $r) if (max($r['until'] ?? 0, $r['at'] ?? 0) < time() - 86400) unset($a[$k]);
     if ($ok) { unset($a[$key]); private_write('attempts', $a); return; }
     $r = $a[$key] ?? ['fails' => 0, 'until' => 0];
     $r['fails']++;
+    $r['at'] = time();
     if ($r['fails'] >= config()['max_attempts']) { $r['until'] = time() + config()['lock_minutes'] * 60; $r['fails'] = 0; }
     $a[$key] = $r;
     private_write('attempts', $a);
@@ -135,6 +142,7 @@ function log_event(string $user, string $action, string $detail): void {
 /* ---------- данные сайта ---------- */
 function content_path(string $name): string {
     if (!in_array($name, array_merge(EDITABLE, BUNDLE, EXTRA), true)) throw new InvalidArgumentException('Неизвестный раздел.');
+    if ($name === 'speakers') return SPEAKERS_DIR . '/speakers.json';
     return CONTENT_DIR . '/' . $name . '.json';
 }
 function read_content(string $name) {
@@ -189,12 +197,45 @@ function write_content(string $name, $data, string $user, string $detail): void 
 function build_bundle(): void {
     $data = [];
     foreach (BUNDLE as $name) $data[$name] = read_content($name);
-    $data['settings']['speakersVersion'] = substr(sha1((string)file_get_contents(content_path('speakers'))), 0, 10);
     $data['settings']['readingsVersion'] = substr(sha1((string)file_get_contents(content_path('readings'))), 0, 10);
-    unset($data['settings']['speakersPasswordNote']);
+    unset($data['settings']['speakersPasswordNote'], $data['settings']['speakersPasswordSha256']); // пароль спикерских проверяет сервер
     $payload = str_replace('<', '<', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     atomic_write(CONTENT_DIR . '/content.js', "/* Собрано из v2/content/*.json. Не править вручную. */\nwindow.AA_CONTENT=" . $payload . ";\n");
 }
+
+/* ---------- спикерские ---------- */
+/* Путь к закрытому файлу записи по значению src «sp:<имя файла>» или null */
+function speaker_file(string $src): ?string {
+    if (!preg_match('/^sp:([A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(mp3|m4a))$/', $src, $m)) return null;
+    $f = SPEAKERS_FILES . '/' . $m[1];
+    return is_file($f) ? $f : null;
+}
+/* Отдать файл с поддержкой перемотки (Range). Открытый диапазон режем кусками по 8 МБ,
+   чтобы долгая отдача 40-мегабайтного mp3 не упиралась в лимиты хостинга: плеер сам дозапросит. */
+function stream_file(string $path, string $mime): void {
+    $size = filesize($path); $start = 0; $end = $size - 1; $partial = false;
+    $range = (string)($_SERVER['HTTP_RANGE'] ?? '');
+    if ($range !== '' && preg_match('/^bytes=(\d*)-(\d*)$/', trim($range), $m) && ($m[1] !== '' || $m[2] !== '')) {
+        if ($m[1] === '') { $start = max(0, $size - (int)$m[2]); }
+        else { $start = (int)$m[1]; $end = $m[2] !== '' ? min((int)$m[2], $size - 1) : min($size - 1, $start + 8 * 1024 * 1024 - 1); }
+        if ($start > $end || $start >= $size) { http_response_code(416); header("Content-Range: bytes */$size"); exit; }
+        $partial = true;
+    }
+    if ($partial) { http_response_code(206); header("Content-Range: bytes $start-$end/$size"); }
+    header('Content-Type: ' . $mime);
+    header('Accept-Ranges: bytes');
+    header('Content-Length: ' . ($end - $start + 1));
+    header('Cache-Control: private, max-age=86400');
+    header('X-Content-Type-Options: nosniff');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') exit;
+    @set_time_limit(0);
+    while (ob_get_level()) ob_end_clean();
+    $fp = fopen($path, 'rb'); fseek($fp, $start); $left = $end - $start + 1;
+    while ($left > 0 && !feof($fp) && !connection_aborted()) { $chunk = fread($fp, (int)min(65536, $left)); if ($chunk === false || $chunk === '') break; echo $chunk; flush(); $left -= strlen($chunk); }
+    fclose($fp);
+    exit;
+}
+function audio_mime(string $path): string { return str_ends_with(strtolower($path), '.m4a') ? 'audio/mp4' : 'audio/mpeg'; }
 
 /* ---------- ответы API ---------- */
 function json_out(array $data, int $code = 200): void {

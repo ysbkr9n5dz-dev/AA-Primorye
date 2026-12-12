@@ -12,7 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'v2' / 'content'
 PARTS = ['schedule', 'online', 'news', 'contacts', 'selftest', 'settings']
-# speakers.json (после ввода пароля) и readings.json (большой архив) сайт загружает отдельно
+# readings.json (большой архив) сайт загружает отдельно; спикерские — только с сервера после пароля (speakers.php)
 
 
 def main():
@@ -23,9 +23,9 @@ def main():
             data[name] = json.loads(path.read_text(encoding='utf-8'))
         except Exception as error:  # не собираем сайт из битых данных
             sys.exit(f'Ошибка в {path.name}: {error}. content.js не изменён.')
-    data['settings']['speakersVersion'] = hashlib.sha1((ROOT / 'speakers.json').read_bytes()).hexdigest()[:10]
     data['settings']['readingsVersion'] = hashlib.sha1((ROOT / 'readings.json').read_bytes()).hexdigest()[:10]
     data['settings'].pop('speakersPasswordNote', None)
+    data['settings'].pop('speakersPasswordSha256', None)  # пароль спикерских проверяет сервер
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     out = ROOT / 'content.js'
     tmp = out.with_suffix('.tmp')
