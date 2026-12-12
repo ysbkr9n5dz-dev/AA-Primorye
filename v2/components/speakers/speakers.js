@@ -68,7 +68,7 @@ class AASpeakers extends HTMLElement {
     this.refreshMini = showMini;
     const playIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg>',pauseIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
 const readStore=key=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}},writeStore=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}};
-const saved=readStore('aa-audio-current');if(saved){current=records.find(r=>r.id===saved)||current}
+/* При открытии в плеере всегда самая свежая спикерская (первая в списке). Место остановки каждой записи помнится отдельно. */
 const time=n=>{if(!Number.isFinite(n)||n<0)return '—:—';n=Math.floor(n);const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=String(n%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
 const date=r=>r.date?new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(r.date+'T12:00:00Z')):'Дата не указана';
 function description(r,compact=false){let s=r.description;if(s.startsWith(r.name))s=s.slice(r.name.length).replace(/^[, .]+/,'');if(compact)s=s.replace(/,?\s*\d{2}\/\d{2}\/20\d{2}/,'').replace(/[, ]+$/,'');return s.charAt(0).toUpperCase()+s.slice(1)}
