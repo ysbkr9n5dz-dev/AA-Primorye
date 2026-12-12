@@ -10,7 +10,7 @@ const GEN=["",...SCHED.cities.map(c=>c.in||c.name)];
 const GROUPS={};
 SCHED.groups.filter(g=>!g.hidden).forEach(g=>{GROUPS[g.id]={name:g.name,city:g.city,page:g.page||undefined,map:g.map||undefined,allOpen:!!g.allOpen,tags:g.tags||[],onlineNote:g.onlineNote||"",phone:g.phone||"",channel:g.channel||"",about:g.about||[],photos:g.photos||[]}});
 const A={};
-SCHED.addresses.forEach(x=>{A[x.id]=[x.address,x.entrance||""]});
+SCHED.addresses.forEach(x=>{A[x.id]=[x.address,x.entrance||"",x.map||""]});
 // g: группа, d: день (1=Пн), t: время, a: адрес, type: in|online|hybrid, note, link
 const M=SCHED.meetings.filter(m=>GROUPS[m.group]).map(m=>{const r={g:m.group,d:+m.day,t:m.time};if(m.address)r.a=m.address;if(m.format&&m.format!=="in")r.type=m.format;if(m.link)r.link=m.link;if(m.platform)r.plat=m.platform;if(m.note)r.note=m.note;return r});
 const EVENTS=window.AA_NEWS;
@@ -52,9 +52,15 @@ function human(diff){
   const dd=Math.floor(diff/1440);
   return dd===1?"завтра":"через "+dd+" дн.";
 }
+/* Маршрут ведёт к адресу ЭТОГО собрания. Онлайн — без маршрута.
+   1) ссылка на карту у самого адреса; 2) ссылка группы — только если у группы один очный адрес
+   (у «Пристани 611» их два: Геологическая и Менделеева); 3) иначе поиск адреса в 2ГИС. */
+const PLACES={};
+M.forEach(m=>{if(m.a&&m.type!=="online")(PLACES[m.g]=PLACES[m.g]||new Set).add(m.a)});
 function mapUrl(m){
-  if(m.grp.map) return m.grp.map;
-  if(!m.a) return null;
+  if(!m||!m.a||m.type==="online"||!A[m.a]) return null;
+  if(A[m.a][2]) return A[m.a][2];
+  if(m.grp.map&&PLACES[m.g]&&PLACES[m.g].size===1) return m.grp.map;
   return "https://2gis.ru/search/"+encodeURIComponent(m.city+", "+A[m.a][0].split(",").slice(0,2).join(","));
 }
 

@@ -78,6 +78,7 @@ function validate_schedule($d): array {
         if (isset($addr[$id])) fail($w, "код «{$id}» уже занят");
         $addr[$id] = true;
         req($a, 'address', $w, 'Адрес');
+        if (!url_ok(s($a['map'] ?? ''), false)) fail($w, 'ссылка на карту должна начинаться с https://');
     }
     foreach (list_of($d['meetings'] ?? [], 'Собрания') as $i => $m) {
         $dn = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][(int)($m['day'] ?? 0)] ?? '';

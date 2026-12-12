@@ -431,12 +431,14 @@
     {
       "id": "geo",
       "address": "ул. Геологическая, 1",
-      "entrance": "Вход с торца здания на цокольный этаж"
+      "entrance": "Вход с торца здания на цокольный этаж",
+      "map": "https://2gis.ru/dalnegorsk/geo/70030076221466483"
     },
     {
       "id": "men",
       "address": "ул. Менделеева, 1А, отделение наркологии",
-      "entrance": ""
+      "entrance": "",
+      "map": "https://2gis.ru/dalnegorsk/geo/70030076298006677"
     },
     {
       "id": "km",

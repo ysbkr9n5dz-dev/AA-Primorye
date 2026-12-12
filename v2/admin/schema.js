@@ -106,7 +106,8 @@ window.ADMIN_SCHEMA = (() => {
         onDelete: (r, all) => { const n = all.meetings.filter(m => m.address === r.id).length; return n ? {block: `Этот адрес указан в собраниях (${n}). Сначала поменяйте адрес у этих собраний.`} : {confirm: `Удалить адрес «${r.address}»?`}; },
         fields: [
           {key: 'address', label: 'Адрес', type: 'text', required: true, help: 'Улица, дом, помещение. Например: ул. Ленина, 22, Дом культуры, 1 этаж.'},
-          {key: 'entrance', label: 'Как найти вход', type: 'text'}
+          {key: 'entrance', label: 'Как найти вход', type: 'text'},
+          {key: 'map', label: 'Ссылка на карту (2ГИС, Яндекс)', type: 'url', help: 'Точка именно этого входа. Если пусто — маршрут берётся из ссылки группы (когда у группы один адрес) или из поиска адреса в 2ГИС.'}
         ]
       },
       {

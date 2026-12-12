@@ -131,6 +131,13 @@ function photo_btn(array $g, int $i, string $more = ''): string {
     return '<button type="button" class="gph" data-gallery="' . h(json_encode($all, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '" data-i="' . $i . '" data-title="«' . h($g['name']) . '»" aria-label="Открыть фото ' . ($i + 1) . ' из ' . count($all) . '">'
         . '<img src="' . h($all[$i]) . '" alt="Вход к месту собраний группы «' . h($g['name']) . '»" loading="lazy">' . ($more ? '<span class="gph-more">' . $more . '</span>' : '') . '</button>';
 }
+/* Маршрут к конкретному адресу: ссылка адреса; ссылка группы — только при одном очном адресе; иначе поиск в 2ГИС. */
+function route_url(string $k, array $g, array $ads, array $addr, string $city): string {
+    $a = $addr[$k] ?? null; if (!$a) return '';
+    if (!empty($a['map']) && preg_match('~^https://~', $a['map'])) return $a['map'];
+    if (count($ads) === 1 && !empty($g['map']) && preg_match('~^https://~', $g['map'])) return $g['map'];
+    return 'https://2gis.ru/search/' . rawurlencode($city . ', ' . implode(',', array_slice(explode(',', $a['address']), 0, 2)));
+}
 function meeting_row(array $m, array $g, DateTimeImmutable $d, int $ts, array $addr, string $city, string $nameHref = ''): string {
     $nameHref = $nameHref ?: '/gruppa/' . $g['id'] . '/';
     $f = $m['format'] ?? 'in'; $open = is_open($m, $g, $d);
@@ -230,10 +237,10 @@ if (isset($_GET['city'])) {
         $gm = $meet[$g['id']] ?? []; $ads = array_values(array_unique(array_filter(array_column(array_filter($gm, fn($m) => ($m['format'] ?? 'in') !== 'online'), 'address'))));
         $whenTxt = implode(', ', array_map(fn($m) => mb_strtolower(['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][(int)$m['day']]) . ' ' . $m['time'] . (($m['format'] ?? 'in') === 'online' ? ' (онлайн)' : ''), $gm));
         $places .= '<article class="city-place-card" id="g-' . h($g['id']) . '"><h3><a href="/gruppa/' . h($g['id']) . '/">«' . h($g['name']) . '»</a>' . (in_array('женская', $g['tags'] ?? [], true) ? ', женская группа' : '') . '</h3>';
-        foreach ($ads as $k) if (isset($addr[$k])) $places .= '<p class="addr">' . h(place($name) . ', ' . $addr[$k]['address']) . '</p>' . (!empty($addr[$k]['entrance']) ? '<p class="entry">Как пройти: ' . h($addr[$k]['entrance']) . '</p>' : '');
+        foreach ($ads as $k) if (isset($addr[$k])) $places .= '<p class="addr">' . h(place($name) . ', ' . $addr[$k]['address']) . '</p>' . (!empty($addr[$k]['entrance']) ? '<p class="entry">Как пройти: ' . h($addr[$k]['entrance']) . '</p>' : '') . (count($ads) > 1 ? '<p class="entry"><a class="city-inline" href="' . h(route_url($k, $g, $ads, $addr, $name)) . '" rel="noopener" target="_blank"><span class="mk">Маршрут к этому адресу</span></a></p>' : '');
         if (!$ads) $places .= '<p class="addr">Собрания онлайн</p>';
         $places .= '<p class="when">' . h($whenTxt) . '</p><div class="city-actions">';
-        if (!empty($g['map']) && preg_match('~^https://~', $g['map'])) $places .= '<a class="city-inline" href="' . h($g['map']) . '" rel="noopener" target="_blank"><span class="mk">Маршрут в 2ГИС</span></a>';
+        if (count($ads) === 1 && isset($addr[$ads[0]])) $places .= '<a class="city-inline" href="' . h(route_url($ads[0], $g, $ads, $addr, $name)) . '" rel="noopener" target="_blank"><span class="mk">Маршрут в 2ГИС</span></a>';
         if (!empty($g['phone'])) $places .= '<a class="city-inline" href="' . h(tel($g['phone'])) . '"><span class="mk">' . h($g['phone']) . '</span></a>';
         $places .= '<a class="city-inline" href="/gruppa/' . h($g['id']) . '/"><span class="mk">Страница группы</span></a></div>';
         if (!empty($g['photos'][0])) $places .= '<div class="city-place-ph">' . photo_btn($g, 0, count($g['photos']) > 1 ? 'ещё ' . (count($g['photos']) - 1) . ' фото' : '') . '</div>';
@@ -289,9 +296,10 @@ if (isset($_GET['group'])) {
     }
     if ($cur !== null) $rows .= '</section>';
     $where = '';
-    foreach ($ads as $k) if (isset($addr[$k])) $where .= '<p class="addr">' . h(place($name) . ', ' . $addr[$k]['address']) . '</p>' . (!empty($addr[$k]['entrance']) ? '<p class="entry">Как пройти: ' . h($addr[$k]['entrance']) . '</p>' : '');
+    $atWhen = fn($k) => implode(', ', array_map(fn($m) => mb_strtolower(['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][(int)$m['day']]) . ' ' . $m['time'], array_filter($ms, fn($m) => ($m['address'] ?? '') === $k && ($m['format'] ?? 'in') !== 'online')));
+    foreach ($ads as $k) if (isset($addr[$k])) $where .= '<p class="addr">' . h(place($name) . ', ' . $addr[$k]['address']) . '</p>' . (count($ads) > 1 ? '<p class="entry">Здесь собрания: ' . h($atWhen($k)) . '</p>' : '') . (!empty($addr[$k]['entrance']) ? '<p class="entry">Как пройти: ' . h($addr[$k]['entrance']) . '</p>' : '') . (count($ads) > 1 ? '<p class="entry"><a class="city-inline" href="' . h(route_url($k, $g, $ads, $addr, $name)) . '" rel="noopener" target="_blank"><span class="mk">Маршрут к этому адресу</span></a></p>' : '');
     if (!$ads) $where = '<p class="addr">Собрания онлайн</p>';
-    $act = '<div class="city-actions">' . (!empty($g['map']) && preg_match('~^https://~', $g['map']) && $ads ? '<a class="city-button" href="' . h($g['map']) . '" rel="noopener" target="_blank">Маршрут в 2ГИС</a>' : '');
+    $act = '<div class="city-actions">' . (count($ads) === 1 && isset($addr[$ads[0]]) ? '<a class="city-button" href="' . h(route_url($ads[0], $g, $ads, $addr, $name)) . '" rel="noopener" target="_blank">Маршрут в 2ГИС</a>' : '');
     $links = array_values(array_unique(array_filter(array_column($ms, 'link'), fn($u) => preg_match('~^https://~', (string)$u))));
     foreach ($links as $i => $u) $act .= '<a class="city-button" href="' . h($u) . '" rel="noopener" target="_blank">' . (count($links) > 1 ? 'Подключиться / ' . ($i + 1) : 'Подключиться онлайн') . '</a>';
     foreach (array_filter(array_map('trim', explode(',', (string)($g['phone'] ?? '')))) as $ph) $act .= '<a class="city-button secondary" href="' . h(tel($ph)) . '">Позвонить: ' . h($ph) . '</a>';
