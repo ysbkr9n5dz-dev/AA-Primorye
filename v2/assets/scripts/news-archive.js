@@ -46,6 +46,7 @@
    g.append(grid);body.append(g);
   }
   const act=el('div','nr-actions');
+  if(/^https:/.test(e.link||'')){const a=el('a','btn primary',e.linkTitle||'Открыть ссылку');a.href=e.link;a.target='_blank';a.rel='noopener';act.append(a)}
   if(e.file&&!isSum){const a=el('a','btn',e.fileTitle||(/\.pdf$/i.test(e.file)?'Скачать PDF':'Скачать файл'));a.href=e.file;a.download='';act.append(a)}
   if(/^https?:/.test(e.u||'')){const a=el('a','btn line','Подробнее на сайте источника');a.href=e.u;a.target='_blank';a.rel='noopener';act.append(a)}
   if(e.source)body.append(el('p','nr-source','Источник: '+e.source));

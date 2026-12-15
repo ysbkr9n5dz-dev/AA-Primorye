@@ -159,6 +159,10 @@ function validate_news($d): array {
         if (!url_ok(s($n['file'] ?? ''))) fail($w, 'неверный путь к файлу');
         if (!url_ok(s($n['fileCover'] ?? ''))) fail($w, 'неверный путь к обложке файла');
         $n['fileTitle'] = mb_substr(s($n['fileTitle'] ?? ''), 0, 60);
+        $n['link'] = s($n['link'] ?? '');
+        if ($n['link'] !== '' && !preg_match('~^https://~', $n['link'])) fail($w, 'кнопка-ссылка должна начинаться с https://');
+        $n['linkTitle'] = mb_substr(s($n['linkTitle'] ?? ''), 0, 60);
+        if ($n['link'] === '') unset($n['link'], $n['linkTitle']);
         if (!preg_match('/^[a-z0-9-]{2,40}$/', s($n['id'] ?? ''))) $n['id'] = 'n-' . bin2hex(random_bytes(3));
         $n['gallery'] = array_values(array_filter(array_map('s', is_array($n['gallery'] ?? null) ? $n['gallery'] : [])));
         foreach ($n['gallery'] as $ph) if (!url_ok($ph)) fail($w, 'фото в галерее — файл с сайта или ссылка https://');
