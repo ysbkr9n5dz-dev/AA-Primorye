@@ -8,7 +8,7 @@ const DAYS=["","Понедельник","Вторник","Среда","Четв�
 const DSHORT=["","Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const GEN=["",...SCHED.cities.map(c=>c.in||c.name)];
 const GROUPS={};
-SCHED.groups.filter(g=>!g.hidden).forEach(g=>{GROUPS[g.id]={name:g.name,city:g.city,page:g.page||undefined,map:g.map||undefined,allOpen:!!g.allOpen,tags:g.tags||[],onlineNote:g.onlineNote||"",phone:g.phone||"",channel:g.channel||"",about:g.about||[],photos:g.photos||[]}});
+SCHED.groups.filter(g=>!g.hidden).forEach(g=>{GROUPS[g.id]={name:g.name,city:g.city,page:g.page||undefined,map:g.map||undefined,allOpen:!!g.allOpen,tags:g.tags||[],onlineNote:g.onlineNote||"",phone:g.phone||"",phonePerson:g.phonePerson||"",channel:g.channel||"",about:g.about||[],photos:g.photos||[]}});
 const A={};
 SCHED.addresses.forEach(x=>{A[x.id]=[x.address,x.entrance||"",x.map||""]});
 // g: группа, d: день (1=Пн), t: время, a: адрес, type: in|online|hybrid, note, link
@@ -291,7 +291,7 @@ function openGroup(id){
   const actions=$('#dlg-act');actions.replaceChildren();
   const links=[...new Set(ms.map(m=>m.link).filter(Boolean))];
   links.forEach((url,i)=>{const a=document.createElement('a');a.className='btn primary';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=links.length>1?'Подключиться / '+(i+1):'Подключиться онлайн';actions.append(a)});
-  g.phone.split(',').map(x=>x.trim()).filter(Boolean).forEach(ph=>{const a=document.createElement('a');a.className='btn line';a.href='tel:'+ph.replace(/[^\d+]/g,'');a.textContent='Позвонить: '+ph;actions.append(a)});
+  g.phone.split(',').map(x=>x.trim()).filter(Boolean).forEach(ph=>{const a=document.createElement('a');a.className='btn line';a.href='tel:'+ph.replace(/[^\d+]/g,'');a.textContent='Позвонить: '+(g.phonePerson?g.phonePerson+', ':'')+ph;actions.append(a)});
   if(g.channel){const a=document.createElement('a');a.className='btn line';a.href=g.channel;a.target='_blank';a.rel='noopener';a.textContent=/t\.me\//.test(g.channel)?'Канал группы в Telegram':/max\.ru/.test(g.channel)?'Чат группы в MAX':'Канал группы';actions.append(a)}
   dlg.showModal();
 }

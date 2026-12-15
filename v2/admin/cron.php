@@ -13,6 +13,9 @@ require __DIR__ . '/lib.php';
 const SOURCE = 'https://aa25.ru/wp-json/wp/v2/posts?per_page=100&_fields=title,content,link,date&orderby=date&order=desc';
 const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 
+// Согласия на ПДн: истёкшие по сроку снимаются с сайта (пересборка content.js)
+try { $n = consent_expire_check(); if ($n) echo "consents: истекло $n, сайт пересобран\n"; } catch (Throwable $e) { echo 'consents: ' . $e->getMessage() . "\n"; }
+
 $file = content_path('readings');
 $archive = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
 $before = count($archive); $added = 0;

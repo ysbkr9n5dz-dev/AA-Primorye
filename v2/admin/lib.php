@@ -196,7 +196,7 @@ function write_content(string $name, $data, string $user, string $detail): void 
 /* Тот же результат, что tools/build_content.py: сайт читает content/content.js */
 function build_bundle(): void {
     $data = [];
-    foreach (BUNDLE as $name) $data[$name] = read_content($name);
+    foreach (BUNDLE as $name) $data[$name] = consent_publish($name, read_content($name)); // личные номера — только по действующему согласию
     $data['settings']['readingsVersion'] = substr(sha1((string)file_get_contents(content_path('readings'))), 0, 10);
     unset($data['settings']['speakersPasswordNote'], $data['settings']['speakersPasswordSha256']); // пароль спикерских проверяет сервер
     $payload = str_replace('<', '<', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
@@ -251,3 +251,5 @@ function security_headers(): void {
     header('Referrer-Policy: same-origin');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 }
+
+require_once __DIR__ . '/consent-lib.php';

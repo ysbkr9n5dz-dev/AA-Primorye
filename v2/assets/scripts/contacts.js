@@ -10,6 +10,7 @@
     a.href = item.href;
     if (/^https?:/.test(item.href)) { a.target = '_blank'; a.rel = 'noopener'; }
     box.append(a);
+    if (item.person) box.append(el('em', null, item.person));
     if (item.note) box.append(el('em', null, item.note));
     return box;
   };

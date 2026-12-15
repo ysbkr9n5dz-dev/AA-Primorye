@@ -72,7 +72,9 @@ window.ADMIN_SCHEMA = (() => {
           {key: 'allOpen', label: 'Все собрания открытые', type: 'checkbox', help: 'Если не отмечено, собрания считаются закрытыми (кроме тех, где в примечании сказано иначе).'},
           {key: 'tags', label: 'Метки', type: 'tags', help: 'Через запятую. Например: женская.'},
           {key: 'onlineNote', label: 'Пометка для онлайн-собраний', type: 'text', help: 'Например: временно только онлайн.'},
-          {key: 'phone', label: 'Телефон группы', type: 'text', help: 'Например: +7 994 000-45-23. Несколько — через запятую.'},
+          {key: 'phoneConsent', label: 'Телефон контактного лица — по согласию', type: 'select', options: consentOptions, help: 'Выберите подписанное согласие: номер и имя возьмутся из него и пропадут с сайта сами, если согласие отзовут или истечёт срок. Новое согласие — в разделе «Согласия».'},
+          {key: 'phone', label: 'Телефон группы (служебный)', type: 'text', showIf: r => !r.phoneConsent, help: 'Только номер группы или комитета, не личный. Личный номер — через согласие выше. Несколько — через запятую.'},
+          {key: 'phoneOrg', label: 'Это служебный номер, не личный (согласие не нужно)', type: 'checkbox', showIf: r => !r.phoneConsent && r.phone},
           {key: 'channel', label: 'Канал или чат группы', type: 'url', help: 'Telegram, MAX или другой — ссылка https://…'},
           {key: 'about', label: 'О группе и как найти', type: 'paragraphs', rows: 4, help: 'Только то, чего нет в адресе и расписании. Абзацы — через пустую строку.'},
           {key: 'photos', label: 'Фото входа и помещения', type: 'photos', help: 'Первое фото — главное. Без узнаваемых лиц.'},
@@ -176,12 +178,14 @@ window.ADMIN_SCHEMA = (() => {
       },
       ...[['phones', 'Телефоны', 'Номер', 'tel', 'Контакты'], ['emails', 'Почта', 'Адрес почты', 'mail', 'Контакты'], ['alanonPhones', 'Телефоны Ал-Анон', 'Номер', 'tel', 'Близким (Ал-Анон)']].map(([path, title, valueLabel, kind, group]) => ({
         id: 'contacts-' + path, group, title, file: 'contacts', path,
-        itemTitle: r => r.label, itemMeta: r => r.value + (r.note ? ' · ' + r.note : ''),
+        itemTitle: r => r.label, itemMeta: r => (r.consent ? consentLabel(r.consent) : r.value + (kind === 'tel' && !r.org ? ' · ⚠ нет согласия и не отмечен как служебный' : '')) + (r.note ? ' · ' + r.note : ''),
         newItem: () => ({label: '', value: '', href: '', note: '', hidden: false}),
         fields: [
           {key: 'label', label: kind === 'tel' ? 'Город или подпись' : 'Подпись', type: 'text', required: true},
-          {key: 'value', label: valueLabel, type: 'text', required: true, help: kind === 'tel' ? 'Как показывать: +7 924 128-30-49. Ссылка для звонка сделается сама.' : ''},
-          {key: 'href', label: 'Ссылка (необязательно)', type: 'text', help: kind === 'tel' ? 'Для WhatsApp: https://wa.me/79084467957' : ''},
+          ...(kind === 'tel' ? [{key: 'consent', label: 'Номер контактного лица — по согласию', type: 'select', options: consentOptions, help: 'Выберите подписанное согласие: номер и имя возьмутся из него и пропадут с сайта сами при отзыве или по сроку. Тогда номер ниже не нужен.'}] : []),
+          {key: 'value', label: valueLabel, type: 'text', required: kind !== 'tel', requiredIf: r => kind === 'tel' && !r.consent, showIf: r => kind !== 'tel' || !r.consent, help: kind === 'tel' ? 'Только служебный номер (группы, комитета). Как показывать: +7 924 128-30-49. Ссылка для звонка сделается сама.' : ''},
+          {key: 'href', label: 'Ссылка (необязательно)', type: 'text', showIf: r => kind !== 'tel' || !r.consent, help: kind === 'tel' ? 'Для WhatsApp: https://wa.me/79084467957' : ''},
+          ...(kind === 'tel' ? [{key: 'org', label: 'Это служебный номер, не личный (согласие не нужно)', type: 'checkbox', showIf: r => !r.consent}] : []),
           {key: 'note', label: 'Пояснение', type: 'text'},
           {key: 'hidden', label: 'Скрыть с сайта', type: 'checkbox'}
         ]
@@ -199,6 +203,16 @@ window.ADMIN_SCHEMA = (() => {
       }
     ]
   };
+  /* Согласия подгружает admin.js (window.AA_CONSENTS) */
+  function consentOptions() {
+    const list = (window.AA_CONSENTS || []).filter(c => c.kind === 'p1' && ['active', 'invited'].includes(c.state));
+    return [['', '— нет (номер вписан вручную) —'], ...list.map(c => [c.id, (c.state === 'active' ? '' : '(ещё не подписано) ') + c.label + (c.public ? ' · ' + c.public : '')])];
+  }
+  function consentLabel(id) {
+    const c = (window.AA_CONSENTS || []).find(x => x.id === id);
+    if (!c) return 'по согласию ' + id;
+    return c.public ? 'по согласию: ' + c.public : '⚠ согласие ' + ({invited: 'ещё не подписано', revoked: 'отозвано', expired: 'истекло', cancelled: 'отменено', lapsed: 'не подписано'}[c.state] || c.state) + ' — на сайте не показывается';
+  }
   function groupName(all, id) { const g = (all.groups || []).find(x => x.id === id); return g ? g.name : '(нет группы)'; }
   function addrName(all, id) { const a = (all.addresses || []).find(x => x.id === id); return a ? a.address : '(нет адреса)'; }
 })();

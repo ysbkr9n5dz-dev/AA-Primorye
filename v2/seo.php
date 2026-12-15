@@ -11,7 +11,8 @@ const CITY_SLUG = ['Владивосток' => 'vladivostok', 'Артём' => 'a
 const SETTLEMENT = ['Краскино' => 'пгт'];
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
-function load_json(string $n): array { $d = json_decode((string)@file_get_contents(__DIR__ . '/content/' . $n . '.json'), true); return is_array($d) ? $d : []; }
+require_once __DIR__ . '/admin/lib.php'; // consent_publish: личные номера — только по действующему согласию
+function load_json(string $n): array { $d = json_decode((string)@file_get_contents(__DIR__ . '/content/' . $n . '.json'), true); return is_array($d) ? consent_publish($n, $d, 'seo') : []; }
 function slug(string $city): string {
     if (isset(CITY_SLUG[$city])) return CITY_SLUG[$city];
     $t = ['а'=>'a','б'=>'b','в'=>'v','г'=>'g','д'=>'d','е'=>'e','ё'=>'e','ж'=>'zh','з'=>'z','и'=>'i','й'=>'y','к'=>'k','л'=>'l','м'=>'m','н'=>'n','о'=>'o','п'=>'p','р'=>'r','с'=>'s','т'=>'t','у'=>'u','ф'=>'f','х'=>'kh','ц'=>'ts','ч'=>'ch','ш'=>'sh','щ'=>'sch','ы'=>'y','э'=>'e','ю'=>'yu','я'=>'ya','ь'=>'','ъ'=>''];

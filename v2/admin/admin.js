@@ -66,7 +66,9 @@ function buildNav() {
     nav.append(el('p', {class: 'nav-group'}, g));
     for (const s of list) nav.append(el('a', {href: '#' + s.id, 'aria-current': current && current.id === s.id ? 'page' : null}, s.title));
   }
-  nav.append(el('p', {class: 'nav-group'}, 'Служебное'), el('a', {href: '#settings', 'aria-current': location.hash === '#settings' ? 'page' : null}, 'Настройки и история'));
+  nav.append(el('p', {class: 'nav-group'}, 'Служебное'),
+    el('a', {href: '#consents', 'aria-current': location.hash === '#consents' ? 'page' : null}, 'Согласия на ПДн'),
+    el('a', {href: '#settings', 'aria-current': location.hash === '#settings' ? 'page' : null}, 'Настройки и история'));
 }
 
 async function load(file, force = false) {
@@ -76,11 +78,18 @@ async function load(file, force = false) {
 const clone = v => JSON.parse(JSON.stringify(v));
 const listOf = (s, data) => s.path ? data[s.path] : data;
 
+async function loadConsents(force = false) {
+  if (window.AA_CONSENTS && !force) return window.AA_CONSENTS;
+  try { const r = await api('consents'); window.AA_CONSENTS = r.consents; window.AA_CONSENTS_STRICT = r.strict; } catch (e) { window.AA_CONSENTS = []; }
+  return window.AA_CONSENTS;
+}
 async function route() {
   document.body.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false');
   const [id, arg] = (location.hash.slice(1) || 'news').split('/');
   editing = null; search = ''; filterValue = arg ? decodeURIComponent(arg) : '';
   if (id === 'settings') { current = null; buildNav(); return renderSettings(); }
+  if (id === 'consents') { current = null; buildNav(); return renderConsents(); }
+  await loadConsents();
   current = S.sections.find(s => s.id === id) || S.sections[0];
   buildNav();
   main.replaceChildren(el('p', {class: 'muted pad'}, 'Загрузка…'));
@@ -465,6 +474,86 @@ async function renderSettings() {
   main.append(card('Журнал изменений', 'Кто, что и когда менял.', lg));
   const r = await api('log');
   lg.replaceChildren(...r.log.map(e => el('li', {class: 'item'}, el('div', {class: 'item-text'}, el('strong', {}, e.action + (e.detail ? ': ' + e.detail : '')), el('span', {class: 'muted'}, new Date(e.at).toLocaleString('ru-RU') + ' · ' + e.user)))));
+}
+/* ---------- согласия на ПДн ---------- */
+async function renderConsents() {
+  main.replaceChildren(el('p', {class: 'muted pad'}, 'Загрузка…'));
+  const list = await loadConsents(true);
+  const fmt = iso => iso ? new Date(iso).toLocaleDateString('ru-RU') : '';
+  const STATE = {invited: 'ждёт подписи', active: 'действует', revoked: 'отозвано', expired: 'истёк срок', cancelled: 'отменено', lapsed: 'ссылка истекла'};
+  const KIND = {p1: 'на сайт (Прил. 1)', p2: 'для связи комитета (Прил. 2)'};
+
+  const label = el('input', {type: 'text', id: 'c-label', placeholder: 'Находка, группа «Маяк», контактное лицо'});
+  const group = el('input', {type: 'text', id: 'c-group', placeholder: '«Маяк»'});
+  const email = el('input', {type: 'email', id: 'c-email', placeholder: 'почта человека — если отправить ссылку письмом'});
+  const kind = el('select', {id: 'c-kind'}, el('option', {value: 'p1'}, 'Контакт на сайте — согласие на распространение (Прил. 1)'), el('option', {value: 'p2'}, 'Ведущий или ПСО, только для связи комитета (Прил. 2)'));
+  const out = el('div', {class: 'consent-link', hidden: true});
+  const showLink = (r, title) => {
+    const inp = el('input', {type: 'text', readonly: true, value: r.url, 'aria-label': 'Личная ссылка', onfocus: e => e.target.select()});
+    out.replaceChildren(el('p', {}, el('strong', {}, title)), inp,
+      el('button', {type: 'button', class: 'line small', onclick: async () => { try { await navigator.clipboard.writeText(r.url); say('Ссылка скопирована.'); } catch (e) { inp.select(); } }}, 'Скопировать'),
+      el('p', {class: 'help'}, (r.sent ? 'Ссылка отправлена на почту. ' : '') + 'Ссылка показывается один раз и действует до ' + fmt(r.expires) + '. Отправьте её человеку лично (мессенджер, почта). Если потеряется — сделайте новую в списке ниже.'));
+    out.hidden = false;
+  };
+  const create = async send => {
+    try {
+      const r = await api('consent-invite', {label: label.value, group: group.value, email: email.value, kind: kind.value, send});
+      showLink(r, 'Приглашение создано');
+      label.value = group.value = email.value = '';
+      await drawList();
+    } catch (e) { say(e.message, true); }
+  };
+  main.replaceChildren(
+    el('div', {class: 'list-head'}, el('div', {}, el('h1', {}, 'Согласия на персональные данные'),
+      el('p', {class: 'muted'}, 'Человек получает личную ссылку, заполняет согласие и подписывает его кодом с почты. Подписанные копии хранятся на сервере вне сайта. Телефон контактного лица выводится на сайт только из действующего согласия: привяжите согласие в карточке группы или в «Контакты → Телефоны».'))),
+    card('Новое приглашение', '',
+      el('div', {class: 'field'}, el('label', {for: 'c-kind'}, 'Вид согласия'), kind),
+      el('div', {class: 'field'}, el('label', {for: 'c-label'}, 'Для кого (видят служащие и сам человек)'), label),
+      el('div', {class: 'field'}, el('label', {for: 'c-group'}, 'Группа (подставится в форму, необязательно)'), group),
+      el('div', {class: 'field'}, el('label', {for: 'c-email'}, 'Почта человека (необязательно)'), email),
+      el('div', {class: 'form-actions'},
+        el('button', {type: 'button', class: 'primary', onclick: () => create(false)}, 'Создать ссылку'),
+        el('button', {type: 'button', class: 'line', onclick: () => { if (!email.value) { say('Впишите почту человека.', true); return; } create(true); }}, 'Создать и отправить на почту')),
+      out)
+  );
+  if (!window.AA_CONSENTS_STRICT) main.append(el('p', {class: 'warn'}, 'Сейчас включён переходный режим: номера, вписанные вручную, остаются на сайте, даже если они не отмечены как служебные. Когда все личные номера будут привязаны к согласиям, администратор сервера включит строгий режим (consent.strict в config.php).'));
+  const box = el('ol', {class: 'items'});
+  main.append(el('h2', {}, 'Все согласия'), box);
+
+  async function drawList() {
+    const all = await loadConsents(true);
+    box.replaceChildren(...all.map(c => {
+      const meta = [KIND[c.kind], STATE[c.state] || c.state];
+      if (c.state === 'invited') meta.push('ссылка до ' + fmt(c.inviteExpires));
+      if (c.signedAt) meta.push('подписано ' + fmt(c.signedAt) + (c.state === 'active' ? ', до ' + fmt(c.expiresAt) : ''));
+      if (c.revokedAt) meta.push('отозвано ' + fmt(c.revokedAt) + (c.revokeNote ? ' (' + c.revokeNote + ')' : ''));
+      meta.push('создал ' + c.createdBy);
+      const info = [];
+      if (c.fio) info.push(c.fio + (c.signEmail ? ', ' + c.signEmail : '') + (c.phone ? ', ' + c.phone : '') + (c.service ? ', ' + c.service : ''));
+      if (c.perms) info.push('Разрешено показывать: ' + ([['name', 'имя'], ['initial', 'букву фамилии'], ['phone', 'телефон'], ['email', 'почту'], ['messenger', 'мессенджер']].filter(([k]) => c.perms[k]).map(([, t]) => t).join(', ') || 'ничего'));
+      if (c.public) info.push('На сайте: ' + c.public);
+      if (c.usedBy.length) info.push('Привязано: ' + c.usedBy.join('; '));
+      else if (c.kind === 'p1' && c.state === 'active') info.push('⚠ Ещё не привязано ни к одному телефону — на сайте не показывается.');
+      const actions = el('div', {class: 'row-actions'});
+      if (c.doc) actions.append(el('a', {class: 'btn-link', href: 'api.php?consent_doc=' + encodeURIComponent(c.id), target: '_blank', rel: 'noopener'}, 'Копия'));
+      if (['invited', 'lapsed'].includes(c.state)) {
+        actions.append(el('button', {type: 'button', class: 'line', onclick: async () => { try { const r = await api('consent-relink', {id: c.id}); showLink(r, 'Новая ссылка для «' + c.label + '» (старая больше не работает)'); out.scrollIntoView({behavior: 'smooth'}); drawList(); } catch (e) { say(e.message, true); } }}, 'Новая ссылка'),
+          el('button', {type: 'button', class: 'line danger', onclick: async () => { if (!confirm('Отменить приглашение «' + c.label + '»? Ссылка перестанет работать.')) return; try { await api('consent-cancel', {id: c.id}); drawList(); } catch (e) { say(e.message, true); } }}, 'Отменить'));
+      }
+      if (['active', 'expired'].includes(c.state)) {
+        actions.append(el('button', {type: 'button', class: 'line danger', onclick: async () => {
+          const note = prompt('Отзыв по требованию человека. Откуда требование? Например: письмо на aavladivostock@yandex.ru от ' + new Date().toLocaleDateString('ru-RU'));
+          if (!note) return;
+          try { await api('consent-revoke', {id: c.id, note}); say('Согласие отозвано, данные сняты с сайта.'); drawList(); } catch (e) { say(e.message, true); }
+        }}, 'Отозвать'));
+      }
+      return el('li', {class: 'item' + (['active', 'invited'].includes(c.state) ? '' : ' is-hidden')},
+        el('div', {class: 'item-text'}, el('strong', {}, c.label + ' · ' + c.id), el('span', {class: 'muted'}, meta.join(' · ')), ...info.map(t => el('span', {class: 'muted'}, t))),
+        actions);
+    }));
+    if (!all.length) box.append(el('li', {class: 'empty muted'}, 'Согласий пока нет.'));
+  }
+  drawList();
 }
 function card(title, text, ...kids) { return el('section', {class: 'card'}, el('h2', {}, title), text ? el('p', {class: 'muted'}, text) : null, ...kids); }
 

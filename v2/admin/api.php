@@ -16,6 +16,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['audio'])) {
     if (!$f) { http_response_code(404); exit; }
     stream_file($f, audio_mime($f));
 }
+/* Подписанная копия согласия: GET api.php?consent_doc=<id>, только для вошедшего редактора */
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['consent_doc'])) {
+    $u = current_user();
+    if (!$u || !isset(users()[$u])) { http_response_code(403); exit; }
+    $id = (string)$_GET['consent_doc'];
+    $f = CONSENT_DIR . '/docs/' . $id . '.html';
+    if (!consent_id_ok($id) || !is_file($f)) { http_response_code(404); exit('Нет такого документа'); }
+    log_event($u, 'просмотр согласия', $id);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Content-Disposition: ' . (isset($_GET['dl']) ? 'attachment' : 'inline') . '; filename="soglasie-' . $id . '.html"');
+    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'");
+    header('Cache-Control: private, no-store');
+    readfile($f);
+    exit;
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['error' => 'Только POST'], 405);
 $isUpload = isset($_GET['upload']);
 $in = $isUpload ? $_POST : (json_decode((string)file_get_contents('php://input'), true) ?: []);
@@ -85,6 +100,82 @@ try {
 
         case 'log':
             json_out(['log' => array_map(fn($e) => array_diff_key($e, ['ip' => 1]), array_slice(private_read('log', []), 0, 200))]);
+
+        /* ---------- электронные согласия ---------- */
+        case 'consents':
+            $use = consent_usage();
+            $out = []; $items = consent_read()['items'];
+            foreach ($items as $id => $c) {
+                $d = $c['data'] ?? [];
+                $out[] = ['id' => $id, 'kind' => $c['kind'], 'state' => consent_state($c), 'label' => $c['label'] ?? '', 'group' => $c['group'] ?? '', 'email' => $c['email'] ?? '',
+                    'created' => $c['created'] ?? '', 'createdBy' => $c['createdByName'] ?? '', 'inviteExpires' => $c['inviteExpires'] ?? '',
+                    'signedAt' => $c['signedAt'] ?? '', 'expiresAt' => $c['expiresAt'] ?? '', 'revokedAt' => $c['revokedAt'] ?? '', 'revokeNote' => $c['revokeNote'] ?? '',
+                    'fio' => $d['fio'] ?? '', 'siteName' => $d['siteName'] ?? '', 'phone' => !empty($d['phone']) ? phone_pretty($d['phone']) : '', 'signEmail' => $d['email'] ?? '',
+                    'perms' => $d['perms'] ?? null, 'resources' => $d['resources'] ?? null, 'service' => $d['service'] ?? '',
+                    'public' => ($pub = consent_public_phone($items, $id)) ? $pub['value'] . ($pub['person'] ? ', ' . $pub['person'] : '') : '',
+                    'usedBy' => $use[$id] ?? [], 'doc' => is_file(CONSENT_DIR . '/docs/' . $id . '.html')];
+            }
+            usort($out, fn($a, $b) => strcmp($b['created'], $a['created']));
+            json_out(['consents' => $out, 'strict' => !empty(consent_cfg()['strict'])]);
+
+        case 'consent-invite':
+        case 'consent-relink':
+            $label = mb_substr(trim((string)($in['label'] ?? '')), 0, 200);
+            $email = trim((string)($in['email'] ?? ''));
+            if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Проверьте адрес почты.');
+            $token = consent_token();
+            $res = consent_update(function (array &$st) use ($in, $action, $label, $email, $token, $user) {
+                if ($action === 'consent-relink') {
+                    $id = (string)($in['id'] ?? '');
+                    $c = $st['items'][$id] ?? null;
+                    if (!$c || !in_array(consent_state($c), ['invited', 'lapsed'], true)) throw new InvalidArgumentException('Новую ссылку можно сделать только для неподписанного приглашения.');
+                } else {
+                    if ($label === '') throw new InvalidArgumentException('Напишите, для кого приглашение (город, группа, служение).');
+                    $kind = (string)($in['kind'] ?? 'p1');
+                    if (!isset(CONSENT_KIND_RU[$kind])) throw new InvalidArgumentException('Выберите вид согласия.');
+                    do { $id = 'c-' . bin2hex(random_bytes(5)); } while (isset($st['items'][$id]));
+                    $c = ['id' => $id, 'kind' => $kind, 'label' => $label, 'group' => mb_substr(trim((string)($in['group'] ?? '')), 0, 120), 'email' => $email,
+                        'created' => date('c'), 'createdBy' => $user, 'createdByName' => users()[$user]['name'] ?? $user];
+                }
+                $c['status'] = 'invited';
+                $c['tokenHash'] = consent_hash($token);
+                $c['inviteExpires'] = date('c', time() + CONSENT_INVITE_DAYS * 86400);
+                unset($c['pending']);
+                if ($email !== '') $c['email'] = $email;
+                $st['items'][$id] = $c;
+                return $c;
+            });
+            $url = rtrim(consent_cfg()['site'], '/') . '/soglasie.php?t=' . $token;
+            $sent = false;
+            if (!empty($in['send']) && ($res['email'] ?? '') !== '') {
+                send_mail($res['email'], 'Согласие контактного лица группы АА — ' . preg_replace('#^https?://#', '', consent_cfg()['site']),
+                    "Здравствуйте!\n\nСлужащий АА Приморья ({$res['createdByName']}) просит вас заполнить и подписать согласие: {$res['label']}.\n\n"
+                    . "Личная ссылка (действует " . CONSENT_INVITE_DAYS . " дней, никому её не пересылайте):\n$url\n\n"
+                    . "Подпись ставится кодом, который придёт на вашу почту. Если вы не ждали этого письма, просто удалите его.\n");
+                $sent = true;
+            }
+            log_event($user, $action === 'consent-relink' ? 'согласие: новая ссылка' : 'согласие: приглашение', $res['id'] . ' ' . $res['label'] . ($sent ? ' (отправлено на почту)' : ''));
+            json_out(['ok' => true, 'id' => $res['id'], 'url' => $url, 'sent' => $sent, 'expires' => $res['inviteExpires']]);
+
+        case 'consent-cancel':
+            $id = (string)($in['id'] ?? '');
+            consent_update(function (array &$st) use ($id) {
+                $c = $st['items'][$id] ?? null;
+                if (!$c || !in_array(consent_state($c), ['invited', 'lapsed'], true)) throw new InvalidArgumentException('Отменить можно только неподписанное приглашение.');
+                $st['items'][$id]['status'] = 'cancelled';
+                unset($st['items'][$id]['tokenHash'], $st['items'][$id]['pending']);
+            });
+            log_event($user, 'согласие: приглашение отменено', $id);
+            json_out(['ok' => true]);
+
+        case 'consent-revoke':
+            // отзыв по письменному требованию (письмо на почту ПДн, бумага служащему)
+            $id = (string)($in['id'] ?? '');
+            $note = mb_substr(trim((string)($in['note'] ?? '')), 0, 300);
+            if ($note === '') throw new InvalidArgumentException('Напишите, откуда требование об отзыве (например: письмо на почту от 15.12.2026).');
+            consent_revoke($id, 'служащий ' . (users()[$user]['name'] ?? $user) . ': ' . $note);
+            log_event($user, 'согласие отозвано', $id . ' — ' . $note);
+            json_out(['ok' => true]);
 
         case 'upload':
             $kind = (string)($in['kind'] ?? '');

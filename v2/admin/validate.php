@@ -26,6 +26,7 @@ function url_ok(string $v, bool $allowLocal = true): bool {
 function date_ru(?string $v): bool { return $v === null || $v === '' || (bool)preg_match('/^(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])\.20\d\d$/', $v); }
 function time_ok(string $v): bool { return (bool)preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v); }
 function slug_ok(string $v): bool { return (bool)preg_match('/^[a-z0-9][a-z0-9-]{1,40}$/', $v); }
+function consent_id_ok(string $v): bool { return (bool)preg_match('/^c-[a-f0-9]{10}$/', $v); }
 function list_of($v, string $where): array { if (!is_array($v) || ($v && array_keys($v) !== range(0, count($v) - 1))) fail($where, 'ожидается список'); return $v; }
 
 function validate_content(string $name, $data) {
@@ -61,6 +62,13 @@ function validate_schedule($d): array {
         if (!isset($cities[$city])) fail($w, "города «{$city}» нет в списке городов");
         foreach (['page', 'map', 'channel'] as $k) if (!url_ok(s($g[$k] ?? ''), false)) fail($w, 'ссылка должна начинаться с https://');
         $g['phone'] = mb_substr(s($g['phone'] ?? ''), 0, 120);
+        $g['phoneConsent'] = s($g['phoneConsent'] ?? '');
+        if ($g['phoneConsent'] !== '') {
+            if (!consent_id_ok($g['phoneConsent'])) fail($w, 'неверное согласие');
+            $g['phone'] = ''; // номер берётся из согласия
+        } else unset($g['phoneConsent']);
+        if (!empty($g['phoneOrg'])) $g['phoneOrg'] = true; else unset($g['phoneOrg']);
+        unset($g['phonePerson']);
         $g['about'] = array_values(array_filter(array_map('s', is_array($g['about'] ?? null) ? $g['about'] : [])));
         $g['photos'] = array_values(array_filter(array_map('s', is_array($g['photos'] ?? null) ? $g['photos'] : [])));
         foreach ($g['photos'] as $ph) if (!url_ok($ph)) fail($w, 'фото — файл с сайта или ссылка https://');
@@ -217,11 +225,19 @@ function validate_contacts($d): array {
         foreach (list_of($d[$k] ?? [], $label) as $i => $c) {
             $w = $label . ' «' . s($c['label'] ?? ('№' . ($i + 1))) . '»';
             req($c, 'label', $w, 'Подпись');
+            $consent = $k !== 'emails' ? s($c['consent'] ?? '') : '';
+            if ($consent !== '') {
+                // номер и имя берутся из подписанного согласия, в открытом contacts.json их не храним
+                if (!consent_id_ok($consent)) fail($w, 'неверное согласие');
+                $d[$k][$i] = ['label' => s($c['label']), 'value' => '', 'href' => '', 'note' => opt($c, 'note', 300), 'consent' => $consent, 'hidden' => !empty($c['hidden'])];
+                continue;
+            }
             $value = req($c, 'value', $w, $k === 'emails' ? 'Адрес' : 'Номер');
             $href = s($c['href'] ?? '');
             if ($href === '') $href = $k !== 'emails' ? 'tel:' . preg_replace('/[^\d+]/', '', $value) : 'mailto:' . $value;
             if (!preg_match('#^(tel:\+?\d{6,15}|mailto:[^\s@<>"]+@[^\s@<>"]+|https://[^\s<>"]+)$#', $href)) fail($w, 'проверьте номер или адрес');
             $d[$k][$i] = ['label' => s($c['label']), 'value' => $value, 'href' => $href, 'note' => opt($c, 'note', 300), 'hidden' => !empty($c['hidden'])];
+            if ($k !== 'emails' && !empty($c['org'])) $d[$k][$i]['org'] = true;
         }
     }
     foreach (list_of($d['links'] ?? [], 'Ссылки') as $i => $l) {
