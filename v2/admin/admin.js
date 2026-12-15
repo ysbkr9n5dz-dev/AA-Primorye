@@ -80,7 +80,7 @@ const listOf = (s, data) => s.path ? data[s.path] : data;
 
 async function loadConsents(force = false) {
   if (window.AA_CONSENTS && !force) return window.AA_CONSENTS;
-  try { const r = await api('consents'); window.AA_CONSENTS = r.consents; window.AA_CONSENTS_STRICT = r.strict; } catch (e) { window.AA_CONSENTS = []; }
+  try { const r = await api('consents'); window.AA_CONSENTS = r.consents; window.AA_CONSENTS_STRICT = r.strict; window.AA_CONSENTS_OPERATOR = r.operatorSet; } catch (e) { window.AA_CONSENTS = []; }
   return window.AA_CONSENTS;
 }
 async function route() {
@@ -516,6 +516,7 @@ async function renderConsents() {
         el('button', {type: 'button', class: 'line', onclick: () => { if (!email.value) { say('Впишите почту человека.', true); return; } create(true); }}, 'Создать и отправить на почту')),
       out)
   );
+  if (!window.AA_CONSENTS_OPERATOR) main.insertBefore(el('p', {class: 'warn'}, 'Оператор персональных данных ещё не указан. Приглашения создавать можно, но подписать согласие человек сможет только после того, как администратор сервера впишет оператора (consent.operator в config.php).'), main.children[1]);
   if (!window.AA_CONSENTS_STRICT) main.append(el('p', {class: 'warn'}, 'Сейчас включён переходный режим: номера, вписанные вручную, остаются на сайте, даже если они не отмечены как служебные. Когда все личные номера будут привязаны к согласиям, администратор сервера включит строгий режим (consent.strict в config.php).'));
   const box = el('ol', {class: 'items'});
   main.append(el('h2', {}, 'Все согласия'), box);

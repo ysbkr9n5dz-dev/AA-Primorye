@@ -143,7 +143,7 @@ $yn = function (string $k, string $label, string $hint = '') use ($pr, $errors) 
 };
 $chk = fn(string $name, bool $on, string $text) => '<label class="check"><input type="checkbox" name="' . $name . '" value="1"' . ($on ? ' checked' : '') . '> <span>' . $text . '</span></label>';
 $radio = fn(string $name, string $value, string $cur, string $text) => '<label class="check"><input type="radio" name="' . $name . '" value="' . $value . '"' . ($cur === $value ? ' checked' : '') . '> <span>' . $text . '</span></label>';
-$op = ce($cfg['operator']) . '. Адрес для обращений по персональным данным: <a href="mailto:' . ce($cfg['pd_email']) . '">' . ce($cfg['pd_email']) . '</a>';
+$op = ce(consent_operator_set() ? $cfg['operator'] : CONSENT_OPERATOR_STUB) . '. Адрес для обращений по персональным данным: <a href="mailto:' . ce($cfg['pd_email']) . '">' . ce($cfg['pd_email']) . '</a>';
 $site = ce(rtrim($cfg['site'], '/'));
 
 $h = '<h1>' . ce($title) . '</h1>'
@@ -151,6 +151,7 @@ $h = '<h1>' . ce($title) . '</h1>'
     . ($kind === 'p1'
         ? '<p>Согласие нужно по закону (ст. 10.1 152-ФЗ), чтобы показывать ваше имя и телефон на сайте как контакт группы. Фамилия полностью нужна только для самого согласия и на сайте не показывается. На сайте будет только то, где вы отметите «да».</p>'
         : '<p>Эти данные нужны районному комитету для связи с группой. На сайте и в печатных материалах они не публикуются (ст. 9 152-ФЗ).</p>')
+    . (consent_operator_set() ? '' : '<p class="err" role="alert">Подписание пока недоступно: ещё не указан оператор персональных данных. Форму можно посмотреть, но код не придёт.</p>')
     . err($errors, 'top')
     . '<form method="post" action="soglasie.php" class="form" novalidate><input type="hidden" name="t" value="' . ce($token) . '"><input type="hidden" name="action" value="send">'
     . '<p class="op">Оператор: ' . $op . '.</p>'

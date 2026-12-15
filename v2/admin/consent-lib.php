@@ -27,8 +27,10 @@ const CONSENT_TZ = 'Asia/Vladivostok';
 function consent_cfg(): array {
     $c = config();
     return array_replace([
-        // Оператор ПДн. Пока Фонд «Единство» как в бланке; когда решится, кто оператор, поменять в config.php.
-        'operator' => 'Фонд поддержки движения анонимных алкоголиков «Единство», ИНН 7731397114, ОГРН 1127799022922, адрес: 107023, г. Москва, Семёновский пер., д. 15, помещ. 1, 2-й этаж, комн. 16',
+        // Оператор ПДн — региональный (Фонд «Единство» оператором не будет, ответ Фонда 15.12.2026).
+        // Пока не выбран: пусто — в тексте заглушка, подписать согласие нельзя. Заполнить в config.php:
+        // 'Полное наименование или ФИО, ИНН, ОГРН/ОГРНИП (если есть), адрес'
+        'operator' => '',
         'pd_email' => 'aavladivostock@yandex.ru',   // адрес для обращений и отзыва
         'notify'   => 'aavladivostock@yandex.ru',   // куда слать копии подписанных и отозванных согласий ('' — никуда)
         'site'     => 'https://aa25.ru',
@@ -44,6 +46,9 @@ function mail_cfg(): array {
         'smtp_host' => '', 'smtp_port' => 465, 'smtp_secure' => 'ssl', 'smtp_user' => '', 'smtp_pass' => '',
     ], is_array($c['mail'] ?? null) ? $c['mail'] : []);
 }
+
+const CONSENT_OPERATOR_STUB = '[ОПЕРАТОР НЕ УКАЗАН: наименование, ИНН, ОГРН, адрес появятся после решения, кто оператор сайта]';
+function consent_operator_set(): bool { return trim((string)consent_cfg()['operator']) !== ''; }
 
 /* ---------- хранилище ---------- */
 function consent_store_file(): string { return CONSENT_DIR . '/consents.php'; }
@@ -192,7 +197,7 @@ function ce(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
 /* HTML документа согласия по данным формы. $sign — блок подписи (после ввода кода) */
 function consent_document(array $c, array $sign = []): string {
     $cfg = consent_cfg(); $d = $c['data'] ?? []; $site = rtrim($cfg['site'], '/');
-    $op = ce($cfg['operator']) . '. Адрес для обращений по персональным данным: ' . ce($cfg['pd_email']);
+    $op = ce(consent_operator_set() ? $cfg['operator'] : CONSENT_OPERATOR_STUB) . '. Адрес для обращений по персональным данным: ' . ce($cfg['pd_email']);
     $yn = fn($v) => $v ? 'да' : 'нет';
     $h = '';
     if (($c['kind'] ?? 'p1') === 'p1') {
@@ -375,6 +380,7 @@ function consent_code_hash(array $store, string $id, string $code): string { ret
 
 /* Шаг 1: сохранить заполненную форму и отправить код. Возвращает адрес, куда ушёл код */
 function consent_send_code(string $token, array $data): string {
+    if (!consent_operator_set()) throw new InvalidArgumentException('Подписание пока недоступно: в согласии ещё не указан оператор персональных данных. Служащий сообщит, когда можно будет подписать.');
     $code = (string)random_int(100000, 999999);
     $c = consent_update(function (array &$st) use ($token, $data, $code) {
         $id = consent_find($st, 'tokenHash', $token);

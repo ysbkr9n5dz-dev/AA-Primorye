@@ -116,7 +116,7 @@ try {
                     'usedBy' => $use[$id] ?? [], 'doc' => is_file(CONSENT_DIR . '/docs/' . $id . '.html')];
             }
             usort($out, fn($a, $b) => strcmp($b['created'], $a['created']));
-            json_out(['consents' => $out, 'strict' => !empty(consent_cfg()['strict'])]);
+            json_out(['consents' => $out, 'strict' => !empty(consent_cfg()['strict']), 'operatorSet' => consent_operator_set()]);
 
         case 'consent-invite':
         case 'consent-relink':
