@@ -176,6 +176,24 @@ function consent_rebuild(string $why): void {
     try { build_bundle(); log_event('согласия', 'сайт пересобран', $why); } catch (Throwable $e) { error_log('[aa-consent] rebuild: ' . $e); }
 }
 
+/* Удалить запись полностью (и файл копии, если есть).
+   Неподписанное приглашение — всегда; подписанное — только отозванное или истёкшее (действующее сначала отзывают).
+   Подписанные согласия сами не удаляются: архив хранится (решение Романа 18.12.2026). */
+function consent_delete(string $id): array {
+    $c = consent_update(function (array &$st) use ($id) {
+        $c = $st['items'][$id] ?? null;
+        if (!$c) throw new InvalidArgumentException('Запись не найдена.');
+        $state = consent_state($c);
+        if ($state === 'active') throw new InvalidArgumentException('Действующее согласие сначала нужно отозвать.');
+        unset($st['items'][$id]);
+        return $c;
+    });
+    $f = CONSENT_DIR . '/docs/' . $id . '.html';
+    if (is_file($f)) @unlink($f);
+    if (consent_usage()[$id] ?? null) consent_rebuild('удалено согласие ' . $id);
+    return $c;
+}
+
 /* Для cron: отметить истёкшие и пересобрать сайт, если что-то поменялось */
 function consent_expire_check(): int {
     $n = consent_update(function (array &$s) {
@@ -184,6 +202,8 @@ function consent_expire_check(): int {
             $st = consent_state($c);
             if (($c['status'] ?? '') === 'active' && $st === 'expired') { $s['items'][$id]['status'] = 'expired'; $n++; }
             if (($c['status'] ?? '') === 'invited' && $st === 'lapsed') { $s['items'][$id]['status'] = 'lapsed'; unset($s['items'][$id]['pending']); }
+            // неподписанные приглашения (отменённые и с истёкшей ссылкой) стираются через 30 дней после создания
+            if (in_array($st, ['cancelled', 'lapsed'], true) && strtotime((string)($c['created'] ?? 'now')) < time() - 30 * 86400) unset($s['items'][$id]);
         }
         return $n;
     });

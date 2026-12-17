@@ -168,6 +168,12 @@ try {
             log_event($user, 'согласие: приглашение отменено', $id);
             json_out(['ok' => true]);
 
+        case 'consent-delete':
+            $id = (string)($in['id'] ?? '');
+            $c = consent_delete($id);
+            log_event($user, 'согласие удалено', $id . ' (' . (CONSENT_STATE_RU[consent_state($c)] ?? '') . ', создано ' . substr((string)($c['created'] ?? ''), 0, 10) . ($c['signedAt'] ?? '' ? ', подписано ' . substr((string)$c['signedAt'], 0, 10) : '') . ')');
+            json_out(['ok' => true]);
+
         case 'consent-revoke':
             // отзыв по письменному требованию (письмо на почту ПДн, бумага служащему)
             $id = (string)($in['id'] ?? '');
