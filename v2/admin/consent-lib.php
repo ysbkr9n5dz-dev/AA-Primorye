@@ -177,14 +177,12 @@ function consent_rebuild(string $why): void {
 }
 
 /* Удалить запись полностью (и файл копии, если есть).
-   Неподписанное приглашение — всегда; подписанное — только отозванное или истёкшее (действующее сначала отзывают).
-   Подписанные согласия сами не удаляются: архив хранится (решение Романа 18.12.2026). */
+   Удаляются только неподписанные приглашения. Подписанные согласия хранятся как архив (решение Романа 18.12.2026). */
 function consent_delete(string $id): array {
     $c = consent_update(function (array &$st) use ($id) {
         $c = $st['items'][$id] ?? null;
         if (!$c) throw new InvalidArgumentException('Запись не найдена.');
-        $state = consent_state($c);
-        if ($state === 'active') throw new InvalidArgumentException('Действующее согласие сначала нужно отозвать.');
+        if (!empty($c['signedAt'])) throw new InvalidArgumentException('Подписанные согласия не удаляются — они хранятся как архив. Чтобы снять данные с сайта, согласие отзывают.');
         unset($st['items'][$id]);
         return $c;
     });

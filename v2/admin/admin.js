@@ -540,11 +540,9 @@ async function renderConsents() {
       if (['invited', 'lapsed'].includes(c.state)) {
         actions.append(el('button', {type: 'button', class: 'line', onclick: async () => { try { const r = await api('consent-relink', {id: c.id}); showLink(r, 'Новая ссылка для «' + c.label + '» (старая больше не работает)'); out.scrollIntoView({behavior: 'smooth'}); drawList(); } catch (e) { say(e.message, true); } }}, 'Новая ссылка'));
       }
-      if (c.state !== 'active') {
-        const signed = !!c.signedAt;
+      if (!c.signedAt) {
         actions.append(el('button', {type: 'button', class: 'line danger', onclick: async () => {
-          const q = signed ? 'Удалить согласие «' + c.label + '» вместе с подписанной копией? Это нельзя отменить. Подписанные согласия обычно хранят как архив — удаляйте только тестовые или ошибочные.' : 'Удалить приглашение «' + c.label + '»? Ссылка перестанет работать.';
-          if (!confirm(q)) return;
+          if (!confirm('Удалить приглашение «' + c.label + '»? Ссылка перестанет работать.')) return;
           try { await api('consent-delete', {id: c.id}); say('Удалено.'); drawList(); } catch (e) { say(e.message, true); }
         }}, 'Удалить'));
       }
