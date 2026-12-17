@@ -108,7 +108,7 @@ try {
             foreach ($items as $id => $c) {
                 $d = $c['data'] ?? [];
                 $out[] = ['id' => $id, 'kind' => $c['kind'], 'state' => consent_state($c), 'label' => $c['label'] ?? '', 'group' => $c['group'] ?? '', 'email' => $c['email'] ?? '',
-                    'created' => $c['created'] ?? '', 'createdBy' => $c['createdByName'] ?? '', 'inviteExpires' => $c['inviteExpires'] ?? '',
+                    'created' => $c['created'] ?? '', 'createdBy' => $c['createdBy'] ?? '', 'inviteExpires' => $c['inviteExpires'] ?? '',
                     'signedAt' => $c['signedAt'] ?? '', 'expiresAt' => $c['expiresAt'] ?? '', 'revokedAt' => $c['revokedAt'] ?? '', 'revokeNote' => $c['revokeNote'] ?? '',
                     'fio' => $d['fio'] ?? '', 'siteName' => $d['siteName'] ?? '', 'phone' => !empty($d['phone']) ? phone_pretty($d['phone']) : '', 'signEmail' => $d['email'] ?? '',
                     'perms' => $d['perms'] ?? null, 'resources' => $d['resources'] ?? null, 'service' => $d['service'] ?? '',
@@ -135,7 +135,7 @@ try {
                     if (!isset(CONSENT_KIND_RU[$kind])) throw new InvalidArgumentException('Выберите вид согласия.');
                     do { $id = 'c-' . bin2hex(random_bytes(5)); } while (isset($st['items'][$id]));
                     $c = ['id' => $id, 'kind' => $kind, 'label' => $label, 'group' => mb_substr(trim((string)($in['group'] ?? '')), 0, 120), 'email' => $email,
-                        'created' => date('c'), 'createdBy' => $user, 'createdByName' => user_display_name($user)];
+                        'created' => date('c'), 'createdBy' => $user, 'createdByName' => $user];
                 }
                 $c['status'] = 'invited';
                 $c['tokenHash'] = consent_hash($token);
@@ -149,7 +149,7 @@ try {
             $sent = false;
             if (!empty($in['send']) && ($res['email'] ?? '') !== '') {
                 send_mail($res['email'], 'Согласие контактного лица группы АА — ' . preg_replace('#^https?://#', '', consent_cfg()['site']),
-                    "Здравствуйте!\n\nСлужащий АА Приморья ({$res['createdByName']}) просит вас заполнить и подписать согласие: {$res['label']}.\n\n"
+                    "Здравствуйте!\n\nСлужащий АА Приморья (логин {$res['createdBy']}) просит вас заполнить и подписать согласие: {$res['label']}.\n\n"
                     . "Личная ссылка (действует " . CONSENT_INVITE_DAYS . " дней, никому её не пересылайте):\n$url\n\n"
                     . "Подпись ставится кодом, который придёт на вашу почту. Если вы не ждали этого письма, просто удалите его.\n");
                 $sent = true;
@@ -173,7 +173,7 @@ try {
             $id = (string)($in['id'] ?? '');
             $note = mb_substr(trim((string)($in['note'] ?? '')), 0, 300);
             if ($note === '') throw new InvalidArgumentException('Напишите, откуда требование об отзыве (например: письмо на почту от 15.12.2026).');
-            consent_revoke($id, 'служащий ' . (user_display_name($user)) . ': ' . $note);
+            consent_revoke($id, 'служащий ' . $user . ': ' . $note);
             log_event($user, 'согласие отозвано', $id . ' — ' . $note);
             json_out(['ok' => true]);
 

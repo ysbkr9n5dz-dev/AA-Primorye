@@ -248,7 +248,7 @@ function consent_document(array $c, array $sign = []): string {
             . '<tr><td>Номер согласия</td><td>' . ce((string)$c['id']) . '</td></tr>'
             . '<tr><td>Контрольная сумма текста (SHA-256)</td><td class="hash">' . ce($sign['docHash']) . '</td></tr>'
             . '<tr><td>Действует до</td><td>' . ce((new DateTime($sign['expiresAt']))->setTimezone(new DateTimeZone(CONSENT_TZ))->format('d.m.Y')) . '</td></tr>'
-            . '<tr><td>Согласие принял</td><td>' . ce((string)($c['label'] ?? '')) . ' (приглашение служащего ' . ce((string)($c['createdByName'] ?? '')) . ')</td></tr>'
+            . '<tr><td>Согласие принял</td><td>' . ce((string)($c['label'] ?? '')) . ' (приглашение служащего, логин ' . ce((string)($c['createdBy'] ?? '')) . ')</td></tr>'
             . '</table></div>';
     }
     return $h;
