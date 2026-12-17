@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <h1>Новый пользователь</h1><p class="muted">Уже есть: <?= htmlspecialchars(implode(', ', array_keys(users())) ?: 'никого') ?></p>
 <?php if ($msg): ?><p class="warn"><?= htmlspecialchars($msg) ?></p><?php endif; ?>
 <input type="hidden" name="key" value="<?= htmlspecialchars($key) ?>">
-<label>Логин<input name="login" required autocapitalize="none"></label>
-<label>Имя<input name="name" placeholder="Например: Роман"></label>
-<label>Пароль (не короче 10 символов)<input name="password" type="password" required minlength="10"></label>
+<label>Имя (как подписывать в письмах)<input name="name" placeholder="Например: Роман" autocomplete="off"></label>
+<label>Логин<input name="login" required autocapitalize="none" autocomplete="username"></label>
+<label>Пароль (не короче 10 символов)<input name="password" type="password" required minlength="10" autocomplete="new-password"></label>
 <button class="primary">Создать</button></form></main></html>

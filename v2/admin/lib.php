@@ -72,6 +72,7 @@ function add_user(string $login, string $password, string $name = ''): void {
     $login = mb_strtolower(trim($login));
     if (!preg_match('/^[a-z0-9._-]{3,32}$/', $login)) throw new InvalidArgumentException('Логин: 3–32 латинских буквы, цифры, точка, дефис.');
     check_password_strength($password);
+    if ($name !== '' && hash_equals($name, $password)) throw new InvalidArgumentException('Имя совпадает с паролем — впишите в «Имя» обычное имя, например «Роман».');
     $users = users();
     $users[$login] = ['name' => $name ?: $login, 'hash' => password_hash($password, PASSWORD_DEFAULT), 'created' => date('c')];
     save_users($users);
@@ -93,6 +94,13 @@ function start_session(): void {
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 }
 function current_user(): ?string { return $_SESSION['user'] ?? null; }
+/* Имя пользователя для писем и документов. Если в «Имя» по ошибке попал пароль — показываем логин */
+function user_display_name(string $login): string {
+    $u = users()[$login] ?? null;
+    $name = trim((string)($u['name'] ?? ''));
+    if ($name === '' || ($u && password_verify($name, (string)$u['hash']))) return $login;
+    return $name;
+}
 function client_ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'; }
 
 function login_locked(string $login): int {

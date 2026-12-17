@@ -49,7 +49,7 @@ if (!hash_equals($_SESSION['csrf'], (string)($_SERVER['HTTP_X_CSRF'] ?? ''))) js
 try {
     switch ($action) {
         case 'me':
-            json_out(['user' => $user, 'name' => users()[$user]['name'] ?? $user]);
+            json_out(['user' => $user, 'name' => user_display_name($user)]);
 
         case 'logout':
             log_event($user, 'выход', '');
@@ -135,7 +135,7 @@ try {
                     if (!isset(CONSENT_KIND_RU[$kind])) throw new InvalidArgumentException('Выберите вид согласия.');
                     do { $id = 'c-' . bin2hex(random_bytes(5)); } while (isset($st['items'][$id]));
                     $c = ['id' => $id, 'kind' => $kind, 'label' => $label, 'group' => mb_substr(trim((string)($in['group'] ?? '')), 0, 120), 'email' => $email,
-                        'created' => date('c'), 'createdBy' => $user, 'createdByName' => users()[$user]['name'] ?? $user];
+                        'created' => date('c'), 'createdBy' => $user, 'createdByName' => user_display_name($user)];
                 }
                 $c['status'] = 'invited';
                 $c['tokenHash'] = consent_hash($token);
@@ -173,7 +173,7 @@ try {
             $id = (string)($in['id'] ?? '');
             $note = mb_substr(trim((string)($in['note'] ?? '')), 0, 300);
             if ($note === '') throw new InvalidArgumentException('Напишите, откуда требование об отзыве (например: письмо на почту от 15.12.2026).');
-            consent_revoke($id, 'служащий ' . (users()[$user]['name'] ?? $user) . ': ' . $note);
+            consent_revoke($id, 'служащий ' . (user_display_name($user)) . ': ' . $note);
             log_event($user, 'согласие отозвано', $id . ' — ' . $note);
             json_out(['ok' => true]);
 

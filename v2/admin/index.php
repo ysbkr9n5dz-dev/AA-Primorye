@@ -35,7 +35,7 @@ $csrf = htmlspecialchars($_SESSION['csrf'], ENT_QUOTES);
   </form>
 </main>
 <?php else: ?>
-<div id="app" data-user="<?= htmlspecialchars($user, ENT_QUOTES) ?>" data-name="<?= htmlspecialchars(users()[$user]['name'] ?? $user, ENT_QUOTES) ?>"></div>
+<div id="app" data-user="<?= htmlspecialchars($user, ENT_QUOTES) ?>" data-name="<?= htmlspecialchars(user_display_name($user), ENT_QUOTES) ?>"></div>
 <?php endif; ?>
 <script src="schema.js?v=<?= ADMIN_VERSION . '.' . filemtime(__DIR__ . '/admin.js') ?>"></script>
 <script src="admin.js?v=<?= ADMIN_VERSION . '.' . filemtime(__DIR__ . '/admin.js') ?>"></script>
