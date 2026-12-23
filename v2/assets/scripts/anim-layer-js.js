@@ -136,7 +136,8 @@ function slideDay(snap){
   marker.style.left=to.left+'px';marker.style.top=to.top+'px';marker.style.width=to.width+'px';marker.style.height=to.height+'px';
   panel.append(marker);now.classList.add('ca-sliding');
   var move=run(marker,[{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)'},{transform:'translate(0,0)'}],{duration:230,easing:EASE,fill:'both'});
-  var ink=run(now,[{color:'#16233b'},{color:'#16233b',offset:.3},{color:'#ffffff'}],{duration:200,fill:'both'});
+  var plain=panel.querySelector('.calendar-grid button:not([aria-pressed="true"])'),dark=plain?getComputedStyle(plain).color:'#16233b';
+  var ink=run(now,[{color:dark},{color:dark,offset:.3},{color:'#ffffff'}],{duration:200,fill:'both'});
   var done=false;
   function land(){if(done)return;done=true;try{ink.cancel()}catch(e){}now.classList.remove('ca-sliding');
     var fade=run(marker,[{opacity:1},{opacity:0}],{duration:110,fill:'both'});fade.finished.then(function(){marker.remove()},function(){marker.remove()});

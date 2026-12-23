@@ -108,6 +108,10 @@ footer a,.city-footer a{color:var(--t-link)}
 .book-volume{box-shadow:8px 7px 12px #0008,18px 14px 22px #0005}
 .book-volume:before{background:repeating-linear-gradient(0deg,#a59d87 0 1px,#cfc6ae 1px 3px);border-color:#8f8772}
 .library-page .book-volume img{filter:brightness(.9)}
+/* открытая книга лежит под лампой: бумага тёплая, а не белая */
+.book-page{background:linear-gradient(90deg,#b3a486,#eee2c7 10%,#e8dbbe 72%,#d5c5a2);color:#3d3625}
+.book-page b{color:#24407c}
+.book-cover:after{background:linear-gradient(270deg,#a3977c,#d6c9ab 12%,#c8ba98);border-color:#9b8e71}
 .library-soon{background:#1a2745;border-color:#4c5f8c}
 @media(max-width:820px){
  .library-book,.library-page .journal-card{background:#141e37;border-color:#2b3d66;border-top-color:#3a5da8}
