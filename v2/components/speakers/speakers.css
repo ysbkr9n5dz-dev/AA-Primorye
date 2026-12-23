@@ -27,3 +27,16 @@
 .gate-btn:focus-visible{outline:3px solid #1c3b7d55;outline-offset:2px}
 .gate-error{margin:12px 0 0;font-size:15px;color:#a3242c}
 @media(max-width:820px){.speakers-gate>p{font-size:16px}}
+
+/* Кассета вместо решётки динамика: катушки крутятся, пока идёт запись */
+.deck-body{grid-template-columns:minmax(0,1fr) 270px}
+.deck-tape{display:grid;place-items:center}
+.tape{display:block;width:100%;filter:drop-shadow(0 6px 8px #1d2d4f33)}
+.tape text{font:21px Literata,Georgia,serif;fill:#1c3b7d}
+.tape-hub{fill:#fff;stroke:#1c3b7d;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:tape-spin 3.6s linear infinite paused}
+.tape-hub circle{stroke:none}
+.is-playing .tape-hub{animation-play-state:running}
+@keyframes tape-spin{to{transform:rotate(-360deg)}}
+@media(max-width:1000px){.deck-body{grid-template-columns:minmax(0,1fr) 200px}}
+@media(max-width:820px){.deck-tape{padding:18px 0 0}.tape{max-width:230px}}
+@media(prefers-reduced-motion:reduce){.tape-hub{animation:none}}

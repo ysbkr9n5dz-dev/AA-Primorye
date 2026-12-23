@@ -101,7 +101,7 @@ function flapSet(box,text,delay){
 /* если вкладка была в фоне, таймеры браузер притормаживает — по возвращении ставим цифры точно */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;document.querySelectorAll('.tb-flap i').forEach(el=>{if(el._to){clearTimeout(el._d);clearInterval(el._t);el.textContent=el._to}})});
 function tbStatus(diff,date){
-  if(diff<=0) return ['идёт сейчас','live'];
+  if(diff<=0) return ['идёт, ещё '+(60+diff)+'\u00a0мин','live'];
   if(diff<60) return ['через '+diff+' мин','soon'];
   const t=Schedule.today(),d=Math.round((date-t)/864e5);
   if(d===0) return ['сегодня','soon'];
@@ -121,7 +121,7 @@ function renderNext(){
       const f=flapBox();f.dataset.first='1';li.firstChild.prepend(f);ul.append(li)}
     const b=li.firstChild; b.onclick=()=>openGroup(m.g);
     const [st,cls]=tbStatus(diff,date), open=Schedule.status(m,date)==='open';
-    b.className='tb-row'+(i===0?' first':'');
+    b.className='tb-row'+(i===0?' first':'')+(diff<=0?' is-live':'');b.style.setProperty('--live',diff<=0?-diff/60:0);
     b.setAttribute('aria-label',`${m.t}, ${st}: группа «${m.grp.name}», ${m.type==="online"?"онлайн":A[m.a][0]}`);
     b.querySelector('.tb-name').textContent='«'+m.grp.name+'»';
     b.querySelector('.tb-where').textContent=(m.type==="online"?"Онлайн, "+m.plat:(state.city==="Все"?m.city+", ":"")+A[m.a][0])+', '+(open?'открытое':'закрытое');
@@ -157,6 +157,7 @@ function chips(box,items,key){
 chips("#f-type",["Все","Очно","Онлайн"],"fType");
 
 function renderDays(){
+  const snap=window.ScheduleAnim&&ScheduleAnim.snap();
   const today=Schedule.today(),now=nowVl(),picked=state.scheduleDate||today;
   /* неделя — с сегодняшнего дня на 7 дней вперёд, без прошедших дней */
   const week=Array.from({length:7},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i));
@@ -175,10 +176,10 @@ function renderDays(){
   const box=$('#days');box.replaceChildren();
   let priority=null;
   groups.forEach(g=>g.meetings.forEach(m=>{const distance=(g.date.getTime()-today.getTime())/86400000*1440+mins(m.t)-now.min;if(distance>-60&&(!priority||distance<priority.distance))priority={m,date:g.date,distance}}));
-  if(!n){box.innerHTML='<div class="empty">По выбранным условиям собраний нет. Попробуйте другой день, сбросьте фильтры или посмотрите <a href="#online">онлайн-собрания</a>.</div>';return}
+  if(!n){box.innerHTML='<div class="empty">По выбранным условиям собраний нет. Попробуйте другой день, сбросьте фильтры или посмотрите <a href="#online">онлайн-собрания</a>.</div>';if(window.ScheduleAnim)ScheduleAnim.play(snap);return}
   groups.forEach(({date,meetings})=>{
     if(!meetings.length)return;
-    const group=document.createElement('div');group.className='agenda-day planner-sheet';
+    const group=document.createElement('div');group.className='agenda-day planner-sheet';group.dataset.key=key(date);
     const binding=document.createElement('div');binding.className='planner-binding';binding.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)binding.append(document.createElement('span'));
     const header=document.createElement('div');header.className='planner-header';
     const weekday=new Intl.DateTimeFormat('ru-RU',{weekday:'long'}).format(date),monthYear=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(date).replace(/^\d+\s/,'');
@@ -186,7 +187,7 @@ function renderDays(){
     header.querySelector('h3').setAttribute('aria-label',dayLabel(date));group.append(binding,header);
     const list=document.createElement('ul');list.className='agenda-list';
     meetings.forEach(m=>{
-      const li=document.createElement('li');li.className='agenda-meeting'+(priority&&priority.m===m&&priority.date===date?' nearest':'');
+      const li=document.createElement('li');li.className='agenda-meeting'+(priority&&priority.m===m&&priority.date===date?' nearest':'');li.dataset.key=[key(date),m.g,m.t,m.type].join(' ');li.dataset.start=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),0,mins(m.t))-VL_OFFSET*3600e3;
       const status=Schedule.status(m,date)==='open'?'Открытое':'Закрытое',type=m.type==='online'?'Онлайн':m.type==='hybrid'?'Очно и онлайн':'Очно';
       const address=m.a?(m.grp&&m.grp.city?PLACE(m.grp.city)+', ':'')+A[m.a][0]:m.plat||'Онлайн';const entry=m.a&&A[m.a][1]?A[m.a][1]:'';
       li.innerHTML=`<div class="agenda-time"><span>${m.t}</span><small>до ${fmt(mins(m.t)+60)}</small></div><div class="agenda-info"><button class="agenda-name" type="button">${m.grp.name}</button><p>${state.fCity==='Все'&&m.city!=='Онлайн'?m.city+', ':''}${address}</p>${entry?`<small class="agenda-entry">${entry}</small>`:''}<div class="agenda-meta"><span class="${status==='Открытое'?'is-open':''}" title="${status==='Открытое'?'Может прийти любой: родственник, друг, специалист':'Для всех, кто хочет бросить пить, в том числе впервые'}">${status}</span><span>${type}</span>${(m.grp.tags||[]).map(t=>`<span>${t}</span>`).join('')}</div><small class="status-hint">${status==='Открытое'?'Открытое — может прийти любой: родственник, друг, специалист':'Закрытое — для всех, кто хочет бросить пить, в том числе впервые'}</small></div><div class="agenda-actions"></div>`;
@@ -194,6 +195,7 @@ function renderDays(){
       const actions=li.querySelector('.agenda-actions');for(const[label,url]of [['Маршрут',mapUrl(m)],['Подключиться',m.link]]){if(!url)continue;const a=document.createElement('a');a.className='btn line small';a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener';actions.append(a)}list.append(li);
     });group.append(list);box.append(group);
   });
+  if(window.ScheduleAnim)ScheduleAnim.play(snap);
 }
 
 /* ---------- ОНЛАЙН ---------- */
@@ -206,6 +208,8 @@ function daysText(list){
 function renderOnline(){
   const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const where=p=>p==="MAX"?"мессенджер MAX":(p||"онлайн");
+  /* номера и коды в тексте доступа — кнопки, копируются нажатием (copy.js) */
+  const access=v=>esc(v).replace(/\d[\d ]{2,}\d/g,n=>`<button type="button" class="copy" data-copy="${n.replace(/ /g,"")}" aria-label="Скопировать ${n}">${n}</button>`);
   const occ=[],always=[];
   ONLINE.forEach(o=>{
     if(o.everyHours){always.push(o);return}
@@ -229,18 +233,18 @@ function renderOnline(){
     let rows=all.filter(o=>o.d===day).sort((a,b)=>mins(a.t)-mins(b.t)||(b.local?1:0)-(a.local?1:0));
     if(sel===0)rows=rows.filter(o=>mins(o.t)+60>now.min);
     if(night.checked)rows=rows.filter(o=>mins(o.t)>=420);
-    const row=(o,live)=>`<a class="orow${live?" live":""}${o.local?" local":""}" href="${esc(o.link)}" target="_blank" rel="noopener">
+    const row=(o,live)=>`<div class="orow${live?" live":""}${o.local?" local":""}"${live?` style="--live:${(now.min-mins(o.t))/60}"`:""}>
       <span class="orow-time">${o.t}</span><span class="orow-name">${esc(o.name)}</span>
-      <span class="orow-meta">${live?'<b class="orow-live">идёт сейчас</b>':""}<span class="orow-plat">${esc(where(o.plat))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}${o.note?`<span>${esc(o.note)}</span>`:""}</span>
-      <span class="orow-go">Подключиться</span></a>`;
+      <span class="orow-meta">${live?'<b class="orow-live">идёт, ещё '+(60+mins(o.t)-now.min)+'\u00a0мин</b>':""}<span class="orow-plat">${esc(where(o.plat))}</span>${o.access?`<span>${access(o.access)}</span>`:""}${o.note?`<span>${esc(o.note)}</span>`:""}</span>
+      <a class="orow-go" href="${esc(o.link)}" target="_blank" rel="noopener" aria-label="Подключиться: ${esc(o.name)}">Подключиться</a></div>`;
     const alw=always.map(o=>{const step=o.everyHours,off=TZ_OFFSET[o.tz]??VL_OFFSET,hTz=Math.floor(((now.min/60)-VL_OFFSET+off+48))%24;
       const toV=h=>pad(((h-off+VL_OFFSET)%24+24)%24)+":00";
       let first,live=false,info;
       if(sel===0){let n=hTz+1;while(n%step)n++;live=hTz%step===0;first=live?toV(hTz):toV(n);
         info="круглосуточно, каждые "+step+" ч; ближайшие: "+[0,1,2].map(k=>toV(n+k*step)).join(", ")}
       else{const vs=[];for(let h=0;h<24;h+=step)vs.push(toV(h));vs.sort();first=(night.checked&&vs.find(v=>v>="07:00"))||vs[0];info="круглосуточно, каждые "+step+" ч: "+vs.join(", ")}
-      return {m:mins(first)+(live?-1:0),h:`<a class="orow${live?" live":""}" href="${esc(o.link)}" target="_blank" rel="noopener"><span class="orow-time">${first}</span><span class="orow-name">${esc(o.name)}</span>
-      <span class="orow-meta">${live?'<b class="orow-live">идёт сейчас</b>':""}<span class="orow-plat">${esc(where(o.platform))}</span>${o.access?`<span>${esc(o.access)}</span>`:""}<span>${info}</span></span><span class="orow-go">Подключиться</span></a>`}});
+      return {m:mins(first)+(live?-1:0),h:`<div class="orow${live?" live":""}"${live?` style="--live:${now.min%60/60}"`:""}><span class="orow-time">${first}</span><span class="orow-name">${esc(o.name)}</span>
+      <span class="orow-meta">${live?'<b class="orow-live">идёт, ещё '+(60-now.min%60)+'\u00a0мин</b>':""}<span class="orow-plat">${esc(where(o.platform))}</span>${o.access?`<span>${access(o.access)}</span>`:""}<span>${info}</span></span><a class="orow-go" href="${esc(o.link)}" target="_blank" rel="noopener" aria-label="Подключиться: ${esc(o.name)}">Подключиться</a></div>`}});
     const items=rows.map(o=>({m:mins(o.t),h:row(o,sel===0&&mins(o.t)<=now.min)})).concat(alw).sort((x,y)=>x.m-y.m);
     let html=rows.length?items.map(x=>x.h).join(""):alw.map(x=>x.h).join("")+`<p class="orow-empty">${sel===0?"Сегодня собраний больше нет — посмотрите завтра.":"На этот день собраний нет."}</p>`;
     list.innerHTML=html;

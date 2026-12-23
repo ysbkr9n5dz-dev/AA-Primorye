@@ -1,0 +1,55 @@
+/* Движение: плашка и счётчик расписания, полоса «идёт», копирование, книга с полки (24.12.2026) */
+.count-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* плашка под выбранной кнопкой (schedule-anim.js) */
+.has-pill{position:relative}
+.has-pill>button{position:relative;z-index:1;transition:color .2s}
+.pill{position:absolute;z-index:0;left:0;top:0;background:#1c3b7d;border-radius:6px;pointer-events:none}
+#oday .pill{border-radius:999px}
+.schedule-page .has-pill>button[aria-pressed=true],#oday.has-pill>.oday-btn[aria-pressed=true]{background:transparent!important;border-color:transparent;color:#fff!important}
+.schedule-page .has-pill>button:not([aria-pressed=true]):not(:hover),#oday.has-pill>.oday-btn:not([aria-pressed=true]){background:transparent}
+.schedule-toolbar #f-type .chip:last-of-type{border-right:1px solid #b6c2d4;border-radius:0 5px 5px 0}
+.schedule-toolbar #f-type .chip[aria-pressed=true]{border-color:#1c3b7d}
+
+/* число собраний */
+.schedule-page .count{display:flex;align-items:baseline;gap:.35em;position:relative}
+.count-num{display:inline-flex;height:1.2em;overflow:hidden;font:400 30px/1.2 Literata,Georgia,serif;color:#1c3b7d;font-variant-numeric:lining-nums tabular-nums}
+.count-num span{display:block;height:max-content}.count-num b{display:block;height:1.2em;font-weight:400}
+
+/* собрание идёт: --live — доля прошедшего часа */
+.tb-row.is-live,.agenda-meeting.is-live,.orow.live{background:linear-gradient(#dff3ea,#dff3ea) 0 0/calc(var(--live,0)*100%) 100% no-repeat #f6fbf8;transition:background-size .6s linear}
+.agenda-meeting.is-live{border-radius:6px}
+.agenda-meeting.is-live .agenda-time small{color:#17613f;font-weight:600}
+.orow-live{color:#17613f}
+
+/* строка онлайн-собрания: вся строка ведёт по ссылке, кнопки копирования лежат поверх */
+.orow{position:relative}
+.orow-go{text-decoration:none}
+.orow-go::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.orow-go:focus-visible{outline:0}.orow-go:focus-visible::after{outline:3px solid #1c3b7d;outline-offset:2px;border-radius:10px}
+
+/* копирование (copy.js) */
+.copy{position:relative;z-index:1;font:inherit;font-weight:600;color:#1c3b7d;background:#fff;border:1px solid #b6c2d4;border-radius:5px;padding:3px 9px;min-height:32px;cursor:pointer;white-space:nowrap}
+.copy:hover{border-color:#1c3b7d}.copy:focus-visible{outline:3px solid #9db7e8;outline-offset:2px}
+.copy span,.pcard .copy span{display:inline-block;white-space:pre;font:inherit;color:inherit;margin:0}
+.copy.is-done{color:#17613f;border-color:#17613f}
+.copy-line{display:block;margin-top:10px;font-size:14px;font-weight:400;min-height:44px;padding:8px 14px}
+@media(pointer:coarse){.orow .copy{min-height:44px;padding:8px 12px}}
+
+/* книга с полки (book-open.js) */
+.library-page .library-book button.book-volume{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+button.book-volume:after{transition:opacity .2s .4s}
+.book-cover{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.22,1,.36,1)}
+.library-page .book-cover img{backface-visibility:hidden}
+.book-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(270deg,#d9cfb8,#efe8d8 12%);border:1px solid #d3cab5;border-radius:4px 2px 2px 4px;transform:rotateY(180deg);backface-visibility:hidden}
+.book-page{position:absolute;inset:3px 2px 3px 0;display:flex;flex-direction:column;gap:9px;padding:20px 14px 14px 18px;background:linear-gradient(90deg,#e6dfcd,#fffdf6 9%);border-radius:0 3px 3px 0;font:12.5px/1.45 'Golos Text',sans-serif;color:#38445a}
+.book-page b{font:400 17px/1.2 Literata,Georgia,serif;color:#1c3b7d}
+.library-page .book-page img{width:26px;height:26px;margin-top:auto}
+.library-book.is-open{position:relative;z-index:3}
+.library-book.is-open .book-shelf{z-index:3}
+.library-page .library-book.is-open button.book-volume{transform:translate(46%,-12px) scale(1.06)}
+.is-open button.book-volume:after{opacity:0;transition-delay:0s}
+.is-open .book-cover{transform:rotateY(-168deg)}
+@media(max-width:820px){.book-page{padding:12px 9px 10px 12px;font-size:11.5px;line-height:1.35;gap:6px}.book-page b{font-size:14.5px}.library-page .library-book.is-open button.book-volume{transform:translate(46%,-6px)}}
+
+@media(prefers-reduced-motion:reduce){.pill,.book-cover,.library-page .library-book button.book-volume,button.book-volume:after,.tb-row.is-live,.agenda-meeting.is-live,.orow.live{transition:none}}

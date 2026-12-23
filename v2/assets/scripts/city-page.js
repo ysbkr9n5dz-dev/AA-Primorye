@@ -12,7 +12,9 @@
     document.querySelectorAll('.city-meeting[data-start]').forEach(row => {
       const t = +row.dataset.start * 1000;
       row.classList.toggle('is-past', t + H < now);
-      row.classList.toggle('is-live', t <= now && now < t + H);
+      const live = t <= now && now < t + H;
+      row.classList.toggle('is-live', live);
+      if (live) { row.style.setProperty('--live', (now - t) / H); row.querySelector('time').dataset.left = 'идёт, ещё ' + Math.ceil((t + H - now) / 60e3) + '\u00a0мин'; }
       if (!next && t + H > now && row.dataset.format !== 'online') next = row;
     });
     const when = document.getElementById('next-when'), info = document.getElementById('next-info'), go = document.getElementById('next-go');
