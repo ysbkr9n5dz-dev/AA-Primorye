@@ -31,9 +31,8 @@
 /* копирование (copy.js) */
 .copy{position:relative;z-index:1;font:inherit;font-weight:600;color:#1c3b7d;background:#fff;border:1px solid #b6c2d4;border-radius:5px;padding:3px 9px;min-height:32px;cursor:pointer;white-space:nowrap}
 .copy:hover{border-color:#1c3b7d}.copy:focus-visible{outline:3px solid #9db7e8;outline-offset:2px}
-.copy span,.pcard .copy span{display:inline-block;white-space:pre;font:inherit;color:inherit;margin:0}
+.copy span{display:inline-block;white-space:pre;font:inherit;color:inherit;margin:0}
 .copy.is-done{color:#17613f;border-color:#17613f}
-.copy-line{display:block;margin-top:10px;font-size:14px;font-weight:400;min-height:44px;padding:8px 14px}
 @media(pointer:coarse){.orow .copy{min-height:44px;padding:8px 12px}}
 
 /* книга с полки (book-open.js) */

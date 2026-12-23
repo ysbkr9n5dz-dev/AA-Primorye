@@ -10,9 +10,6 @@
     a.href = item.href;
     if (/^https?:/.test(item.href)) { a.target = '_blank'; a.rel = 'noopener'; }
     box.append(a);
-    const copy = el('button', 'copy copy-line', 'Скопировать');
-    copy.type = 'button'; copy.dataset.copy = item.value; copy.setAttribute('aria-label', 'Скопировать ' + item.value);
-    box.append(copy);
     if (item.person) box.append(el('em', null, item.person));
     if (item.note) box.append(el('em', null, item.note));
     return box;
