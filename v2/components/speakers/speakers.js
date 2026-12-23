@@ -1,5 +1,5 @@
 (() => {
-const stylesheet = new URL('speakers.css?v=20261224b', document.currentScript.src).href;
+const stylesheet = new URL('speakers.css?v=20261224c', document.currentScript.src).href;
 let records = [];
 class AASpeakers extends HTMLElement {
   static get observedAttributes() { return ['collapsed']; }
