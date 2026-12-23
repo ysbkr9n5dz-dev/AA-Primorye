@@ -1,0 +1,167 @@
+/* Предметы тёмной темы. Пишется как обычный CSS: приставку html[data-theme=dark] добавит tools/build_dark.py.
+   Идея: ночь над морем, в которой горит свет. Синий остаётся фоном, тёплый свет стоит там, где люди:
+   собрание идёт, дверь открыта, на карте есть группа, играет запись. */
+
+/* эти правила скрипт не трогает, они описаны ниже целиком */
+/* keep: \.fr-cv | \.journal-placeholder | \.journal-cover | \.book-cover | \.book-page | \.nr-sum | \.gv | \.door- | \.room-horizon | \.device-(camera|home) */
+
+/* ---------- поверхности ---------- */
+html{background:var(--n-page)}
+body{background:var(--n-deep)}
+header.top,.hero,.home-events,.fsec-white,.city-crumbs,.city-next{background:var(--n-page)}
+.schedule-page,.family-page{background:var(--n-base)}
+.top .brand,.city-brand-name{color:var(--t-head)}
+aa-speakers:focus-visible,main>[tabindex='-1']:focus-visible{outline:0}
+footer,.city-footer{background:var(--n-deep);border-top:1px solid #16213c;color:var(--t-2)}
+footer a,.city-footer a{color:var(--t-link)}
+.mk{--mk:rgba(127,166,255,.24)}
+.btn.primary,.city-button:not(.secondary),.orow-go,.st-btn.primary{background:var(--f-brand);border-color:var(--f-brand2);color:#fff!important}
+.aa-logo{border-radius:6px}
+
+/* ---------- море ---------- */
+/* то же фото, что днём: умножение на синий превращает туман в ночное небо, блики на воде остаются */
+.hero-sea{background:
+  linear-gradient(to bottom,#101a30 0%,rgba(16,26,48,.86) 14%,rgba(16,26,48,.36) 36%,rgba(12,20,38,0) 54%,rgba(12,20,38,.55) 84%,#0c1426 100%),
+  linear-gradient(to bottom,#2a4070 30%,#46629c 56%,#2b437a 100%),
+  var(--photo-1) center 70%/cover no-repeat!important;background-blend-mode:normal,multiply,normal!important;filter:none}
+.hero:before{background:radial-gradient(ellipse at right top,#1b2b50,transparent 68%)}
+.hero-selftest a,.hero-family a{color:#cddbff}
+@media(max-width:820px){.hero:before{background:linear-gradient(to bottom,rgba(16,26,48,0) 10%,#101a30 100%),linear-gradient(to right,#101a30 0%,rgba(16,26,48,.9) 40%,rgba(16,26,48,.2) 100%),linear-gradient(#35507f,#46629c),var(--photo-1) 62% 70%/cover no-repeat;background-blend-mode:normal,normal,multiply,normal;opacity:1}}
+
+/* ---------- табло ---------- */
+.next.tablo{background:linear-gradient(#1b2948,#15203a)!important;border-top-color:#3a5da8;box-shadow:0 34px 60px -30px #000c,0 0 0 1px #2b3d66,inset 0 1px 0 #ffffff12!important}
+.tb-hang:before,.tb-hang:after{background:#3a4c74}
+.tb-flap i{background:linear-gradient(#111c35 50%,#0b1428 50%);color:#ffdc9a;text-shadow:0 0 12px #ffb95080;box-shadow:inset 0 0 0 1px #2a3b63,inset 0 -1px #0008}
+.tb-flap i:after{background:#050a16}
+.tb-flap i.tb-c{background:none;box-shadow:none;color:#ffdc9a}
+.tb-list li{border-bottom-color:#2a3b62}
+.tb-row:hover{background-color:#22335a}
+.tb-name{color:var(--t-head)}
+
+/* ---------- собрание идёт: освещённое окно ---------- */
+.tb-row.is-live,.agenda-meeting.is-live,.orow.live{background:linear-gradient(90deg,#3f311b,#6a4f24) 0 0/calc(var(--live,0)*100%) 100% no-repeat #2a2318;box-shadow:inset 0 0 0 1px #7a5f33,0 0 28px -8px #ffb95059}
+.city-meeting.is-live::before{background:linear-gradient(90deg,#3f311b,#6a4f24) 0 0/calc(var(--live,0)*100%) 100% no-repeat #2a2318;box-shadow:inset 0 0 0 1px #7a5f33,0 0 28px -8px #ffb95059}
+.is-live :is(.status-hint,.tb-where,.agenda-info p,.agenda-entry,.agenda-meta,.city-muted),.orow.live .orow-meta,.is-live .agenda-meta span{color:#d9cfb9}
+.tb-st.live{background:var(--w-fill);color:#2a1f0c}
+.agenda-meeting.is-live .agenda-time small,.orow-live,.city-card-bd .city-card-date.is-live,.city-meeting.is-live time::after{color:var(--w-1)}
+.orow.live{border-color:#7a5f33;border-left-color:var(--w-2)}
+.orow.live .orow-time,.city-meeting.is-live time{color:var(--w-1)}
+
+/* ---------- книга размышлений ---------- */
+.reading-spread{background:#17233f;box-shadow:0 2px 0 #2a3a60,0 4px 0 #182440,0 5px 0 #30426c,0 7px 0 #182440,0 8px 0 #22325a,0 26px 50px #0009}
+.reading-spread:after{border-color:#35549c;background:transparent;box-shadow:0 10px 24px #0006}
+.reading-spread:before{background:linear-gradient(90deg,transparent,#0000001f 35%,#0006 49%,#ffffff14 53%,#00000040 64%,transparent)}
+.reading-front{background:linear-gradient(90deg,#141f39 0%,#1a2745 7%,#1a2745 89%,#121c34 100%)}
+.reading-paper{color:var(--t-1);background:radial-gradient(90% 60% at 60% 0,#ffd99a12,transparent),linear-gradient(90deg,#121c34 0%,#1a2745 6%,#1a2745 94%,#17233f 100%)}
+.reading-date-display{color:var(--t-head)}
+.reading-quote blockquote{color:#b9c4db}
+.reading-front:after{background:linear-gradient(90deg,#a87a35,#e3b566 48%,#bd8d45)}
+.reading-sea-mark{color:var(--w-1);opacity:.85}
+.pt-still,.pt-face,.pt-ghost{background:#1a2745}
+.pt-tint{background:#02060f}
+@media(max-width:820px){.reading-front{background:linear-gradient(90deg,#141f39,#1a2745 8%);border-bottom-color:#2a3a60}.reading-paper{background:radial-gradient(90% 40% at 60% 0,#ffd99a12,transparent),linear-gradient(90deg,#121c34,#1a2745 7%,#1a2745 95%,#17233f)}}
+
+/* ---------- афиша на главной ---------- */
+.event-feature{background:#17233f;color:var(--t-head)}
+.event-feature .event-kicker{color:var(--w-1)}
+.event-photo{background:#0c1426}
+
+/* ---------- дверь: в комнате горит свет и ложится на пол ---------- */
+.door-scene{background:radial-gradient(46% 44% at 50% 43%,#ffc06238,#ffb85014 55%,transparent),radial-gradient(ellipse at 55% 44%,#22315a 0%,#17223e 48%,#101930 80%)}
+.door-wall-line{background:linear-gradient(90deg,transparent,#33456f 20%,#33456f 80%,transparent)}
+.door-floor{background:linear-gradient(#141e37,#0c1426)}
+.door-frame{background:linear-gradient(90deg,#4a5a80,#a08a62 7%,#7d6c50 90%,#3b4a6e);box-shadow:0 0 26px #ffc46b40}
+.door-room{background:radial-gradient(90% 60% at 60% 30%,#fff3cf,#ffd98f 45%,#e9a94e);box-shadow:inset 7px 4px 20px #9c6a2455}
+.room-horizon{background:linear-gradient(#c98f43,#f0bd6c);border-top-color:#b57f38}
+.door-leaf{background:linear-gradient(105deg,#3a5794,#234a94 62%,#18357a);border-color:#4c6db5;box-shadow:3px 0 0 #ffce7f,8px 6px 26px #0009}
+.door-light{background:none;clip-path:none;filter:blur(6px)}
+@media(max-width:820px){.door-light{filter:blur(3px)}}
+.door-light:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ffd58ce6,#ffcb7d9c 28%,#ffc06a4f 56%,#ffb95a1a 80%,#ffb95a00);clip-path:polygon(24% 0,77% 0,100% 100%,0 100%)}
+.door-caption{color:#fff1d0;text-shadow:0 0 12px #0c1426,0 0 3px #0c1426}
+
+/* ---------- расписание: листы ежедневника ---------- */
+.agenda-day.planner-sheet{background:#17233f;border-color:#2b3d66;border-top-color:#3a5da8;box-shadow:0 2px 0 #22325a,0 4px 0 #14203b,0 6px 0 #2b3d66,0 18px 35px #0007}
+.planner-sheet:before{background:#2b3d66}
+.planner-sheet:after{border-color:#2f4c8f}
+.planner-binding span{background:linear-gradient(to bottom,#4c5d82,#a9b6d0 35%,#74849f 60%,#35456a);border-color:#22304f}
+.planner-header{border-bottom-color:#34476f}
+
+/* ---------- планшет онлайн-собраний ---------- */
+.online-device{background:linear-gradient(135deg,#2b3a5e,#141e38 45%,#24314f);border-color:#3b4d78;box-shadow:0 0 90px -10px #5f8bff33,0 30px 60px -30px #000c}
+.online-screen{background:radial-gradient(120% 60% at 50% 0,#22335c,#17233f 70%);border-color:#0a1122}
+@media(max-width:820px){.online-device{background:none;box-shadow:none}.online-screen{background:none}}
+
+/* ---------- календарь ---------- */
+.calendar-sheet{background-color:#1a2745;border-color:#34476f;box-shadow:0 2px 0 #26365d,0 4px 0 #17233f,0 5px 0 #34476f,0 16px 30px #0008}
+.calendar-sheet .calendar-grid button[aria-current=date]{border-color:var(--w-2)}
+
+/* ---------- полка ---------- */
+.book-grid{background:#141e37;border-color:#2b3d66;border-top-color:#3a5da8}
+.book-grid:before,.library-page{--lamp:#ffcf8a4d}
+.book-grid:before{background:
+  radial-gradient(15% 88% at 16.67% 0,var(--lamp),transparent),radial-gradient(15% 88% at 50% 0,var(--lamp),transparent),radial-gradient(15% 88% at 83.33% 0,var(--lamp),transparent),
+  repeating-linear-gradient(90deg,#00000014 0 1px,transparent 1px 5px),linear-gradient(90deg,#0f1830,#1f2c4c 8%,#1f2c4c 92%,#0f1830);box-shadow:inset 0 14px 26px -14px #000a}
+.journal-grid:before{background:
+  radial-gradient(11% 88% at 12.5% 0,var(--lamp),transparent),radial-gradient(11% 88% at 37.5% 0,var(--lamp),transparent),radial-gradient(11% 88% at 62.5% 0,var(--lamp),transparent),radial-gradient(11% 88% at 87.5% 0,var(--lamp),transparent),
+  repeating-linear-gradient(90deg,#00000014 0 1px,transparent 1px 5px),linear-gradient(90deg,#0f1830,#1f2c4c 8%,#1f2c4c 92%,#0f1830)}
+.book-shelf:after{background:linear-gradient(#8a6f49 0,#6c5536 28%,#5d482d 32%,#6b5435 74%,#46351f);box-shadow:0 2px 0 #0004,0 16px 20px -7px #000b}
+.book-volume{box-shadow:8px 7px 12px #0008,18px 14px 22px #0005}
+.book-volume:before{background:repeating-linear-gradient(0deg,#a59d87 0 1px,#cfc6ae 1px 3px);border-color:#8f8772}
+.library-page .book-volume img{filter:brightness(.9)}
+.library-soon{background:#1a2745;border-color:#4c5f8c}
+@media(max-width:820px){
+ .library-book,.library-page .journal-card{background:#141e37;border-color:#2b3d66;border-top-color:#3a5da8}
+ .book-shelf{background:radial-gradient(46% 90% at 50% 0,var(--lamp),transparent),repeating-linear-gradient(90deg,#00000014 0 1px,transparent 1px 5px),linear-gradient(90deg,#0f1830,#1f2c4c 10%,#1f2c4c 90%,#0f1830);box-shadow:inset 0 14px 26px -14px #000a}
+ .book-grid{background:none}
+}
+
+/* ---------- газета ---------- */
+.about-section .aa-newspaper{box-shadow:0 1px 1px #0006,0 14px 28px -6px #0007,0 40px 70px -24px #000a}
+.aa-newspaper .newspaper-masthead h2,.aa-newspaper .about-lead:first-letter{background:linear-gradient(180deg,#fff6df 0%,#f3ddb0 52%,#c9a467 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+.aa-newspaper .newspaper-masthead img{box-shadow:0 0 0 3px #1a2540,0 0 0 4px #c9a467,0 0 0 7px #1a2540,0 0 0 7.6px #c9a46780,0 3px 12px 4px #0008}
+.aa-newspaper .about-lead{color:var(--t-head)}
+.aa-newspaper .about-grid p,.aa-newspaper .about-more p{color:#cfd6e4}
+.aa-newspaper .btn{background:#ffffff0f;border-color:#6d82ad;color:var(--t-link)}
+
+/* ---------- близким: сиреневый становится сливовым ---------- */
+.family-page{--dusk:#c9b8f3;--dusk-w:#2c2450}
+.fh{background:linear-gradient(90deg,#4f4682 35%,#a58a9c 78%,#8b7698),url(../images/family/cups.jpg) center/cover no-repeat;background-blend-mode:multiply,normal}
+.fh:before{background:linear-gradient(90deg,#120f26f2 0%,#120f26c9 36%,#120f2647 58%,#120f261f 100%)}
+.fh-eyebrow{background:#120f2699;color:#d9ccf8}
+.fsec-lilac{background:#17152e;border-color:#2d2752}
+.fa-list{background:#1f1c3c;border-color:#3a3366}.fa-row{border-top-color:#2f2a56}
+.ft-ic{background:#322a5a;color:#d5c8f7}
+.fa-ph{background:#2a2450}.fa-ph a{color:#ded3fa}
+.fs-n{box-shadow:0 0 0 6px var(--n-page)}
+.fs li:last-child .fs-n{background:#7a68ad}
+.fr-cv{filter:brightness(.92)}
+@media(max-width:900px){.fh{background-image:linear-gradient(#5b5190 40%,#a58a9c 80%),url(../images/family/cups-m.jpg);background-position:0 0,78% bottom;background-size:auto,210% auto;background-color:#120f26}.fh:before{background:linear-gradient(180deg,#120f26 0%,#120f26f2 50%,#120f2633 76%)}}
+@media(max-width:820px){.fa-call .btn{background:#6b5aa0;border-color:#8a78c2;box-shadow:0 10px 24px -10px #000a}}
+
+/* ---------- страницы городов ---------- */
+.city-hero-copy :is(h1,p,.city-back){text-shadow:0 0 18px #0c1426,0 0 5px #0c1426}
+.city-hero{background-color:#0c1426}
+.city-card-ph{filter:brightness(.86) saturate(.95)}
+.city-card-ph:after{background:linear-gradient(180deg,#0a122600 30%,#0a1226e0)}
+.city-first{background:linear-gradient(155deg,#22335c,#1a2745)}
+.city-days i:not(.on){color:var(--t-3)}
+.city-subtitle{color:var(--t-head)}
+
+/* ---------- карта ---------- */
+.city-hero.city-hero-map{background:linear-gradient(90deg,#101a30 0%,#0e1830 55%,#0b1428 100%)}
+.mp-sea{fill:#0b1630}
+.mp-nb{fill:#121d36;stroke:#22315a}
+.mp-land{fill:#1c2b50;stroke:#5b78b8}
+.mp-sea-t{fill:#6d82ad}
+.mp-dot{fill:#ffd58c;stroke:#3a2b12;stroke-width:1.5;filter:drop-shadow(0 0 5px #ffb950)}
+.mp-halo{fill:#ffb950;opacity:.2}
+.mp-pt:hover .mp-halo,.mp-pt:focus-visible .mp-halo{opacity:.42}
+.mp-nm{fill:var(--t-head);stroke:#0f1a34}
+.mp-gc{fill:#b7c3dc;stroke:#0f1a34}
+
+/* ---------- окна и меню ---------- */
+#dlg,.selftest{background:var(--n-card);box-shadow:0 30px 90px #000c,0 0 0 1px #2b3d66}
+.menu-theme{border-color:var(--l-soft)}
+
+/* ---------- телефон доверия ---------- */
+.landline-visual img{filter:brightness(1.14)}

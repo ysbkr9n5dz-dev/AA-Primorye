@@ -1,11 +1,12 @@
 (() => {
-const stylesheet = new URL('speakers.css?v=20261224c', document.currentScript.src).href;
+const stylesheet = new URL('speakers.css?v=20261225a', document.currentScript.src).href;
 let records = [];
 class AASpeakers extends HTMLElement {
   static get observedAttributes() { return ['collapsed']; }
   attributeChangedCallback() { this.refreshMini?.(); }
   connectedCallback() {
     if (this.shadowRoot) return;
+    this.toggleAttribute('data-dark', document.documentElement.dataset.theme === 'dark');
     this.attachShadow({mode:'open'});
     this.gate();
   }
@@ -21,7 +22,7 @@ class AASpeakers extends HTMLElement {
     this.shadowRoot.replaceChildren();
     this.build();
   }
-  loadError() { this.shadowRoot.innerHTML = '<p style="padding:48px 24px;font:16px/1.5 Arial,sans-serif;color:#1c3b7d">Не удалось загрузить записи. Проверьте интернет и обновите страницу.</p>'; }
+  loadError() { this.shadowRoot.innerHTML = '<p style="padding:48px 24px;font:16px/1.5 Arial,sans-serif">Не удалось загрузить записи. Проверьте интернет и обновите страницу.</p>'; }
   async gate() {
     try { if (await this.load()) return this.open(); } catch (e) { return this.loadError(); }
     const root = this.shadowRoot;

@@ -39,7 +39,18 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #3044
  .toast button{min-height:40px;padding:0 12px;border:1px solid #ffffff66;border-radius:6px;background:transparent;color:#fff;font:inherit;cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){.mbar,.stage{transition:none}}
-</style>
+/* Тёмная тема: вокруг страницы ночь, сама страница PDF чуть притушена */
+[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] body{background:#0c1426;color:#dbe3f3}
+[data-theme=dark] .tools,[data-theme=dark] .mbar{background:#17233f;border-color:#253557}
+[data-theme=dark] .tools :is(button,input){background:#1e2d4f;border-color:#4c6db5}
+[data-theme=dark] :is(.mbtn,.mtitle){color:#b3caff}[data-theme=dark] .mtitle{color:#f4ecda}
+[data-theme=dark] .mcount{color:#a3b1cd}[data-theme=dark] .mnav input{accent-color:#8fb0ff}
+[data-theme=dark] .mbtn:active{background:#ffffff1f}[data-theme=dark] .mzoom[aria-pressed="true"]{background:#3659a8;color:#fff}
+[data-theme=dark] .sheet{box-shadow:0 6px 30px #000a}[data-theme=dark] .sheet canvas{filter:brightness(.88)}
+[data-theme=dark] :is(button,input,a):focus-visible{outline-color:#b3caff}
+[data-theme=dark] .toast{background:#283a62}
+</style><script src="../assets/scripts/theme.js?v=20261225a"></script>
 <div class="tools" role="toolbar" aria-label="Управление чтением"><div class="group"><button id="prev" aria-label="Предыдущая страница">←</button><label class="sr-only" for="page">Страница</label><input id="page" type="number" min="1" value="1"><span id="total">/ …</span><button id="next" aria-label="Следующая страница">→</button></div><div class="group"><button id="out" aria-label="Уменьшить масштаб">−</button><output id="zoom" aria-label="Масштаб">100%</output><button id="in" aria-label="Увеличить масштаб">+</button><button id="fit">По ширине</button></div></div>
 
 <header class="mbar top">

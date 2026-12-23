@@ -85,3 +85,29 @@
 @media(max-width:520px){.deck-foot .audio-volume{display:none}.deck-foot label{grid-column:1/-1;justify-content:center}}
 @media(max-width:370px){.deck-window{grid-template-columns:88px 88px}.deck-window::after{top:52px}.transport{padding-inline:20px;gap:6px}.audio-main{min-width:108px}.audio-small{min-width:46px}}
 @media(prefers-reduced-motion:reduce){.is-playing .tape-hub{animation:none}}
+
+/* Тёмная тема: атрибут data-dark ставит assets/scripts/theme.js. Кассета лежит под лампой, при игре окно светится. */
+:host([data-dark]){--brand-blue:#b3caff;--paper-mist:#0c1426;--foreground-muted:#a3b1cd;--divider:#253557;color:#dbe3f3;color-scheme:dark}
+:host([data-dark]) :is(.speakers-heading h2,.audio-library-mark,.audio-catalogue h3,.audio-row h4,.speakers-gate h2,.audio-mini strong){color:#f4ecda}
+:host([data-dark]) :is(.audio-filters input,.audio-filters select,.gate-row input){background:#17233f;border-color:#34476f;color:#dbe3f3}
+:host([data-dark]) .audio-row{background:#101a30}
+:host([data-dark]) .audio-row.active{background:#1e2d4f;border-left-color:#e3b566}
+:host([data-dark]) .audio-row .record-number{color:#93a2c2}
+:host([data-dark]) .record-listen{border-color:#4c6db5}
+:host([data-dark]) .audio-mini{background:#1e2d4f;border-color:#34476f;border-top-color:#e3b566;box-shadow:0 12px 40px #000a}
+:host([data-dark]) .audio-mini button{border-color:#4c6db5}
+:host([data-dark]) .btn{border-color:#4c6db5}
+:host([data-dark]) .gate-btn{background:#3659a8}
+:host([data-dark]) .gate-error{color:#ffa8a3}
+:host([data-dark]) :is(.gate-btn,.gate-row input):focus-visible{outline-color:#b3caff}
+:host([data-dark]) .audio-deck{background:linear-gradient(160deg,#3a5da8,#29468c 45%,#1f3872);border-color:#4c6db5;box-shadow:inset 0 1px 0 #ffffff40,inset 0 0 0 5px #ffffff0d,0 30px 60px -26px #000,0 0 90px -20px #5f8bff33}
+:host([data-dark]) :is(.deck-label,.deck-window){background:#efe4c9;--brand-blue:#1c3b7d;--foreground-muted:#565c6e}
+:host([data-dark]) .deck-label-top{border-bottom-color:#cdbf9d}
+:host([data-dark]) .deck-window::before{background:#0b1530;transition:background .8s,box-shadow .8s}
+:host([data-dark]) .audio-deck.is-playing .deck-window::before,:host([data-dark]) .is-playing .deck-window::before{background:radial-gradient(ellipse at 50% 50%,#6a4a1c,#2a1f14 75%);box-shadow:inset 0 3px 10px #0007,0 0 34px #ffb95073}
+:host([data-dark]) .tape-hub circle{fill:#efe4c9}
+:host([data-dark]) .transport::before{background:#1a2f63}
+:host([data-dark]) .audio-main{background:#f2dcab;color:#1a2340!important}
+:host([data-dark]) .audio-main:hover{background:#ffeec4}
+:host([data-dark]) .audio-small{background:#24408a;border-color:#5f7fc4}
+:host([data-dark]) .audio-small:hover{background:#2d4d9f}
