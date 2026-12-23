@@ -28,6 +28,12 @@ footer a,.city-footer a{color:var(--t-link)}
 .hero-selftest a,.hero-family a{color:#cddbff}
 @media(max-width:820px){.hero:before{background:linear-gradient(to bottom,rgba(16,26,48,0) 10%,#101a30 100%),linear-gradient(to right,#101a30 0%,rgba(16,26,48,.9) 40%,rgba(16,26,48,.2) 100%),linear-gradient(#35507f,#46629c),var(--photo-1) 62% 70%/cover no-repeat;background-blend-mode:normal,normal,multiply,normal;opacity:1}}
 
+/* когда край блока попадает на дробный пиксель, под ночным слоем светится полоска дневного снимка: срезаем её */
+.hero-sea{-webkit-mask-image:linear-gradient(transparent .6px,#000 2px);mask-image:linear-gradient(transparent .6px,#000 2px)}
+.fh{-webkit-mask-image:linear-gradient(transparent .6px,#000 2px,#000 calc(100% - 2px),transparent calc(100% - .6px));mask-image:linear-gradient(transparent .6px,#000 2px,#000 calc(100% - 2px),transparent calc(100% - .6px))}
+.city-hero:not(.city-hero-map){background-clip:border-box,padding-box;-webkit-mask-image:linear-gradient(transparent .6px,#000 2px);mask-image:linear-gradient(transparent .6px,#000 2px)}
+@media(max-width:820px){.hero:before{-webkit-mask-image:linear-gradient(transparent .6px,#000 2px,#000 calc(100% - 2px),transparent calc(100% - .6px));mask-image:linear-gradient(transparent .6px,#000 2px,#000 calc(100% - 2px),transparent calc(100% - .6px))}}
+
 /* ---------- табло ---------- */
 .next.tablo{background:linear-gradient(#1b2948,#15203a)!important;border-top-color:#3a5da8;box-shadow:0 34px 60px -30px #000c,0 0 0 1px #2b3d66,inset 0 1px 0 #ffffff12!important}
 .tb-hang:before,.tb-hang:after{background:#3a4c74}
@@ -73,10 +79,10 @@ footer a,.city-footer a{color:var(--t-link)}
 .door-frame{background:linear-gradient(90deg,#4a5a80,#a08a62 7%,#7d6c50 90%,#3b4a6e);box-shadow:0 0 26px #ffc46b40}
 .door-room{background:radial-gradient(90% 60% at 60% 30%,#fff3cf,#ffd98f 45%,#e9a94e);box-shadow:inset 7px 4px 20px #9c6a2455}
 .room-horizon{background:linear-gradient(#c98f43,#f0bd6c);border-top-color:#b57f38}
-.door-leaf{background:linear-gradient(105deg,#3a5794,#234a94 62%,#18357a);border-color:#4c6db5;box-shadow:3px 0 0 #ffce7f,8px 6px 26px #0009}
-.door-light{background:none;clip-path:none;filter:blur(6px)}
-@media(max-width:820px){.door-light{filter:blur(3px)}}
-.door-light:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ffd58ce6,#ffcb7d9c 28%,#ffc06a4f 56%,#ffb95a1a 80%,#ffb95a00);clip-path:polygon(24% 0,77% 0,100% 100%,0 100%)}
+.door-leaf{background:linear-gradient(105deg,#3a5794,#234a94 62%,#18357a);border-color:#4c6db5;box-shadow:3px 0 0 #ffce7f,-3px 8px 18px -8px #000c}
+.door-light:before{background:radial-gradient(36% 58% at 50% 6%,#02060f99,#02060f40 55%,#02060f00)}
+.door-light:after{background:linear-gradient(180deg,#ffd58cf2,#ffcb7db8 24%,#ffc06a66 52%,#ffb95a1f 78%,#ffb95a00 96%)}
+@media(max-width:820px){.door-leaf{box-shadow:2px 0 0 #ffce7f,-2px 5px 12px -5px #000c}}
 .door-caption{color:#fff1d0;text-shadow:0 0 12px #0c1426,0 0 3px #0c1426}
 
 /* ---------- расписание: листы ежедневника ---------- */

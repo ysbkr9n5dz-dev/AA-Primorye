@@ -27,7 +27,7 @@
 .calendar-sheet .calendar-grid button.ca-sliding{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 
 .door-scene.door-seen.is-arriving .door-leaf{animation-duration:.6s}
-.door-scene.door-seen.is-arriving .door-light{animation-duration:.7s}
+.door-scene.door-seen.is-arriving .door-light:before,.door-scene.door-seen.is-arriving .door-light:after{animation-duration:.6s}
 
 @media(prefers-reduced-motion:reduce){.pt-stage,.pt-ghost,.ca-stage,.ca-marker{display:none!important}}
 
