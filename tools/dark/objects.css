@@ -145,8 +145,8 @@ footer a,.city-footer a{color:var(--t-link)}
 /* ---------- страницы городов ---------- */
 .city-hero-copy :is(h1,p,.city-back){text-shadow:0 0 18px #0c1426,0 0 5px #0c1426}
 .city-hero{background-color:#0c1426}
-.city-card-ph{filter:brightness(.86) saturate(.95)}
-.city-card-ph:after{background:linear-gradient(180deg,#0a122600 30%,#0a1226e0)}
+.city-card-ph:after{background:linear-gradient(180deg,#0a12262e 30%,#0a1226e6)}
+.city-card-ph h2{color:var(--t-head)!important}
 .city-first{background:linear-gradient(155deg,#22335c,#1a2745)}
 .city-days i:not(.on){color:var(--t-3)}
 .city-subtitle{color:var(--t-head)}
