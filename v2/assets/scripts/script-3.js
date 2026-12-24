@@ -177,6 +177,7 @@ function renderDays(){
   let priority=null;
   groups.forEach(g=>g.meetings.forEach(m=>{const distance=(g.date.getTime()-today.getTime())/86400000*1440+mins(m.t)-now.min;if(distance>-60&&(!priority||distance<priority.distance))priority={m,date:g.date,distance}}));
   if(!n){box.innerHTML='<div class="empty">По выбранным условиям собраний нет. Попробуйте другой день, сбросьте фильтры или посмотрите <a href="#online">онлайн-собрания</a>.</div>';if(window.ScheduleAnim)ScheduleAnim.play(snap);return}
+  const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   groups.forEach(({date,meetings})=>{
     if(!meetings.length)return;
     const group=document.createElement('div');group.className='agenda-day planner-sheet';group.dataset.key=key(date);
@@ -190,7 +191,7 @@ function renderDays(){
       const li=document.createElement('li');li.className='agenda-meeting'+(priority&&priority.m===m&&priority.date===date?' nearest':'');li.dataset.key=[key(date),m.g,m.t,m.type].join(' ');li.dataset.start=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),0,mins(m.t))-VL_OFFSET*3600e3;
       const status=Schedule.status(m,date)==='open'?'Открытое':'Закрытое',type=m.type==='online'?'Онлайн':m.type==='hybrid'?'Очно и онлайн':'Очно';
       const address=m.a?(m.grp&&m.grp.city?PLACE(m.grp.city)+', ':'')+A[m.a][0]:m.plat||'Онлайн';const entry=m.a&&A[m.a][1]?A[m.a][1]:'';
-      li.innerHTML=`<div class="agenda-time"><span>${m.t}</span><small>до ${fmt(mins(m.t)+60)}</small></div><div class="agenda-info"><button class="agenda-name" type="button">${m.grp.name}</button><p>${state.fCity==='Все'&&m.city!=='Онлайн'?m.city+', ':''}${address}</p>${entry?`<small class="agenda-entry">${entry}</small>`:''}<div class="agenda-meta"><span class="${status==='Открытое'?'is-open':''}" title="${status==='Открытое'?'Может прийти любой: родственник, друг, специалист':'Для всех, кто хочет бросить пить, в том числе впервые'}">${status}</span><span>${type}</span>${(m.grp.tags||[]).map(t=>`<span>${t}</span>`).join('')}</div><small class="status-hint">${status==='Открытое'?'Открытое — может прийти любой: родственник, друг, специалист':'Закрытое — для всех, кто хочет бросить пить, в том числе впервые'}</small></div><div class="agenda-actions"></div>`;
+      li.innerHTML=`<div class="agenda-time"><span>${m.t}</span><small>до ${fmt(mins(m.t)+60)}</small></div><div class="agenda-info"><button class="agenda-name" type="button">${esc(m.grp.name)}</button><p>${esc((state.fCity==='Все'&&m.city!=='Онлайн'?m.city+', ':'')+address)}</p>${entry?`<small class="agenda-entry">${esc(entry)}</small>`:''}<div class="agenda-meta"><span class="${status==='Открытое'?'is-open':''}" title="${status==='Открытое'?'Может прийти любой: родственник, друг, специалист':'Для всех, кто хочет бросить пить, в том числе впервые'}">${status}</span><span>${type}</span>${(m.grp.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div><small class="status-hint">${status==='Открытое'?'Открытое — может прийти любой: родственник, друг, специалист':'Закрытое — для всех, кто хочет бросить пить, в том числе впервые'}</small></div><div class="agenda-actions"></div>`;
       li.querySelector('.agenda-name').onclick=()=>openGroup(m.g);
       const actions=li.querySelector('.agenda-actions');for(const[label,url]of [['Маршрут',mapUrl(m)],['Подключиться',m.link]]){if(!url)continue;const a=document.createElement('a');a.className='btn line small';a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener';actions.append(a)}list.append(li);
     });group.append(list);box.append(group);
@@ -208,8 +209,8 @@ function daysText(list){
 function renderOnline(){
   const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const where=p=>p==="MAX"?"мессенджер MAX":(p||"онлайн");
-  /* номера и коды в тексте доступа — кнопки, копируются нажатием (copy.js) */
-  const access=v=>esc(v).replace(/\d[\d ]{2,}\d/g,n=>`<button type="button" class="copy" data-copy="${n.replace(/ /g,"")}" aria-label="Скопировать ${n}">${n}</button>`);
+  /* номера и коды в тексте доступа — кнопки, копируются нажатием (copy.js). Пароль с буквами («Aa1234») копируется целиком */
+  const access=v=>esc(v).replace(/(^|[^\p{L}\p{N}&#])(\d[\d ]{2,}\d|(?=[A-Za-z]*\d)[A-Za-z0-9]{4,})(?=[.!?]?(?:[\s,;:)»&<]|$))/gu,(s,b,n)=>`${b}<button type="button" class="copy" data-copy="${n.replace(/ /g,"")}" aria-label="Скопировать ${n}">${n}</button>`);
   const occ=[],always=[];
   ONLINE.forEach(o=>{
     if(o.everyHours){always.push(o);return}

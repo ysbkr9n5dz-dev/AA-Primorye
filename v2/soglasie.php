@@ -23,7 +23,7 @@ $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 function page(string $title, string $body): void {
     $css = 'assets/styles/soglasie.css?v=' . @filemtime(__DIR__ . '/assets/styles/soglasie.css');
     echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<meta name="robots" content="noindex, nofollow"><title>' . ce($title) . ' · АА Приморья</title>'
+        . '<meta name="robots" content="noindex, nofollow"><title>' . ce($title) . ' — АА Приморья</title>'
         . '<link rel="icon" href="favicon.ico"><link rel="stylesheet" href="' . ce($css) . '"></head><body><main class="wrap">'
         . '<p class="brand"><img src="assets/images/icon-192.png" alt="" width="40" height="40"> Анонимные Алкоголики Приморского края</p>'
         . $body . '</main></body></html>';
