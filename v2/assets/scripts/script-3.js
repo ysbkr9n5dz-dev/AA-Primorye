@@ -247,7 +247,7 @@ function renderOnline(){
       return {m:mins(first)+(live?-1:0),h:`<div class="orow${live?" live":""}"${live?` style="--live:${now.min%60/60}"`:""}><span class="orow-time">${first}</span><span class="orow-name">${esc(o.name)}</span>
       <span class="orow-meta">${live?'<b class="orow-live">идёт, ещё '+(60-now.min%60)+'\u00a0мин</b>':""}<span class="orow-plat">${esc(where(o.platform))}</span>${o.access?`<span>${access(o.access)}</span>`:""}<span>${info}</span></span><a class="orow-go" href="${esc(o.link)}" target="_blank" rel="noopener" aria-label="Подключиться: ${esc(o.name)}">Подключиться</a></div>`}});
     const items=rows.map(o=>({m:mins(o.t),h:row(o,sel===0&&mins(o.t)<=now.min)})).concat(alw).sort((x,y)=>x.m-y.m);
-    let html=rows.length?items.map(x=>x.h).join(""):alw.map(x=>x.h).join("")+`<p class="orow-empty">${sel===0?"Сегодня собраний больше нет — посмотрите завтра.":"На этот день собраний нет."}</p>`;
+    let html=rows.length?items.map(x=>x.h).join(""):alw.map(x=>x.h).join("")+`<p class="orow-empty">${sel===0?"Сегодня собраний больше нет, посмотрите завтра.":"На этот день собраний нет."}</p>`;
     list.innerHTML=html;
   }
   night.onchange=()=>{try{localStorage.setItem("aa-online-night",night.checked?"hide":"")}catch(e){}draw()};
