@@ -116,7 +116,7 @@
    if(foot)run.push(foot.animate([{transform:'none'},{transform:`translateY(${Math.max(0,Math.min(r1.bottom,innerHeight+40)-r0.bottom)}px)`}],{duration:time*.62,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'}));
    if(!fwd)run.push(old.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:time,fill:'both'}));
    const end=()=>{if(flying!==end)return;flying=null;paper.classList.remove('is-blank');run.forEach(x=>x.cancel());stage.remove();landed.splice(0).forEach(f=>f())};flying=end;
-   run[0].finished.then(end,end);setTimeout(end,time+400);
+   run[0].finished.then(end,end);run[0].ready.then(()=>setTimeout(end,time+400),end);setTimeout(end,time+3000); // отсчёт от первого кадра: на слабом устройстве лист долетает, а не обрывается
    return true;
  }
  /* пальцем: провести влево — следующая страница, вправо — предыдущая */
@@ -125,7 +125,12 @@
  paper.addEventListener('touchend',e=>{if(!s)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,fast=Date.now()-s.t<600;s=null;
    if(!fast||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.5)return;const i=PAGES.indexOf(location.hash.slice(1))+(dx<0?1:-1);if(i>=0&&i<PAGES.length)location.hash=PAGES[i]},{passive:true});
 
- const seen=()=>{near();requestAnimationFrame(follow)};
+ /* рисунок соседней страницы загружаем заранее: иначе под листом, пока он летит, видна пустая рамка */
+ const ahead=(id,how)=>$$(`.gz-page[data-p="${id}"] .gz-print>picture:not(.gz-color) img`).forEach(i=>{if(i.loading!=='lazy')return;i.fetchPriority=how;i.decoding='sync';i.loading='eager'});
+ const around=()=>{const i=PAGES.indexOf(location.hash.slice(1));if(i>=0&&!navigator.connection?.saveData)[PAGES[i+1],PAGES[i-1]].forEach(p=>p&&ahead(p,'low'))};
+ paper.addEventListener('pointerover',e=>{const a=e.target.closest('a[href^="#"]');if(a&&PAGES.includes(a.hash.slice(1)))ahead(a.hash.slice(1),'high')},{passive:true});
+
+ const seen=()=>{near();requestAnimationFrame(follow);document.readyState==='complete'?around():addEventListener('load',around,{once:true})};
  window.AA_gazeta={turn,seen};
  addEventListener('hashchange',seen);seen();
 })();
