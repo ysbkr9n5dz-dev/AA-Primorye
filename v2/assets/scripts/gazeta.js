@@ -14,7 +14,7 @@
  const done=p=>p.classList.add('is-done');
  if(reduced.matches||!('IntersectionObserver' in window))$$('.gz-pic').forEach(done);
  else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
-     const p=e.target,im=p.querySelector('.gz-color img'),go=()=>{p.classList.add('is-live');setTimeout(()=>done(p),2900)};im.loading='eager';im.decode?im.decode().then(go,go):go()}),{threshold:.45});
+     const p=e.target,im=p.querySelector('.gz-color img'),go=()=>{p.classList.add('is-live');setTimeout(()=>done(p),2900)};im.loading='eager';const start=()=>im.decode?im.decode().then(go,go):go();flying?landed.push(start):start()}),{threshold:.45});
    $$('.gz-pic').forEach(p=>io.observe(p))}
 
  /* ---------- час на собрании: стрелки показывают то место, которое читают ---------- */
@@ -79,25 +79,43 @@
    const a=el('a');a.href='?news='+f.id;a.dataset.news=f.id;a.append(el('span','mk',f.t));const w=AA_doska.when(f);p.prepend(`${w[0].toUpperCase()+w.slice(1)}: `,a,'. ')})();
  if(!(window.AA_NEWS||[]).some(n=>n.id==='n-kraskino'))document.querySelector('#gz-kraskino [data-news]')?.closest('p').remove();
 
- /* ---------- перевернуть лист ---------- */
- let flying=null;
- const copy=()=>{const c=paper.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('.gz-tip').forEach(n=>n.remove());c.classList.remove('is-lit');c.querySelectorAll('.gz-pic').forEach(p=>{if(p.classList.contains('is-live'))p.classList.add('is-done')});c.inert=true;return c};
- function leaf(rect){const l=el('div','gz-leaf'),c=copy();l.style.left=rect.left+'px';l.style.width=rect.width+'px';c.style.top=rect.top+'px';l.append(c);return l}
+ /* ---------- перевернуть лист ----------
+    Лист поворачивается на месте, там, где читатель нажал. Новая страница ждёт под ним с самого начала:
+    если верх газеты ушёл за край экрана, он встаёт к этому краю, поэтому шапка сайта сверху не выскакивает.
+    Если старый лист кончается посреди экрана, подвал под ним уезжает вниз, а не пропадает. */
+ let flying=null,eye=0,eyeAt=-1e4;const landed=[];
+ /* место чтения запоминаем в миг нажатия: Safari при «Назад» прокручивает экран раньше, чем приходит hashchange */
+ const mark=()=>{eye=scrollY;eyeAt=performance.now()};
+ addEventListener('click',mark,true);addEventListener('popstate',()=>{if(performance.now()-eyeAt>200)mark()});
+ const box=(n,dy=0)=>{const r=n.getBoundingClientRect();return{left:r.left,width:r.width,top:r.top+dy,bottom:r.bottom+dy}};
+ const ground=n=>{for(;n;n=n.parentElement){const c=getComputedStyle(n);if(c.backgroundImage!=='none'||!/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor))return c.background}return '#fff'};
+ const clean=c=>{c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.inert=true;return c};
+ function copy(){const c=paper.cloneNode(false);for(const n of paper.children)if(!n.hidden)c.append(n.cloneNode(true));c.classList.remove('is-lit');
+   c.querySelectorAll('.gz-pic.is-live').forEach(done);c.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});return clean(c)}
+ /* сам лист стоит на целых точках, дробный остаток внутри: иначе буквы вздрагивают в первый кадр */
+ function leaf(r){const l=el('div','gz-leaf'),c=copy(),x=Math.floor(r.left);l.style.left=x+'px';l.style.width=Math.ceil(r.left+r.width)-x+'px';c.style.cssText=`left:${r.left-x}px;top:${r.top}px;width:${r.width}px`;l.append(c);
+   for(const k of ['shade','back']){const n=l[k]=el('div','gz-'+k);n.style.top=Math.max(0,r.top)+'px';n.style.bottom=Math.max(0,innerHeight-r.bottom)+'px';l.append(n)}return l}
+ /* всё, что ниже старого листа: край бумаги с тенью и подвал сайта */
+ function strip(r,dy){const f=document.querySelector('footer'),s=el('div','gz-strip'),edge=clean(paper.cloneNode(false)),c=clean(f.cloneNode(true));edge.classList.remove('is-lit');
+   edge.style.cssText=`left:${r.left}px;width:${r.width}px;box-shadow:${getComputedStyle(paper).boxShadow}`;s.style.top=r.bottom+'px';s.style.background=ground(paper.parentElement);c.style.top=box(f,dy).top-r.bottom+'px';s.append(edge,c);return s}
  function turn(from,to,paint){
-   const a=PAGES.indexOf(from),b=PAGES.indexOf(to);if(a<0||b<0||a===b||reduced.matches||!paper.animate||document.hidden)return false;
+   const a=PAGES.indexOf(from),b=PAGES.indexOf(to);if(a<0||b<0||a===b)return false;
    if(flying)flying();
-   const fwd=b>a,stage=el('div','gz-fly');stage.setAttribute('aria-hidden','true');
-   const r0=paper.getBoundingClientRect(),old=leaf(r0);document.body.append(stage);
-   if(!fwd)stage.append(old);
-   paint();
-   const r1=paper.getBoundingClientRect(),cast=el('div','gz-cast');
-   let sheet;if(fwd){cast.style.left=r1.left+'px';cast.style.width=r1.width+'px';cast.style.top=Math.max(0,r1.top)+'px';sheet=old;stage.append(cast,sheet)}else{sheet=leaf(r1);stage.append(sheet)}
-   const shade=el('div','gz-shade');shade.style.top=Math.max(0,fwd?r0.top:r1.top)+'px';shade.style.bottom=Math.max(0,innerHeight-(fwd?r0:r1).bottom)+'px';sheet.append(shade);
-   const time=innerWidth>820?820:640,k=[{transform:'rotateY(0deg) skewY(0deg)'},{transform:'rotateY(-34deg) skewY(-2.4deg)',offset:.4},{transform:'rotateY(-103deg) skewY(0deg)'}];
-   const dir=fwd?'normal':'reverse',ease=fwd?'cubic-bezier(.5,0,.35,1)':'cubic-bezier(.65,0,.5,1)';
-   const run=[sheet.animate(k,{duration:time,easing:ease,fill:'both',direction:dir}),shade.animate([{opacity:0},{opacity:1}],{duration:time,easing:ease,fill:'both',direction:dir})];
-   if(fwd)run.push(cast.animate([{opacity:1},{opacity:0}],{duration:time,easing:'ease-in',fill:'both'}));
-   const end=()=>{if(flying!==end)return;flying=null;run.forEach(x=>x.cancel());stage.remove()};flying=end;
+   const y=performance.now()-eyeAt<500?eye:scrollY,dy=scrollY-y,r0=box(paper,dy),phone=innerWidth<=820,seat=Math.max(0,Math.min(y,r0.top+y-(phone?10:16)));
+   const place=()=>{paint();scrollTo({top:seat,behavior:'instant'});follow()};
+   if(reduced.matches||!paper.animate||document.hidden){place();return true}
+   const fwd=b>a,stage=el('div','gz-fly'),old=leaf(r0),foot=r0.bottom<innerHeight-1?strip(r0,dy):null;stage.setAttribute('aria-hidden','true');
+   place();
+   const r1=box(paper),sheet=fwd?old:leaf(r1),cast=el('div','gz-cast'),under=fwd?r1:r0;
+   cast.style.cssText=`left:${under.left}px;width:${under.width}px;top:${Math.max(0,under.top)}px;bottom:${Math.max(0,innerHeight-under.bottom)}px`;
+   stage.append(...(fwd?[cast,foot,old]:[foot,old,cast,sheet]).filter(Boolean));paper.closest('section').append(stage);
+   paper.classList.toggle('is-blank',!fwd);
+   const time=phone?640:820,o={duration:time,easing:fwd?'cubic-bezier(.5,0,.35,1)':'cubic-bezier(.65,0,.5,1)',fill:'both',direction:fwd?'normal':'reverse'};
+   const run=[sheet.animate([{transform:'rotateY(0deg) skewY(0deg)',opacity:1},{transform:'rotateY(-34deg) skewY(-2.4deg)',offset:.4},{opacity:1,offset:.86},{transform:'rotateY(-103deg) skewY(0deg)',opacity:0}],o),
+     sheet.shade.animate([{opacity:0},{opacity:1}],o),sheet.back.animate([{opacity:0},{opacity:0,offset:.885},{opacity:1,offset:.89},{opacity:1}],o),cast.animate(fwd?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1,offset:.45},{opacity:0,offset:.85},{opacity:0}],{duration:time,easing:fwd?o.easing:'linear',fill:'both'})];
+   if(foot)run.push(foot.animate([{transform:'none'},{transform:`translateY(${Math.max(0,Math.min(r1.bottom,innerHeight+40)-r0.bottom)}px)`}],{duration:time*.62,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'}));
+   if(!fwd)run.push(old.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:time,fill:'both'}));
+   const end=()=>{if(flying!==end)return;flying=null;paper.classList.remove('is-blank');run.forEach(x=>x.cancel());stage.remove();landed.splice(0).forEach(f=>f())};flying=end;
    run[0].finished.then(end,end);setTimeout(end,time+400);
    return true;
  }
