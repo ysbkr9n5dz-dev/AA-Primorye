@@ -160,5 +160,5 @@
  const home=document.getElementById('home-event-list');if(home)build(home,{notes:4,all:true});
  const full=document.getElementById('doska-list');
  if(full){const shown=build(full,{notes:9});const was=document.getElementById('doska-was');if(was&&shown)earlier(was,shown)}
- window.AA_doska={future,left,when,facts};
+ window.AA_doska={future,past,yearAgo,left,when,facts,numbers,monthOf,start,end,extras,words,route,phoned,kind,link,el,ICON,reduced,dated};
 })();
