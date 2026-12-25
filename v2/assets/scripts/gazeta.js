@@ -89,9 +89,14 @@
  addEventListener('click',mark,true);addEventListener('popstate',()=>{if(performance.now()-eyeAt>200)mark()});
  const box=(n,dy=0)=>{const r=n.getBoundingClientRect();return{left:r.left,width:r.width,top:r.top+dy,bottom:r.bottom+dy}};
  const ground=n=>{for(;n;n=n.parentElement){const c=getComputedStyle(n);if(c.backgroundImage!=='none'||!/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor))return c.background}return '#fff'};
- const clean=c=>{c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.inert=true;return c};
+ /* имена в копии убираем, а штриховке моря даём новое: без имени море на карте в полёте пустеет */
+ let copies=0;
+ const clean=c=>{c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>{const k=n.id;if(n.localName!=='pattern')return n.removeAttribute('id');n.id=`${k}-${++copies}`;
+   c.querySelectorAll(`[fill="url(#${k})"]`).forEach(x=>x.setAttribute('fill',`url(#${n.id})`))});c.inert=true;return c};
+ /* у листа своя закладка, остальные остаются на месте */
+ const tabs=paper.querySelector('.gz-tabs');
  function copy(){const c=paper.cloneNode(false);for(const n of paper.children)if(!n.hidden)c.append(n.cloneNode(true));c.classList.remove('is-lit');
-   c.querySelectorAll('.gz-pic.is-live').forEach(done);c.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});return clean(c)}
+   c.querySelectorAll('.gz-tabs a:not([aria-current])').forEach(a=>{a.style.visibility='hidden'});c.querySelectorAll('.gz-pic.is-live').forEach(done);c.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});return clean(c)}
  /* сам лист стоит на целых точках, дробный остаток внутри: иначе буквы вздрагивают в первый кадр */
  function leaf(r){const l=el('div','gz-leaf'),c=copy(),x=Math.floor(r.left);l.style.left=x+'px';l.style.width=Math.ceil(r.left+r.width)-x+'px';c.style.cssText=`left:${r.left-x}px;top:${r.top}px;width:${r.width}px`;l.append(c);
    for(const k of ['shade','back']){const n=l[k]=el('div','gz-'+k);n.style.top=Math.max(0,r.top)+'px';n.style.bottom=Math.max(0,innerHeight-r.bottom)+'px';l.append(n)}return l}
@@ -101,7 +106,7 @@
  function turn(from,to,paint){
    const a=PAGES.indexOf(from),b=PAGES.indexOf(to);if(a<0||b<0||a===b)return false;
    if(flying)flying();
-   const y=performance.now()-eyeAt<500?eye:scrollY,dy=scrollY-y,r0=box(paper,dy),phone=innerWidth<=820,seat=Math.max(0,Math.min(y,r0.top+y-(phone?10:16)));
+   const y=performance.now()-eyeAt<500?eye:scrollY,dy=scrollY-y,r0=box(paper,dy),phone=innerWidth<=820,seat=r0.top>0?y:Math.max(0,r0.top+y-tabs.offsetHeight-(phone?10:16));
    const place=()=>{paint();scrollTo({top:seat,behavior:'instant'});follow()};
    if(reduced.matches||!paper.animate||document.hidden){place();return true}
    const fwd=b>a,stage=el('div','gz-fly'),old=leaf(r0),foot=r0.bottom<innerHeight-1?strip(r0,dy):null;stage.setAttribute('aria-hidden','true');
