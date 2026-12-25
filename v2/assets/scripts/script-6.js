@@ -17,7 +17,7 @@
      observer.unobserve(entry.target);
      if(!reduced.matches)entry.target.animate([{opacity:.3,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'});
    }),{threshold:.12});
-   document.querySelectorAll('#daily .reading-controls,#home-events .event-feature,#home-events .event-rail,.about-grid article,.about-more').forEach(el=>observer.observe(el));
+   document.querySelectorAll('#daily .reading-controls').forEach(el=>observer.observe(el));
  }
  const dialog=document.querySelector('#dlg');
  const dialogObserver=new MutationObserver(()=>{if(dialog.open&&!reduced.matches){dialog.getAnimations().forEach(a=>a.cancel());dialog.animate([{opacity:.4,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});}});

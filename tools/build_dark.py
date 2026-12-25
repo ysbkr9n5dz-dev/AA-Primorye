@@ -26,7 +26,7 @@ HAND = ROOT / 'tools/dark/objects.css'
 DARK = 'html[data-theme=dark]'
 
 # Порядок как на странице; cities.css подключает seo.php.
-SKIP_FILES = {'fonts.css', 'theme.css', 'dark.css', 'soglasie.css'}
+SKIP_FILES = {'fonts.css', 'theme.css', 'dark.css', 'soglasie.css', 'doska.css', 'gazeta.css'}   # в двух последних ночь описана внизу самих файлов
 # Где в светлых стилях заданы переменные с цветами.
 VAR_SCOPES = {':root', '.city-site', '.family-page', '.library-page'}
 

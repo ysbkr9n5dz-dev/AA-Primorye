@@ -1,4 +1,4 @@
-/* Архив новостей и окно чтения новости: текст, фото, аудио, файлы.
+/* Окно чтения новости: текст, фото, аудио, файлы. Сами новости раскладывает doska.js.
    Новость открывается по ссылке ?news=<id> и по любому элементу с data-news. */
 (()=>{
  const NEWS=window.AA_NEWS||[];
@@ -59,18 +59,4 @@
  document.addEventListener('click',ev=>{const t=ev.target.closest('[data-news]');if(!t||ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;if(open(t.dataset.news))ev.preventDefault()});
  const want=new URLSearchParams(location.search).get('news');if(want)setTimeout(()=>open(want),200);
 
- /* ---------- Архив ---------- */
- const list=document.getElementById('news-archive-list');if(!list)return;
- const key=e=>parse(e.eventDate||e.d);
- NEWS.filter(e=>e.eventDate||e.d).sort((a,b)=>key(b)-key(a)).forEach(e=>{
-   const card=el('article','news-card'+(e.img?' has-photo':''));
-   const link=el('a','news-card-hit');link.href='?news='+e.id;link.dataset.news=e.id;link.setAttribute('aria-label','Читать: '+e.t);
-   if(e.img){const f=el('figure','news-card-photo'+(e.imgFit==='contain'?' contain':''));const im=document.createElement('img');im.src=e.img;im.alt=e.imgAlt||'';im.loading='lazy';im.decoding='async';f.append(im);card.append(f)}
-   const b=el('div','news-card-body');
-   const t=el('time','news-card-date',label(e));t.dateTime=(e.eventDate||e.d).split('.').reverse().join('-');
-   const h=el('h4','news-card-title');h.append(link);link.textContent=e.t;
-   b.append(t,h,el('p','news-card-text',e.p));
-   const meta=counts(e);const more=el('span','news-card-more-link','Читать'+(meta?' ('+meta+')':''));b.append(more);
-   card.append(b);list.append(card);
- });
 })();
