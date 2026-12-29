@@ -3,7 +3,7 @@
    собрание идёт, дверь открыта, на карте есть группа, играет запись. */
 
 /* эти правила скрипт не трогает, они описаны ниже целиком */
-/* keep: \.fr-cv | \.journal-placeholder | \.journal-cover | \.book-cover | \.book-page | \.nr-sum | \.gv | \.door- | \.room-horizon | \.device-(camera|home) */
+/* keep: \.fr-cv | \.journal-placeholder | \.journal-cover | \.book-cover | \.book-page | \.nr-sum | \.gv | \.door- | \.room-horizon | \.device-(camera|home) | \.mk | \.dk-facts */
 
 /* ---------- поверхности ---------- */
 html{background:var(--n-page)}
@@ -14,8 +14,7 @@ header.top,.hero,.home-events,.fsec-white,.city-crumbs,.city-next{background:var
 aa-speakers:focus-visible,main>[tabindex='-1']:focus-visible{outline:0}
 footer,.city-footer{background:var(--n-deep);border-top:1px solid #16213c;color:var(--t-2)}
 footer a,.city-footer a{color:var(--t-link)}
-.mk{--mk:rgba(127,166,255,.22);--mk-on:rgba(127,166,255,.36)}
-footer .mk,.city-footer .mk{--mk:rgba(127,166,255,.22);--mk-on:rgba(127,166,255,.36)}
+:root{--lk:#a9c3ff;--lk-on:#fff;--bt-bg:#2b4072;--bt-on:#36508c;--bt-edge:#182748;--bt-ink:#dbe6ff}
 .btn.primary,.city-button:not(.secondary),.orow-go,.st-btn.primary{background:var(--f-brand);border-color:var(--f-brand2);color:#fff!important}
 .aa-logo{border-radius:6px}
 

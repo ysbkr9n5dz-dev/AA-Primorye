@@ -1,31 +1,30 @@
-/* Ссылки-«маркер» вместо стрелок «→» (07.12.2026, выбор Романа).
-   Текст ссылки обёрнут в <span class="mk">. С 29.12.2026 заливка на всю высоту букв,
-   как след текстовыделителя (полоска в полбуквы резала глаз); при наведении темнее. */
-.mk{
-  --mk:rgba(28,59,125,.13);--mk-on:rgba(28,59,125,.24);
-  padding:.06em .2em .1em;margin:0;border-radius:.2em;
-  background-color:var(--mk);
-  -webkit-box-decoration-break:clone;box-decoration-break:clone;
-  transition:background-color .2s ease;
-}
-a:hover .mk,a:focus-visible .mk{background-color:var(--mk-on)}
+/* Ссылки сайта (29.12.2026, выбор Романа вместо маркера: по маркеру не было видно, что это ссылка).
+   Текст ссылки по-прежнему обёрнут в <span class="mk">, стрелок «→» нет. Два вида:
+   1) ссылка внутри фразы или списка: синее слово с ровной чертой;
+   2) отдельная ссылка: маленькая голубая кнопка. Где кнопка, перечислено ниже в :is(...). */
+:root{--lk:#1c4fb5;--lk-on:#14223d;--bt-bg:#dfe8f8;--bt-on:#cbdaf4;--bt-edge:#a9bde0;--bt-ink:#1c3b7d}
+.mk{color:var(--lk);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.22em;transition:color .2s ease}
+a:hover .mk,a:focus-visible .mk{color:var(--lk-on);text-decoration-thickness:2.5px}
 a:has(>.mk),a:has(>.mk):hover,button:has(>.mk){text-decoration:none!important}
-button:hover .mk,button:focus-visible .mk{background-color:var(--mk-on)}
-.fr-src .mk{margin:0}
-@media(prefers-reduced-motion:reduce){.mk{transition:none}}
-/* в шагах «Впервые здесь» каждый span стоит отдельной строкой, ссылка внутри текста нет */
-.steps a .mk.mk.mk{display:inline;color:inherit;font-size:inherit;line-height:inherit}
+/* в шагах, контактах и «Близким» у span внутри блока свой вид, ссылка берёт вид текста вокруг */
+:is(.steps,.pcard,.ulinks,.fs-more,.fa-row,.fa-ph,.footer-legal) a .mk.mk.mk{display:inline;font:inherit;letter-spacing:inherit}
+.steps a .mk.mk.mk{color:var(--lk)}
+footer .mk,.city-footer .mk{color:inherit}
+footer a:hover .mk,.city-footer a:hover .mk{color:#fff}
 
-/* там, где у span внутри блока свой вид (телефоны, «Близким»), маркер берёт вид ссылки */
-:is(.pcard,.ulinks,.fs-more,.fa-row,.fa-ph,.footer-legal,.city-card-groups) a .mk.mk{display:inline;color:inherit;font:inherit;letter-spacing:inherit}
-/* названия групп стоят отдельными метками, без запятых */
-p.city-card-groups.city-card-groups{line-height:1.9}
-.city-card-groups a .mk.mk{margin:0 .15em 0 0;white-space:nowrap}
-.phones .ulinks a:has(>.mk){display:block;padding:9px 0;line-height:1.45}
-/* подвал тёмно-синий, маркер в нём светлый */
-footer .mk,.city-footer .mk{--mk:rgba(255,255,255,.16);--mk-on:rgba(255,255,255,.3)}
-/* крупные заголовки в две-три строки: заливки строк не должны накладываться */
-.gz-inside a:has(.mk) b{line-height:1.66}
-.gz-three-n .mk{margin:0 -.2em}
-/* у Literata строка выше, в газете запас сверху и снизу не нужен */
-.aa-newspaper .mk{padding-block:0}
+/* маленькие кнопки */
+:is(.header-contact-meta,.hero-selftest,.hero-family,.tb-foot,.schedule-explainer,.reset-filters,.library-tabs,.reader-toolbar,.fs-more,#family-aa-phone,.fa-row,.fa-ph,.pcard,.ulinks,.city-card-groups,.city-other,.gz-news-go,#home-city-page,.city-inline,.reader-back) .mk.mk,.dk-facts a{
+  display:inline-block;max-width:100%;padding:.4em .8em;margin:0;border-radius:8px;
+  background:var(--bt-bg);box-shadow:0 2px 0 var(--bt-edge);color:var(--bt-ink);
+  line-height:1.25;text-decoration:none;transition:background-color .15s ease,box-shadow .15s ease,transform .15s ease;
+}
+:is(.header-contact-meta,.hero-selftest,.hero-family,.tb-foot,.schedule-explainer,.library-tabs,.reader-toolbar,.fs-more,#family-aa-phone,.fa-row,.fa-ph,.pcard,.ulinks,.city-card-groups,.city-other,.gz-news-go) a:is(:hover,:focus-visible) .mk.mk,:is(#home-city-page,.city-inline,.reader-back,.reset-filters):is(:hover,:focus-visible) .mk.mk,.dk-facts a:is(:hover,:focus-visible){background:var(--bt-on);color:var(--bt-ink)}
+.dk-facts a:active,:is(.hero-selftest,.hero-family,.header-contact-meta,.fs-more,.library-tabs,.pcard,.ulinks,.fa-row,.fa-ph,.city-card-groups,.city-other,.schedule-explainer,.tb-foot) a:active .mk.mk,:is(#home-city-page,.city-inline,.reset-filters,.reader-back):active .mk.mk{box-shadow:0 1px 0 var(--bt-edge);transform:translateY(1px)}
+p.city-card-groups.city-card-groups{line-height:2.5}
+.city-card-groups a .mk.mk{padding:.28em .65em;margin-right:.1em;white-space:nowrap}
+.phones .ulinks a:has(>.mk){display:block;padding:6px 0 9px}
+/* крупные заголовки газеты в две-три строки: черта не должна касаться следующей строки */
+.gz-inside a:has(.mk) b{line-height:1.4}
+.gz-inside .mk{text-underline-offset:.16em}
+@media(prefers-reduced-motion:reduce){.mk,.dk-facts a{transition:none!important}}
+@media(max-width:820px){.library-tabs.library-tabs{flex-wrap:wrap;gap:0 7px}.library-tabs a .mk.mk{padding-inline:.6em;font-size:14px;white-space:nowrap}}

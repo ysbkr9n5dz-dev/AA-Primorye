@@ -11,8 +11,8 @@ h2{font-size:19px;margin:32px 0 10px;padding-top:18px;border-top:1px solid var(-
 .lead{font-size:18px}
 .op,.note,.hint{color:var(--muted);font-size:15px}
 h2 .hint,legend .hint,label .hint{font-weight:400;margin-left:6px}
-a{padding:.06em .2em .1em;border-radius:.2em;background:rgba(28,59,125,.13);color:var(--blue);text-decoration:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-a:hover{background:rgba(28,59,125,.24)}
+a{color:#1c4fb5;text-decoration-thickness:1.5px;text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2.5px}
 .form,.code-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-top:18px}
 .field{margin:14px 0}
 .field label{display:block;font-weight:600;margin-bottom:6px}

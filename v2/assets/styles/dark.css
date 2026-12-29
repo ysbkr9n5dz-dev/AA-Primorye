@@ -575,12 +575,7 @@ html[data-theme=dark] .aa-newspaper .newspaper-deck:before,html[data-theme=dark]
 html[data-theme=dark] .aa-newspaper .newspaper-masthead img{box-shadow:0 0 0 2px #253557,0 0 0 3px #4c6db5,0 0 0 5px #253557,0 0 0 5.6px rgba(76,109,181,0.502),0 2px 6px 3px rgba(2,6,15,0.339)}}
 @media (forced-colors:active){html[data-theme=dark] .aa-newspaper .newspaper-masthead h2{color:CanvasText;background-color:transparent;background-image:none}}
 /* link-marker.css */
-html[data-theme=dark] .mk{--mk:rgba(111,147,230,0.143);background-color:var(--mk)}
-html[data-theme=dark] a:hover .mk,html[data-theme=dark] a:focus-visible .mk{background-color:var(--mk-on)}
-html[data-theme=dark] button:hover .mk,html[data-theme=dark] button:focus-visible .mk{background-color:var(--mk-on)}
-html[data-theme=dark] .steps a .mk.mk.mk{color:inherit}
-html[data-theme=dark] :is(.pcard,.ulinks,.fs-more,.fa-row,.fa-ph,.footer-legal,.city-card-groups) a .mk.mk{color:inherit}
-html[data-theme=dark] footer .mk{--mk:rgba(255,255,255,.16)}
+
 /* plain-labels.css */
 
 /* moves.css */
@@ -685,8 +680,7 @@ html[data-theme=dark] .top .brand,html[data-theme=dark] .city-brand-name{color:v
 html[data-theme=dark] aa-speakers:focus-visible,html[data-theme=dark] main>[tabindex='-1']:focus-visible{outline:0}
 html[data-theme=dark] footer,html[data-theme=dark] .city-footer{background:var(--n-deep);border-top:1px solid #16213c;color:var(--t-2)}
 html[data-theme=dark] footer a,html[data-theme=dark] .city-footer a{color:var(--t-link)}
-html[data-theme=dark] .mk{--mk:rgba(127,166,255,.22);--mk-on:rgba(127,166,255,.36)}
-html[data-theme=dark] footer .mk,html[data-theme=dark] .city-footer .mk{--mk:rgba(127,166,255,.22);--mk-on:rgba(127,166,255,.36)}
+html[data-theme=dark]{--lk:#a9c3ff;--lk-on:#fff;--bt-bg:#2b4072;--bt-on:#36508c;--bt-edge:#182748;--bt-ink:#dbe6ff}
 html[data-theme=dark] .btn.primary,html[data-theme=dark] .city-button:not(.secondary),html[data-theme=dark] .orow-go,html[data-theme=dark] .st-btn.primary{background:var(--f-brand);border-color:var(--f-brand2);color:#fff!important}
 html[data-theme=dark] .aa-logo{border-radius:6px}
 html[data-theme=dark] .hero-sea{background:linear-gradient(to bottom,#101a30 0%,rgba(16,26,48,.86) 14%,rgba(16,26,48,.36) 36%,rgba(12,20,38,0) 54%,rgba(12,20,38,.55) 84%,#0c1426 100%),linear-gradient(to bottom,#2a4070 30%,#46629c 56%,#2b437a 100%),var(--photo-1) center 70%/cover no-repeat!important;background-blend-mode:normal,multiply,normal!important;filter:none}
