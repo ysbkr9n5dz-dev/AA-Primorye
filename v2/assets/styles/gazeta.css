@@ -99,8 +99,8 @@
 .gz-steps{list-style:none;margin:0;padding:0}
 .gz-steps li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px;padding:23px 0 21px;border-top:1px solid var(--rule)}
 .gz-steps li:first-child{border:0;padding-top:4px}
-.gz-steps time{align-self:start;justify-self:start;padding:0 7px;margin-left:-7px;font:400 31px/1.2 Literata,Georgia,serif;letter-spacing:-.035em;color:var(--ink);background:linear-gradient(#f6c56a,#f6c56a) 0 86%/0 .42em no-repeat;transition:background-size .5s ease}
-.gz-steps li.is-on time{background-size:100% .42em}
+.gz-steps time{align-self:start;justify-self:start;padding:0 7px;margin-left:-7px;font:400 31px/1.2 Literata,Georgia,serif;letter-spacing:-.035em;color:var(--ink);background:linear-gradient(#f6c56a,#f6c56a) 0 0/0 100% no-repeat;transition:background-size .5s ease}
+.gz-steps li.is-on time{background-size:100% 100%}
 .gz-steps h3{margin:3px 0 7px;font:400 25px/1.25 Literata,Georgia,serif;letter-spacing:-.02em}
 .gz-steps p{margin:0;max-width:34em;font:400 17px/1.65 Literata,Georgia,serif;color:var(--text)}
 .gz-near{margin:6px 0 40px;padding:24px 28px 26px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;text-align:center}

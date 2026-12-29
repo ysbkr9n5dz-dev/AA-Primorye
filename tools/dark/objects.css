@@ -14,7 +14,7 @@ header.top,.hero,.home-events,.fsec-white,.city-crumbs,.city-next{background:var
 aa-speakers:focus-visible,main>[tabindex='-1']:focus-visible{outline:0}
 footer,.city-footer{background:var(--n-deep);border-top:1px solid #16213c;color:var(--t-2)}
 footer a,.city-footer a{color:var(--t-link)}
-.mk{--mk:rgba(127,166,255,.24)}
+.mk{--mk:rgba(127,166,255,.22);--mk-on:rgba(127,166,255,.36)}
 .btn.primary,.city-button:not(.secondary),.orow-go,.st-btn.primary{background:var(--f-brand);border-color:var(--f-brand2);color:#fff!important}
 .aa-logo{border-radius:6px}
 
