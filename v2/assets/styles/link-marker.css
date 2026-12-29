@@ -3,7 +3,7 @@
    как след текстовыделителя (полоска в полбуквы резала глаз); при наведении темнее. */
 .mk{
   --mk:rgba(28,59,125,.13);--mk-on:rgba(28,59,125,.24);
-  padding:.06em .2em .1em;margin:0 -.2em;border-radius:.2em;
+  padding:.06em .2em .1em;margin:0;border-radius:.2em;
   background-color:var(--mk);
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
   transition:background-color .2s ease;
@@ -17,10 +17,15 @@ button:hover .mk,button:focus-visible .mk{background-color:var(--mk-on)}
 .steps a .mk.mk.mk{display:inline;color:inherit;font-size:inherit;line-height:inherit}
 
 /* там, где у span внутри блока свой вид (телефоны, «Близким»), маркер берёт вид ссылки */
-:is(.pcard,.ulinks,.fs-more,.fa-row,.footer-legal,.city-card-groups) a .mk.mk{display:inline;color:inherit;font:inherit;letter-spacing:inherit}
+:is(.pcard,.ulinks,.fs-more,.fa-row,.fa-ph,.footer-legal,.city-card-groups) a .mk.mk{display:inline;color:inherit;font:inherit;letter-spacing:inherit}
 /* названия групп стоят отдельными метками, без запятых */
 p.city-card-groups.city-card-groups{line-height:1.9}
 .city-card-groups a .mk.mk{margin:0 .15em 0 0;white-space:nowrap}
 .phones .ulinks a:has(>.mk){display:block;padding:9px 0;line-height:1.45}
 /* подвал тёмно-синий, маркер в нём светлый */
 footer .mk,.city-footer .mk{--mk:rgba(255,255,255,.16);--mk-on:rgba(255,255,255,.3)}
+/* крупные заголовки в две-три строки: заливки строк не должны накладываться */
+.gz-inside a:has(.mk) b{line-height:1.66}
+.gz-three-n .mk{margin:0 -.2em}
+/* у Literata строка выше, в газете запас сверху и снизу не нужен */
+.aa-newspaper .mk{padding-block:0}

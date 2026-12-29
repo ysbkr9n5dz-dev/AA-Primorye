@@ -29,7 +29,7 @@
   const ph = document.getElementById('family-phones');
   if (ph) phones.forEach(p => {
     const c = el('div', 'fa-ph'); c.append(el('small', null, p.label));
-    const a = el('a', null, p.value); a.href = p.href; c.append(a);
+    const a = mk(el('a'), p.value); a.href = p.href; c.append(a);
     if (p.note) c.append(el('em', null, p.note));
     ph.append(c);
   });

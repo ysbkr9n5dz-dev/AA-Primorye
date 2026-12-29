@@ -579,7 +579,7 @@ html[data-theme=dark] .mk{--mk:rgba(111,147,230,0.143);background-color:var(--mk
 html[data-theme=dark] a:hover .mk,html[data-theme=dark] a:focus-visible .mk{background-color:var(--mk-on)}
 html[data-theme=dark] button:hover .mk,html[data-theme=dark] button:focus-visible .mk{background-color:var(--mk-on)}
 html[data-theme=dark] .steps a .mk.mk.mk{color:inherit}
-html[data-theme=dark] :is(.pcard,.ulinks,.fs-more,.fa-row,.footer-legal,.city-card-groups) a .mk.mk{color:inherit}
+html[data-theme=dark] :is(.pcard,.ulinks,.fs-more,.fa-row,.fa-ph,.footer-legal,.city-card-groups) a .mk.mk{color:inherit}
 html[data-theme=dark] footer .mk{--mk:rgba(255,255,255,.16)}
 /* plain-labels.css */
 
