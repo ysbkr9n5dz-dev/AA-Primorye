@@ -2,13 +2,14 @@
 (() => {
   const data = (window.AA_CONTENT || {}).contacts || {};
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const mk = (a, text) => { const s = document.createElement('span'); s.className = 'mk'; s.textContent = text; a.append(s); return a; };
   const shown = list => (list || []).filter(i => !i.hidden);
 
   /* телефон АА — в шаге «Дайте наш номер» и в кнопке наверху */
   const aa = shown(data.phones)[0];
   if (aa) {
     const box = document.getElementById('family-aa-phone');
-    if (box) { const a = el('a', null, aa.value); a.href = aa.href; box.append(a); }
+    if (box) { const a = mk(el('a'), aa.value); a.href = aa.href; box.append(a); }
     const call = document.getElementById('family-aa-call'); if (call) call.href = aa.href;
   }
 
@@ -18,7 +19,7 @@
     const row = el('div', 'fa-row');
     row.append(el('span', 'fa-c', g.city), el('span', 'fa-w', g.when), el('span', 'fa-n', g.name));
     const ad = el('span', 'fa-a', g.address); if (g.entry) ad.append(el('small', null, g.entry)); row.append(ad);
-    const route = el('a', 'fa-m', 'Маршрут');
+    const route = mk(el('a', 'fa-m'), 'Маршрут');
     route.href = 'https://2gis.ru/search/' + encodeURIComponent(g.city + ', ' + g.address); route.target = '_blank'; route.rel = 'noopener';
     row.append(route); list.append(row);
   });

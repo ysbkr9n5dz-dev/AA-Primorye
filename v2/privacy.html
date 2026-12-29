@@ -12,6 +12,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 'Golos Text',system-ui,sans-serif}
 a{color:var(--blue)}
+main a{padding:.06em .2em .1em;margin:0 -.1em 0 -.2em;border-radius:.2em;background:rgba(28,59,125,.13);text-decoration:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+main a:hover{background:rgba(28,59,125,.24)}
+[data-theme=dark] main a{background:rgba(127,166,255,.22)}
+[data-theme=dark] main a:hover{background:rgba(127,166,255,.36)}
 a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .top{background:#fff;border-bottom:1px solid var(--line)}
 .top .in{max-width:860px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:12px}

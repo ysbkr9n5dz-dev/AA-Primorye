@@ -192,7 +192,7 @@ if (isset($_GET['cities'])) {
             . '<div class="city-card-bd">'
             . ($next ? '<p class="city-card-lbl">Ближайшее собрание</p><p class="city-card-date' . ($live ? ' is-live' : '') . '">' . h(($live ? 'Идёт сейчас' : day_label($next[0], $today)) . ', ' . $next[1]['time']) . '</p><p class="city-card-where">«' . h($groups[$next[1]['group']]['name']) . '»' . h($na) . '</p>'
                 : '<p class="city-card-date">Сейчас только онлайн-собрания</p>')
-            . '<p class="city-card-groups">' . (count($list) > 1 ? 'Группы: ' : 'Группа: ') . implode(', ', array_map(fn($g) => '<a href="/gruppa/' . h($g['id']) . '/">' . h($g['name']) . '</a>', array_values($list))) . '</p>'
+            . '<p class="city-card-groups">' . (count($list) > 1 ? 'Группы: ' : 'Группа: ') . implode(' ', array_map(fn($g) => '<a href="/gruppa/' . h($g['id']) . '/"><span class="mk">' . h($g['name']) . '</span></a>', array_values($list))) . '</p>'
             . '<p class="city-days" aria-label="Дни очных собраний: ' . h(implode(', ', array_map(fn($d) => DAYS[$d], $days))) . '">' . implode('', array_map(fn($d) => '<i' . (in_array($d, $days, true) ? ' class="on"' : '') . ' aria-hidden="true">' . ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][$d] . '</i>', range(1, 7))) . '</p>'
             . '<div class="city-card-actions"><a class="city-inline" href="/' . $s . '/"><span class="mk">Собрания и адреса</span></a>' . ($cp ? '<a class="city-button secondary" href="' . h($cp['href']) . '" aria-label="Позвонить, ' . h($n) . ', ' . h($cp['value']) . '">Позвонить</a>' : '') . '</div></div></li>';
         $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => SITE . '/' . $s . '/', 'name' => 'Анонимные Алкоголики ' . v($c['in'] ?? $n)];
@@ -230,7 +230,7 @@ if (isset($_GET['city'])) {
     }
     if ($cur !== null) $week .= '</section>'; else $week = '<p class="city-muted">В ближайшие семь дней встреч нет. Посмотрите онлайн-собрания.</p>';
     /* онлайн в городе */
-    $onl = ''; foreach ($ms as $m) if (($m['format'] ?? 'in') !== 'in' && !empty($m['link'])) $onl .= '<li>«' . h($groups[$m['group']]['name']) . '», ' . mb_strtolower(DAYS[(int)$m['day']]) . ' ' . h($m['time']) . ($m['format'] === 'hybrid' ? ' (очно и онлайн)' : '') . ' — <a href="' . h($m['link']) . '" rel="noopener" target="_blank">подключиться</a></li>';
+    $onl = ''; foreach ($ms as $m) if (($m['format'] ?? 'in') !== 'in' && !empty($m['link'])) $onl .= '<li>«' . h($groups[$m['group']]['name']) . '», ' . mb_strtolower(DAYS[(int)$m['day']]) . ' ' . h($m['time']) . ($m['format'] === 'hybrid' ? ' (очно и онлайн)' : '') . ' — <a href="' . h($m['link']) . '" rel="noopener" target="_blank"><span class="mk">подключиться</span></a></li>';
     /* Ал-Анон в городе */
     $al = ''; foreach ($C['alanon'] ?? [] as $a) if (empty($a['hidden']) && ($a['city'] ?? '') === $name) $al .= '<li>' . h($a['name']) . ', ' . h($a['address']) . ($a['when'] ? ' — ' . h($a['when']) : '') . '</li>';
     /* адреса групп */

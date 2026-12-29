@@ -9,8 +9,18 @@
   transition:background-color .2s ease;
 }
 a:hover .mk,a:focus-visible .mk{background-color:var(--mk-on)}
-a:has(>.mk),a:has(>.mk):hover{text-decoration:none!important}
+a:has(>.mk),a:has(>.mk):hover,button:has(>.mk){text-decoration:none!important}
+button:hover .mk,button:focus-visible .mk{background-color:var(--mk-on)}
 .fr-src .mk{margin:0}
 @media(prefers-reduced-motion:reduce){.mk{transition:none}}
 /* в шагах «Впервые здесь» каждый span стоит отдельной строкой, ссылка внутри текста нет */
 .steps a .mk.mk.mk{display:inline;color:inherit;font-size:inherit;line-height:inherit}
+
+/* там, где у span внутри блока свой вид (телефоны, «Близким»), маркер берёт вид ссылки */
+:is(.pcard,.ulinks,.fs-more,.fa-row,.footer-legal,.city-card-groups) a .mk.mk{display:inline;color:inherit;font:inherit;letter-spacing:inherit}
+/* названия групп стоят отдельными метками, без запятых */
+p.city-card-groups.city-card-groups{line-height:1.9}
+.city-card-groups a .mk.mk{margin:0 .15em 0 0;white-space:nowrap}
+.phones .ulinks a:has(>.mk){display:block;padding:9px 0;line-height:1.45}
+/* подвал тёмно-синий, маркер в нём светлый */
+footer .mk,.city-footer .mk{--mk:rgba(255,255,255,.16);--mk-on:rgba(255,255,255,.3)}
