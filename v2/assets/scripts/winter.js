@@ -33,53 +33,7 @@
   };
   const onResize = (node, fn) => { let w = 0; new ResizeObserver(() => { const n = Math.round(node.clientWidth); if (n && n !== w) { w = n; fn(); } }).observe(node); };
 
-  /* ---------- гирлянда: провод провисает между крючками, лампочки висят на нём ---------- */
-  const COLORS = ['amber', 'red', 'green', 'blue', 'gold'];
-  function garland(host, o) {
-    const W = host.clientWidth; if (!W) return;
-    const r = rnd(o.seed), n = Math.max(2, Math.round(W / o.span)), y0 = o.y0;
-    const hooks = [];
-    for (let i = 0; i <= n; i++) hooks.push(i === 0 ? -8 : i === n ? W + 8 : W * i / n + (r() - .5) * W / n * .2);
-    let d = `M${hooks[0]},${y0}`, k = 0;
-    const bulbs = [], tin = [[], [], [], [], [], []], glint = [], balls = [], core = [[], []];
-    for (let i = 0; i < n; i++) {
-      const a = hooks[i], b = hooks[i + 1], s = o.sag * (.82 + r() * .36), cx = (a + b) / 2, cy = y0 + 2 * s;
-      d += ` Q${f1(cx)},${f1(cy)} ${f1(b)},${y0}`;
-      /* мишура: провисает глубже провода, пушистые ворсинки в три оттенка; через раз золотая и серебряная */
-      core[i % 2].push(`M${f1(a)},${y0}Q${f1(cx)},${f1(y0 + 2 * s * (o.drop || 2.1))} ${f1(b)},${y0}`);
-      const ty = y0 + 2 * s * (o.drop || 2.1), steps = Math.ceil((b - a) / 1.4), fam = i % 2;
-      for (let j = 0; j <= steps; j++) {
-        const t = j / steps, u = 1 - t, x = u * u * a + 2 * u * t * cx + t * t * b, y = u * u * y0 + 2 * u * t * ty + t * t * y0;
-        if (x < -6 || x > W + 6) continue;
-        /* часть ворсинок прямые, часть мягко загибается вниз: так мишура выглядит пушистой, а не колючей */
-        for (let m = 0; m < (o.thick || 5); m++) {
-          const ang = r() * 6.283, len = (o.fluff || 6) * (.3 + Math.pow(r(), .8) * .85), ex = Math.cos(ang) * len, ey = Math.sin(ang) * len * .85;
-          tin[fam * 3 + (m + j) % 3].push(`M${f1(x)},${f1(y)}` + (m % 2 ? `l${f1(ex)},${f1(ey)}` : `q${f1(ex * .6)},${f1(ey * .6 - len * .16)} ${f1(ex)},${f1(ey + len * .12)}`));
-        }
-        if (r() < .045) glint.push(`<circle class="wt-gl" cx="${f1(x + (r() - .5) * 6)}" cy="${f1(y + (r() - .5) * 6)}" r="${f1(.9 + r() * .9)}" style="--ph:${(r() * 3).toFixed(2)}s"/>`);
-      }
-      /* на крючках между пролётами висят шарики */
-      if (i > 0) balls.push([a, y0, i]);
-      for (let j = 0; j < o.per; j++) {
-        const t = (j + .5) / o.per, u = 1 - t;
-        const x = u * u * a + 2 * u * t * cx + t * t * b, y = u * u * y0 + 2 * u * t * cy + t * t * y0;
-        const ang = Math.atan2(2 * u * (cy - y0) + 2 * t * (y0 - cy), 2 * u * (cx - a) + 2 * t * (b - cx)) * 180 / Math.PI;
-        if (x < 4 || x > W - 4) continue;
-        bulbs.push(`<i class="wb wb-${COLORS[k % 5]}" style="left:${f1(x)}px;top:${f1(y)}px;--a:${f1(ang * .8 + (r() - .5) * 16)}deg;--on:${(x / W * 1.2 + .15).toFixed(2)}s;--ph:${(k % 5 * .96 + r() * .25).toFixed(2)}s"><b></b><s></s></i>`);
-        k++;
-      }
-    }
-    const tinsel = tin.map((p, m) => p.length ? `<path class="wt wt-${m < 3 ? 'g' : 's'}${m % 3}" d="${p.join('')}"/>` : '').join('');
-    const BC = ['red', 'gold', 'blue', 'silver', 'green'], H = Math.ceil(y0 + o.sag * 4.6 + 30);
-    const ballSvg = balls.map(([x, y, i]) => { const c = BC[i % 5], R = o.ball || 6, L = R * 1.4 + (i % 2) * R * .9;
-      return `<g class="wbl wbl-${c}"><path class="wbl-s" d="M${f1(x)},${f1(y)}v${f1(L)}"/><circle cx="${f1(x)}" cy="${f1(y + L + R)}" r="${R}"/><circle class="wbl-hi" cx="${f1(x - R * .35)}" cy="${f1(y + L + R * .65)}" r="${f1(R * .32)}"/><rect class="wbl-cap" x="${f1(x - R * .32)}" y="${f1(y + L - 1)}" width="${f1(R * .64)}" height="${f1(R * .38)}" rx=".6"/></g>`; }).join('');
-    host.innerHTML = `<svg class="wg-wire" width="${W}" height="${H}" aria-hidden="true">` +
-      `<g class="wt-all">${core.map((c, m) => `<path class="wt-core wt-c${m}" stroke-width="${f1((o.fluff || 6) * 1.15)}" d="${c.join('')}"/>`).join('')}${tinsel}${glint.join('')}</g><path class="wg-w" d="${d}"/>${ballSvg}</svg>` + bulbs.join('');
-  }
-  function hang(host, opts) {
-    const draw = () => garland(host, typeof opts === 'function' ? opts() : opts);
-    onResize(host, draw); draw();
-  }
+  const COLORS = ['amber', 'red', 'green', 'blue', 'gold']; // огоньки ёлки в подвале, цвета в winter.css (wb-*)
 
   /* ---------- ёлка-силуэт для подвала: лапы ярусами, снег лежит на концах лап ---------- */
   function fir(x0, base, h, seed, lights) {
@@ -296,13 +250,12 @@
     n.append(b, m);
   }
 
-  /* ---------- доска объявлений: гирлянда по раме, бумажные снежинки ---------- */
+  /* ---------- доска объявлений: гирлянда по раме, еловые углы ---------- */
   function board(b) {
-    if (b.querySelector(':scope > .wg-board')) return;
+    if (b.querySelector(':scope > .wg3-board')) return;
     /* снег на верхнем крае бумажек доски */
     if (want('cap')) b.querySelectorAll('.dk-note, .dk-poster, .dk-card').forEach((c, i) => snowcap(c, 40 + i, false));
-    const g = div('wg wg-board'); b.append(g);
-    hang(g, () => ({ span: narrow.matches ? 160 : 290, sag: narrow.matches ? 15 : 26, per: narrow.matches ? 4 : 6, y0: 7, seed: 31, drop: 1.4, fluff: narrow.matches ? 8 : 11, ball: narrow.matches ? 5.5 : 8.5 }));
+    b.append(div('wg3 wg3-board', '<i></i><i></i>'));
     /* по углам рамы еловые ветки с шарами, бантом и мишурой (ChatGPT) */
     [['corner-rich', 'wcorner wc-r'], ['corner-left', 'wcorner wc-l']].forEach(([f, c]) => { const im = new Image(); im.className = c; im.alt = ''; im.loading = 'lazy'; im.setAttribute('aria-hidden', 'true'); im.src = IMG + f + '.webp'; b.append(im); });
   }
@@ -360,21 +313,18 @@
     leaf.append(n);
   }
 
-  /* ---------- при переходе в ночь огоньки загораются по очереди ---------- */
+  /* ---------- при переходе в ночь гирлянда загорается ---------- */
   function lightUp() {
     if (calm.matches) return;
-    const h = innerHeight;
-    document.querySelectorAll('.wb').forEach(b => {
-      const r = b.getBoundingClientRect(); if (r.bottom < 0 || r.top > h) return;
-      b.animate([{ filter: 'brightness(.25) saturate(.4)' }, { filter: 'brightness(1.6)', offset: .5 }, { filter: 'none' }],
-        { duration: 700, delay: 380 + r.left / innerWidth * 900 + r.top / h * 500, easing: 'ease-out', fill: 'backwards' });
-    });
+    document.querySelectorAll('.wg3').forEach(g => g.animate([{ filter: 'brightness(.3) saturate(.5)' }, { filter: 'brightness(1.7) saturate(1.2)', offset: .6 }, { filter: 'brightness(1.2) saturate(1.08)' }],
+      { duration: 1100, delay: 700, easing: 'ease-out', fill: 'backwards' }));
   }
 
   function start() {
     /* на страницах городов под шапкой строка «Главная › Города»: гирлянда висит под ней, чтобы не закрывать слова */
     const head = document.querySelector('.city-crumbs') || document.querySelector('header.top');
-    if (head && want('garland')) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11, fluff: 10, thick: 8, ball: 5 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11, fluff: 14.5, thick: 9, ball: 7 }); }
+    /* гирлянда под шапкой: 3D-рендер из Blender (instrumenty/girlyanda), две картинки, лампочки горят через одну */
+    if (head && want('garland')) head.append(div('wg3' + (head.matches('.city-crumbs') ? ' wg3-low' : ''), '<i></i><i></i>'));
     hero();
     /* лёгкий снег на всю страницу: редкий, мелкий, мимо кликов */
     if (want('snow')) snowfall(document.body, { page: true, desk: 26000, phone: 30000, alpha: .75 });
