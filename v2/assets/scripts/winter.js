@@ -122,8 +122,8 @@
   /* ---------- снег: холст поверх фото, но под текстом ---------- */
   function snowfall(host, o) {
     if (calm.matches) return;
-    const cv = document.createElement('canvas'); cv.className = 'wsn'; cv.setAttribute('aria-hidden', 'true');
-    if (o.after && o.after.parentNode === host) o.after.after(cv); else host.prepend(cv);
+    const cv = document.createElement('canvas'); cv.className = o.page ? 'wsn-page' : 'wsn'; cv.setAttribute('aria-hidden', 'true');
+    if (o.page) document.body.append(cv); else if (o.after && o.after.parentNode === host) o.after.after(cv); else host.prepend(cv);
     const ctx = cv.getContext('2d');
     const R = [[.8, 1.4], [1.5, 2.3], [2.4, 3.4]], V = [[13, 21], [24, 38], [40, 60]], A = [.6, .82, .95], WF = [.5, .8, 1.1];
     let W = 0, H = 0, dpr = 1, flakes = [], sprites = [], on = false, seen = false, raf = 0, last = 0, gust = 0, dark = null;
@@ -134,12 +134,14 @@
         const s = Math.ceil((b * 2 + 6) * dpr * 2), c = document.createElement('canvas'); c.width = c.height = s;
         const g = c.getContext('2d'), m = s / 2, rr = s / 2 - 3 * dpr;
         const gr = g.createRadialGradient(m, m, 0, m, m, rr);
-        gr.addColorStop(0, '#fff'); gr.addColorStop(.55, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        /* на светлом фоне белый снег не виден: снег всей страницы днём чуть голубой */
+        const c0 = o.page && !dark ? '176,196,228' : '255,255,255';
+        gr.addColorStop(0, `rgba(${c0},1)`); gr.addColorStop(.55, `rgba(${c0},.9)`); gr.addColorStop(1, `rgba(${c0},0)`);
         g.fillStyle = gr; g.beginPath(); g.arc(m, m, rr, 0, 7); g.fill(); return c;
       });
     };
     const size = () => {
-      W = host.clientWidth; H = host.clientHeight; dpr = Math.min(devicePixelRatio || 1, 1.5);
+      W = o.page ? innerWidth : host.clientWidth; H = o.page ? innerHeight : host.clientHeight; dpr = Math.min(devicePixelRatio || 1, 1.5);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); paint();
       const n = Math.round(W * H / (narrow.matches ? o.phone : o.desk));
@@ -156,21 +158,26 @@
         if (f.y > H + 6) Object.assign(f, flake(true));
         if (f.x < -8) f.x += W + 16; else if (f.x > W + 8) f.x -= W + 16;
         const s = sprites[f.L], d = f.r * 2 + 6 * (f.r / R[f.L][1]);
-        ctx.globalAlpha = A[f.L]; ctx.drawImage(s, f.x - d / 2, f.y - d / 2, d, d);
+        ctx.globalAlpha = A[f.L] * (o.alpha || 1); ctx.drawImage(s, f.x - d / 2, f.y - d / 2, d, d);
       }
       raf = requestAnimationFrame(frame);
     };
     const go = () => { const want = seen && document.visibilityState === 'visible' && !calm.matches; if (want && !on) { on = true; last = 0; raf = requestAnimationFrame(frame); } else if (!want && on) { on = false; cancelAnimationFrame(raf); raf = 0; } };
-    new IntersectionObserver(e => { seen = e.some(x => x.isIntersecting); go(); }).observe(host);
+    if (o.page) {
+      seen = true; let sy = scrollY;
+      /* при прокрутке снег немного уезжает вместе со страницей, как будто висит в воздухе */
+      addEventListener('scroll', () => { const dy = scrollY - sy; sy = scrollY; for (const f of flakes) { f.y -= dy * (.25 + f.L * .2); if (f.y < -10) f.y += H + 20; else if (f.y > H + 10) f.y -= H + 20; } }, { passive: true });
+      let pt = 0; addEventListener('resize', () => { clearTimeout(pt); pt = setTimeout(size, 150); });
+    } else new IntersectionObserver(e => { seen = e.some(x => x.isIntersecting); go(); }).observe(host);
     document.addEventListener('visibilitychange', go);
     calm.addEventListener && calm.addEventListener('change', () => { go(); if (calm.matches) ctx.clearRect(0, 0, W, H); });
     host.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') gust = Math.max(-45, Math.min(45, gust + e.movementX * .35)); }, { passive: true });
-    let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(size, 120); }).observe(host);
-    size();
+    let rt = 0; if (!o.page) new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(size, 120); }).observe(host);
+    size(); if (o.page) go();
   }
 
   /* ---------- сугроб на верхнем краю табло ---------- */
-  function snowcap(card, seed) {
+  function snowcap(card, seed, pinsOn = true) {
     const draw = () => {
       const w = card.offsetWidth, r = rnd(seed); if (!w) return;
       /* верх сугроба — бугры, низ лежит на синей кромке, кое-где снег свисает каплями */
@@ -189,11 +196,18 @@
       /* координаты от внешнего края табло, а top и left считаются от внутреннего края рамки */
       sv.style.top = (-20 - card.clientTop) + 'px'; sv.style.left = (-6 - card.clientLeft) + 'px';
       /* бугорки снега на штырях, на которых висит табло */
-      const pinY = card.clientTop - 20.5, pins = narrow.matches ? [] : [72, w - 72];
-      sv.innerHTML = `<defs><linearGradient id="wcap-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="wcap-hi"/><stop offset="1" class="wcap-lo"/></linearGradient></defs>` +
-        `<path class="wcap-s" d="${smooth(top)}${smooth(bot, false)}Z"/>` + pins.map(p => `<ellipse class="wcap-s" cx="${p}" cy="${pinY}" rx="5.5" ry="3"/>`).join('');
+      const pinY = card.clientTop - 20.5, pins = narrow.matches || !pinsOn ? [] : [72, w - 72];
+      sv.innerHTML = `<defs><linearGradient id="wcap-g${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="wcap-hi"/><stop offset="1" class="wcap-lo"/></linearGradient></defs>` +
+        `<path class="wcap-s" fill="url(#wcap-g${seed})" d="${smooth(top)}${smooth(bot, false)}Z"/>` + pins.map(p => `<ellipse class="wcap-s" fill="url(#wcap-g${seed})" cx="${p}" cy="${pinY}" rx="5.5" ry="3"/>`).join('');
     };
     onResize(card, draw); draw();
+  }
+
+  /* снег на листах расписания: листы перерисовываются при смене города и дня */
+  function sheets() {
+    const days = document.querySelector('#days'); if (!days) return;
+    const put = () => days.querySelectorAll('.planner-sheet').forEach((c, i) => { if (!c.querySelector(':scope > .wcap')) snowcap(c, 70 + i, false); });
+    new MutationObserver(put).observe(days, { childList: true }); put();
   }
 
   /* ---------- записка о праздниках ---------- */
@@ -227,12 +241,56 @@
     }
     if (want('snow')) snowfall(h, { after: sea, desk: 11000, phone: 15000 });
     const tab = h.querySelector('.next.tablo'); if (tab && want('cap')) snowcap(tab, 7);
-    if (want('note')) note();
+    if (want('note')) { note(); const n = document.querySelector('.winter-note'); if (n && want('ball')) ball(n); }
+  }
+
+
+  /* ---------- иней по углам экрана, как на замёрзшем окне ---------- */
+  function frost() {
+    if (document.querySelector('.wfrost')) return;
+    const box = div('wfrost'); document.body.append(box);
+    const draw = () => {
+      const S = narrow.matches ? 70 : 150, r = rnd(91);
+      let d = '';
+      /* ветвистые ледяные «перья» от угла внутрь */
+      const branch = (x, y, a, len, depth) => {
+        const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+        d += `M${f1(x)},${f1(y)}L${f1(x2)},${f1(y2)}`;
+        if (depth > 0) for (let t = .3; t < .95; t += .22 + r() * .12) {
+          const bx = x + (x2 - x) * t, by = y + (y2 - y) * t, l = len * (1 - t) * (.45 + r() * .25);
+          branch(bx, by, a + 1.05, l, depth - 1); branch(bx, by, a - 1.05, l, depth - 1);
+        }
+      };
+      for (let i = 0; i < 7; i++) branch(0, 0, .05 + i * .24 + (r() - .5) * .1, S * (.55 + r() * .5), 2);
+      const svg = rot => `<svg class="wfr wfr-${rot}" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><path d="${d}"/></svg>`;
+      box.innerHTML = ['tl', 'tr', 'bl', 'br'].map(svg).join('');
+    };
+    onResize(document.body, draw); draw();
+  }
+
+  /* ---------- ёлочный шар с девизом на новый год ---------- */
+  const WORDS = ['Только сегодня', 'Первым делом главное', 'Живи и давай жить другим', 'Тише едешь, дальше будешь', 'И это пройдёт',
+    'Будь проще', 'Одного дня достаточно', 'Возвращайтесь, это работает', 'Делай, что можешь, и не беспокойся о том, чего не можешь', 'Мы вместе'];
+  function ball(n) {
+    if (n.querySelector('.wball')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'wball';
+    b.setAttribute('aria-label', 'Открыть ёлочный шар: слова на новый год');
+    b.innerHTML = '<svg viewBox="0 0 60 84" aria-hidden="true"><path class="wball-s" d="M30 0v14"/><rect class="wball-cap" x="24" y="13" width="12" height="7" rx="1.5"/><circle class="wball-b" cx="30" cy="48" r="26"/><path class="wball-band" d="M5 44q25 9 50 0v8q-25 9-50 0z"/><circle class="wball-hi" cx="20" cy="38" r="6"/></svg>';
+    const m = document.createElement('p'); m.className = 'wball-msg'; m.setAttribute('aria-live', 'polite'); m.hidden = true;
+    let last = -1;
+    b.addEventListener('click', () => {
+      let i; do i = Math.floor(Math.random() * WORDS.length); while (i === last && WORDS.length > 1); last = i;
+      m.innerHTML = 'Слова на новый год: <b></b>'; m.querySelector('b').textContent = '«' + WORDS[i] + '»';
+      m.hidden = false; b.classList.remove('is-open'); void b.offsetWidth; b.classList.add('is-open');
+    });
+    n.append(b, m);
   }
 
   /* ---------- доска объявлений: гирлянда по раме, бумажные снежинки ---------- */
   function board(b) {
     if (b.querySelector(':scope > .wg-board')) return;
+    /* снег на верхнем крае бумажек доски */
+    if (want('cap')) b.querySelectorAll('.dk-note, .dk-poster, .dk-card').forEach((c, i) => snowcap(c, 40 + i, false));
     const g = div('wg wg-board'); b.append(g);
     hang(g, () => ({ span: narrow.matches ? 160 : 290, sag: narrow.matches ? 15 : 26, per: narrow.matches ? 4 : 6, y0: 7, seed: 31, drop: 1.4, fluff: narrow.matches ? 8 : 11, ball: narrow.matches ? 5.5 : 8.5 }));
     [['1', 'wsf-a'], ['2', 'wsf-b'], ['3', 'wsf-c']].forEach(([i, c]) => { const im = new Image(); im.className = 'wsf ' + c; im.alt = ''; im.loading = 'lazy'; im.setAttribute('aria-hidden', 'true'); im.src = IMG + 'snowflake-' + i + '.webp'; b.append(im); });
@@ -309,8 +367,12 @@
     const head = document.querySelector('.city-crumbs') || document.querySelector('header.top');
     if (head && want('garland')) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11, fluff: 6.5, ball: 4.6 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11, fluff: 9, ball: 6.5 }); }
     hero();
+    /* лёгкий снег на всю страницу: редкий, мелкий, мимо кликов */
+    if (want('snow')) snowfall(document.body, { page: true, desk: 26000, phone: 30000, alpha: .75 });
+    if (want('cap')) sheets();
     if (want('board')) boards();
     if (want('wreath')) wreath();
+    if (want('frost')) frost();
     const ch = document.querySelector('.city-hero'); if (ch && want('snow')) snowfall(ch, { desk: 12000, phone: 16000 });
     const foot = document.querySelector('body > footer, footer.city-footer, footer'); if (foot && want('forest')) forest(foot);
     let was = night();
