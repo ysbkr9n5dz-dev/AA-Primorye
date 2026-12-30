@@ -40,10 +40,23 @@
     const hooks = [];
     for (let i = 0; i <= n; i++) hooks.push(i === 0 ? -8 : i === n ? W + 8 : W * i / n + (r() - .5) * W / n * .2);
     let d = `M${hooks[0]},${y0}`, k = 0;
-    const bulbs = [];
+    const bulbs = [], tin = [[], [], [], [], [], []], glint = [], balls = [];
     for (let i = 0; i < n; i++) {
       const a = hooks[i], b = hooks[i + 1], s = o.sag * (.82 + r() * .36), cx = (a + b) / 2, cy = y0 + 2 * s;
       d += ` Q${f1(cx)},${f1(cy)} ${f1(b)},${y0}`;
+      /* мишура: провисает глубже провода, пушистые ворсинки в три оттенка; через раз золотая и серебряная */
+      const ty = y0 + 2 * s * (o.drop || 2.1), steps = Math.ceil((b - a) / 1.4), fam = i % 2;
+      for (let j = 0; j <= steps; j++) {
+        const t = j / steps, u = 1 - t, x = u * u * a + 2 * u * t * cx + t * t * b, y = u * u * y0 + 2 * u * t * ty + t * t * y0;
+        if (x < -6 || x > W + 6) continue;
+        for (let m = 0; m < 5; m++) {
+          const ang = r() * 6.283, len = (o.fluff || 6) * (.35 + r() * .8);
+          tin[fam * 3 + (m + j) % 3].push(`M${f1(x)},${f1(y)}l${f1(Math.cos(ang) * len)},${f1(Math.sin(ang) * len * .8)}`);
+        }
+        if (r() < .045) glint.push(`<circle class="wt-gl" cx="${f1(x + (r() - .5) * 6)}" cy="${f1(y + (r() - .5) * 6)}" r="${f1(.9 + r() * .9)}" style="--ph:${(r() * 3).toFixed(2)}s"/>`);
+      }
+      /* на крючках между пролётами висят шарики */
+      if (i > 0) balls.push([a, y0, i]);
       for (let j = 0; j < o.per; j++) {
         const t = (j + .5) / o.per, u = 1 - t;
         const x = u * u * a + 2 * u * t * cx + t * t * b, y = u * u * y0 + 2 * u * t * cy + t * t * y0;
@@ -53,7 +66,12 @@
         k++;
       }
     }
-    host.innerHTML = `<svg class="wg-wire" width="${W}" height="${Math.ceil(y0 + o.sag * 2.4 + 2)}" aria-hidden="true"><path d="${d}"/></svg>` + bulbs.join('');
+    const tinsel = tin.map((p, m) => p.length ? `<path class="wt wt-${m < 3 ? 'g' : 's'}${m % 3}" d="${p.join('')}"/>` : '').join('');
+    const BC = ['red', 'gold', 'blue', 'silver', 'green'], H = Math.ceil(y0 + o.sag * 4.6 + 30);
+    const ballSvg = balls.map(([x, y, i]) => { const c = BC[i % 5], R = o.ball || 6, L = R * 1.4 + (i % 2) * R * .9;
+      return `<g class="wbl wbl-${c}"><path class="wbl-s" d="M${f1(x)},${f1(y)}v${f1(L)}"/><circle cx="${f1(x)}" cy="${f1(y + L + R)}" r="${R}"/><circle class="wbl-hi" cx="${f1(x - R * .35)}" cy="${f1(y + L + R * .65)}" r="${f1(R * .32)}"/><rect class="wbl-cap" x="${f1(x - R * .32)}" y="${f1(y + L - 1)}" width="${f1(R * .64)}" height="${f1(R * .38)}" rx=".6"/></g>`; }).join('');
+    host.innerHTML = `<svg class="wg-wire" width="${W}" height="${H}" aria-hidden="true">` +
+      `<g class="wt-all">${tinsel}${glint.join('')}</g><path class="wg-w" d="${d}"/>${ballSvg}</svg>` + bulbs.join('');
   }
   function hang(host, opts) {
     const draw = () => garland(host, typeof opts === 'function' ? opts() : opts);
@@ -216,9 +234,10 @@
   function board(b) {
     if (b.querySelector(':scope > .wg-board')) return;
     const g = div('wg wg-board'); b.append(g);
-    hang(g, () => ({ span: narrow.matches ? 160 : 290, sag: narrow.matches ? 15 : 26, per: narrow.matches ? 4 : 6, y0: 7, seed: 31 }));
+    hang(g, () => ({ span: narrow.matches ? 160 : 290, sag: narrow.matches ? 15 : 26, per: narrow.matches ? 4 : 6, y0: 7, seed: 31, drop: 1.4, fluff: narrow.matches ? 8 : 11, ball: narrow.matches ? 5.5 : 8.5 }));
     [['1', 'wsf-a'], ['2', 'wsf-b'], ['3', 'wsf-c']].forEach(([i, c]) => { const im = new Image(); im.className = 'wsf ' + c; im.alt = ''; im.loading = 'lazy'; im.setAttribute('aria-hidden', 'true'); im.src = IMG + 'snowflake-' + i + '.webp'; b.append(im); });
-    const sp = new Image(); sp.className = 'wsprig'; sp.alt = ''; sp.loading = 'lazy'; sp.setAttribute('aria-hidden', 'true'); sp.src = IMG + 'sprig-ornaments.webp'; b.append(sp);
+    /* по углам рамы еловые ветки с шарами, бантом и мишурой (ChatGPT) */
+    [['corner-rich', 'wcorner wc-r'], ['corner-left', 'wcorner wc-l']].forEach(([f, c]) => { const im = new Image(); im.className = c; im.alt = ''; im.loading = 'lazy'; im.setAttribute('aria-hidden', 'true'); im.src = IMG + f + '.webp'; b.append(im); });
   }
   function boards() {
     document.querySelectorAll('.doska').forEach(board);
@@ -288,7 +307,7 @@
   function start() {
     /* на страницах городов под шапкой строка «Главная › Города»: гирлянда висит под ней, чтобы не закрывать слова */
     const head = document.querySelector('.city-crumbs') || document.querySelector('header.top');
-    if (head && want('garland')) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11 }); }
+    if (head && want('garland')) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11, fluff: 6.5, ball: 4.6 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11, fluff: 9, ball: 6.5 }); }
     hero();
     if (want('board')) boards();
     if (want('wreath')) wreath();
