@@ -245,27 +245,10 @@
   }
 
 
-  /* ---------- иней по углам экрана, как на замёрзшем окне ---------- */
+  /* ---------- иней по углам экрана, как на замёрзшем окне (узор: iney-a/b.webp, цвет в winter.css) ---------- */
   function frost() {
-    if (document.querySelector('.wfrost')) return;
-    const box = div('wfrost'); document.body.append(box);
-    const draw = () => {
-      const S = narrow.matches ? 70 : 150, r = rnd(91);
-      let d = '';
-      /* ветвистые ледяные «перья» от угла внутрь */
-      const branch = (x, y, a, len, depth) => {
-        const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
-        d += `M${f1(x)},${f1(y)}L${f1(x2)},${f1(y2)}`;
-        if (depth > 0) for (let t = .3; t < .95; t += .22 + r() * .12) {
-          const bx = x + (x2 - x) * t, by = y + (y2 - y) * t, l = len * (1 - t) * (.45 + r() * .25);
-          branch(bx, by, a + 1.05, l, depth - 1); branch(bx, by, a - 1.05, l, depth - 1);
-        }
-      };
-      for (let i = 0; i < 7; i++) branch(0, 0, .05 + i * .24 + (r() - .5) * .1, S * (.55 + r() * .5), 2);
-      const svg = rot => `<svg class="wfr wfr-${rot}" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><path d="${d}"/></svg>`;
-      box.innerHTML = ['tl', 'tr', 'bl', 'br'].map(svg).join('');
-    };
-    onResize(document.body, draw); draw();
+    if (document.querySelector('.wfr')) return;
+    ['tl', 'tr', 'bl', 'br'].forEach(k => document.body.append(div('wfr wfr-' + k)));
   }
 
   /* ---------- ёлочный шар с девизом на новый год ---------- */
