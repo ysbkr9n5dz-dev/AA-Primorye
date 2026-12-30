@@ -1,0 +1,128 @@
+/* Новогоднее оформление. Работает только при классе html.winter, его ставит assets/scripts/season.js.
+   Украшения рисует assets/scripts/winter.js. Картинки (ChatGPT) лежат в assets/images/winter/ny/.
+   Ночные цвета описаны здесь же, внизу: tools/build_dark.py этот файл пропускает. */
+
+/* ---------- зимняя бухта вместо летнего моря ---------- */
+html.winter{--photo-1:url("../images/winter/ny/ny-bay-day.webp")}
+html.winter .hero-grid{z-index:2}
+/* картинка во всю ширину и стоит на нижнем крае: ёлки по краям видны на любом экране */
+html.winter .hero-sea{background:linear-gradient(to bottom,#fff 0%,rgb(255 255 255/.9) 16%,rgb(255 255 255/.45) 34%,rgb(255 255 255/0) 50%,rgb(245 247 250/0) 93%,#f5f7fa 100%),
+  var(--photo-1) center bottom/100% auto no-repeat #fff!important;filter:none}
+/* огоньки ели на ночной картинке: слой того же размера, что и картинка */
+html.winter .wlit{display:none;position:absolute;left:0;right:0;bottom:0;aspect-ratio:2172/724;pointer-events:none}
+html.winter .wlit i{position:absolute;width:1.15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff6dc 0,#ffcf73 22%,rgb(255 170 60/.45) 45%,rgb(255 170 60/0) 70%);mix-blend-mode:screen;opacity:.85}
+@media (prefers-reduced-motion:no-preference){html.winter .wlit i{animation:wl-tw var(--d) ease-in-out var(--ph) infinite alternate}}
+@keyframes wl-tw{from{opacity:.95;transform:translate(-50%,-50%) scale(1)}to{opacity:.25;transform:translate(-50%,-50%) scale(.7)}}
+/* записка под табло, в правой колонке */
+@media (min-width:861px){
+  html.winter .hero-grid{row-gap:26px}
+  html.winter .hero-grid>div:first-child{grid-row:span 2}
+  html.winter .hero-grid>.winter-note{grid-column:2;margin:0;max-width:none;align-self:start}
+}
+
+/* ---------- гирлянда ---------- */
+html.winter .wg{position:absolute;left:0;right:0;pointer-events:none;z-index:4;overflow:hidden}
+html.winter .wg-head{top:calc(100% - 1px);height:58px}
+html.winter .city-crumbs{position:relative;z-index:6}
+html.winter .wg-wire{position:absolute;left:0;top:0;overflow:visible}
+html.winter .wg-wire path{fill:none;stroke:#3a4741;stroke-width:1.3;stroke-linecap:round}
+html.winter .wb{--bw:9px;--ga:.42;position:absolute;width:var(--bw);height:calc(var(--bw)*1.62);margin-left:calc(var(--bw)*-.5);transform:rotate(var(--a));transform-origin:50% 0}
+html.winter .wb:before{content:'';position:absolute;z-index:1;left:23%;right:23%;top:-1px;height:31%;border-radius:1px 1px 2px 2px;background:linear-gradient(90deg,#1e2824,#5e6a64 50%,#1e2824)}
+html.winter .wb b{position:absolute;left:0;right:0;top:24%;bottom:0;border-radius:50%/40% 40% 60% 60%;background:var(--c0)}
+html.winter .wb b:after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 34% 28%,#fff 0 11%,transparent 32%),radial-gradient(circle at 50% 66%,var(--c1),var(--c) 74%)}
+html.winter .wb s{position:absolute;left:50%;top:64%;width:calc(var(--bw)*4.6);height:calc(var(--bw)*4.6);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgb(var(--g)/var(--ga)) 0,rgb(var(--g)/0) 66%)}
+html.winter .wb-amber{--c:#ff9a2a;--c1:#ffe3ad;--c0:#8b6a43;--g:255 162 54}
+html.winter .wb-red{--c:#ef4438;--c1:#ffc4b3;--c0:#8b4a45;--g:255 84 70}
+html.winter .wb-green{--c:#2bb865;--c1:#cdf7da;--c0:#41695a;--g:62 214 120}
+html.winter .wb-blue{--c:#3b82ee;--c1:#d6e6ff;--c0:#455a80;--g:80 148 255}
+html.winter .wb-gold{--c:#f5c443;--c1:#fff4c8;--c0:#8a7845;--g:255 210 90}
+@media (prefers-reduced-motion:no-preference){
+  /* загораются слева направо, потом тихо перемигиваются волной */
+  html.winter .wb b:after,html.winter .wb s{animation:wg-on .7s ease-out var(--on) backwards,wg-tw 4.8s ease-in-out calc(var(--on) + .7s + var(--ph)) infinite}
+}
+@keyframes wg-on{from{opacity:0}}
+@keyframes wg-tw{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ---------- снег ---------- */
+html.winter .wsn{position:absolute;left:0;top:0;z-index:1;pointer-events:none;
+  /* у текста и табло снег реже, над морем гуще */
+  -webkit-mask-image:linear-gradient(rgb(0 0 0/.45) 0,rgb(0 0 0/.45) 55%,#000 80%);mask-image:linear-gradient(rgb(0 0 0/.45) 0,rgb(0 0 0/.45) 55%,#000 80%)}
+
+/* ---------- сугроб на табло ---------- */
+html.winter .next.tablo .wcap{position:absolute;z-index:3;overflow:visible;pointer-events:none;filter:drop-shadow(0 1.5px 1px rgb(28 59 125/.28)) drop-shadow(0 0 .6px rgb(28 59 125/.4))}
+html.winter .wcap-s{fill:url(#wcap-g)}html.winter .wcap-hi{stop-color:#fff}html.winter .wcap-lo{stop-color:#e4ecf8}
+
+/* ---------- записка о праздниках ---------- */
+html.winter .winter-note{position:relative;margin:24px 0 0;max-width:31em;padding:15px 20px 16px;border-left:3px solid #d9a441;background:rgb(255 255 255/.86);border-radius:0 10px 10px 0;box-shadow:0 10px 30px -18px rgb(28 59 125/.45);font-size:15px;line-height:1.55;color:#2b3a55}
+html.winter .winter-note-title{font:500 19px/1.3 Literata,Georgia,serif;color:#1c3b7d;margin:0 0 5px}
+html.winter .winter-note a{white-space:nowrap}
+
+/* ---------- ёлочка в углу первого экрана на телефоне ---------- */
+html.winter .wtree{display:none}
+
+/* ---------- доска объявлений ---------- */
+html.winter .wg-board{top:-3px;height:76px;z-index:5}
+html.winter .wg-board .wb{--bw:9px}
+html.winter .wsf,html.winter .wsprig{position:absolute;z-index:6;pointer-events:none;height:auto;filter:drop-shadow(0 7px 9px rgb(28 47 90/.22))}
+html.winter .wsf-a{left:-36px;top:150px;width:104px;transform:rotate(-14deg)}
+html.winter .wsf-b{right:-50px;top:47%;width:90px;transform:rotate(11deg)}
+html.winter .wsf-c{left:-30px;bottom:110px;width:76px;transform:rotate(24deg)}
+html.winter .wsprig{right:-34px;top:-112px;width:250px;transform:rotate(4deg)}
+
+/* ---------- венок на двери «Впервые здесь» ---------- */
+html.winter .wwreath{position:absolute;left:50%;top:54%;width:52%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(1px 3px 3px rgb(6 18 44/.45))}
+html.winter .wwreath svg{display:block;width:100%;height:auto}
+html.winter .wws{fill:#f4f8ff}
+html.winter .wwr{fill:#c9333d}
+html.winter .wwb{fill:#e9b949}
+html.winter .wwbow path{fill:#c22e3b}html.winter .wwbow ellipse{fill:#9c2230}
+
+/* ---------- ёлки над подвалом ---------- */
+html.winter body>footer,html.winter footer.city-footer{position:relative}
+html.winter .wf{position:absolute;left:0;right:0;bottom:calc(100% - 4px);height:110px;pointer-events:none;overflow:hidden}
+html.winter .wf svg{position:absolute;left:0;bottom:0;display:block}
+html.winter .wf-b{fill:#142d60}
+html.winter .wf-s{fill:#fff;opacity:.95}
+html.winter .wf-b.wf-far{fill:#5a73a3;opacity:.55}html.winter .wf-s.wf-far{opacity:.7}
+html.winter .wfl{fill:var(--c)}html.winter .wfs{fill:#f5c443}
+@media (prefers-reduced-motion:no-preference){html.winter .wfl{animation:wg-tw 3.6s ease-in-out var(--ph) infinite}}
+
+/* на узких экранах по бокам доски нет места: снежинки прячем, ветка не выходит за край */
+@media (max-width:1299px){html.winter .wsf{display:none}html.winter .wsprig{right:-8px}}
+
+/* ---------- телефон ---------- */
+@media (max-width:820px){
+  html.winter .wb{--bw:7px}
+  html.winter .wg-head{height:44px}
+  html.winter .winter-note{max-width:none;margin:20px 0 0;font-size:14.5px;padding:13px 15px 14px}
+  html.winter .winter-note-title{font-size:17.5px}
+  html.winter .wtree{display:block;position:absolute;z-index:1;right:6px;top:8px;width:78px;height:auto;pointer-events:none}
+  html.winter :is(.wsf,.wsprig){display:none}
+  html.winter .wf{height:72px}
+}
+@media (max-width:359px){html.winter .wtree{display:none}}
+
+/* ---------- ночь ---------- */
+html.winter[data-theme=dark] .hero-sea{background:
+  linear-gradient(to bottom,#101a30 0%,rgb(16 26 48/.6) 16%,rgb(16 26 48/0) 36%,rgb(12 20 38/0) 86%,#0c1426 100%),
+  url("../images/winter/ny/ny-bay-night.webp") center bottom/100% auto no-repeat #101a30!important;background-blend-mode:normal!important;filter:none}
+html.winter[data-theme=dark] .wlit{display:block}
+html.winter[data-theme=dark] .wg-wire path{stroke:#2a3654}
+html.winter[data-theme=dark] .wb{--ga:.9}
+html.winter[data-theme=dark] .wb s{width:calc(var(--bw)*6.4);height:calc(var(--bw)*6.4);mix-blend-mode:screen}
+html.winter[data-theme=dark] .wb:before{background:linear-gradient(90deg,#141b2e,#3f4a63 50%,#141b2e)}
+html.winter[data-theme=dark] .next.tablo .wcap{filter:drop-shadow(0 2px 2px rgb(0 0 0/.45))}
+html.winter[data-theme=dark] .wcap-hi{stop-color:#dbe5f7}html.winter[data-theme=dark] .wcap-lo{stop-color:#9fb0d2}
+html.winter[data-theme=dark] .winter-note{background:rgb(21 33 60/.8);border-left-color:#d9a441;box-shadow:0 14px 34px -18px #000c;color:#c9d4ea}
+html.winter[data-theme=dark] .winter-note-title{color:#f1e5c8}
+html.winter[data-theme=dark] .wsf{filter:drop-shadow(0 8px 10px rgb(0 0 0/.5)) brightness(.86)}
+html.winter[data-theme=dark] .wsprig{filter:drop-shadow(0 8px 10px rgb(0 0 0/.5))}
+html.winter[data-theme=dark] .wf-b{fill:#080e1c}
+html.winter[data-theme=dark] .wf-s{fill:#9fb2d8;opacity:.55}
+html.winter[data-theme=dark] .wf-b.wf-far{fill:#15213d;opacity:1}html.winter[data-theme=dark] .wf-s.wf-far{opacity:.3}
+html.winter[data-theme=dark] .wfl{filter:drop-shadow(0 0 2.5px var(--c))}html.winter[data-theme=dark] .wfs{filter:drop-shadow(0 0 4px #ffd45a)}
+@media (max-width:820px){
+  html.winter[data-theme=dark] .hero:before{background:linear-gradient(to bottom,rgb(16 26 48/0) 10%,#101a30 100%),linear-gradient(to right,#101a30 0%,rgb(16 26 48/.9) 40%,rgb(16 26 48/.2) 100%),url("../images/winter/ny/ny-bay-night.webp") 62% 70%/cover no-repeat;background-blend-mode:normal}
+}
+
+@media print{html.winter :is(.wg,.wsn,.wcap,.wtree,.wsf,.wsprig,.wf,.winter-note){display:none!important}}
