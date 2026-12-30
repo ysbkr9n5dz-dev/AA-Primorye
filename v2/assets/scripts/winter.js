@@ -19,6 +19,7 @@
 
   /* одинаковые случайности при каждом показе: ёлки и лампочки не прыгают от перерисовки */
   const rnd = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const crystal = i => { const im = new Image(); im.decoding = 'async'; im.src = IMG + 'kristall-' + i + '.webp'; return im; };
   const div = (cls, html) => { const n = document.createElement('div'); n.className = cls; n.setAttribute('aria-hidden', 'true'); if (html) n.innerHTML = html; return n; };
   const f1 = v => Math.round(v * 10) / 10;
   /* плавная кривая через точки (Катмулл-Ром в кубические Безье) */
@@ -40,18 +41,20 @@
     const hooks = [];
     for (let i = 0; i <= n; i++) hooks.push(i === 0 ? -8 : i === n ? W + 8 : W * i / n + (r() - .5) * W / n * .2);
     let d = `M${hooks[0]},${y0}`, k = 0;
-    const bulbs = [], tin = [[], [], [], [], [], []], glint = [], balls = [];
+    const bulbs = [], tin = [[], [], [], [], [], []], glint = [], balls = [], core = [[], []];
     for (let i = 0; i < n; i++) {
       const a = hooks[i], b = hooks[i + 1], s = o.sag * (.82 + r() * .36), cx = (a + b) / 2, cy = y0 + 2 * s;
       d += ` Q${f1(cx)},${f1(cy)} ${f1(b)},${y0}`;
       /* мишура: провисает глубже провода, пушистые ворсинки в три оттенка; через раз золотая и серебряная */
+      core[i % 2].push(`M${f1(a)},${y0}Q${f1(cx)},${f1(y0 + 2 * s * (o.drop || 2.1))} ${f1(b)},${y0}`);
       const ty = y0 + 2 * s * (o.drop || 2.1), steps = Math.ceil((b - a) / 1.4), fam = i % 2;
       for (let j = 0; j <= steps; j++) {
         const t = j / steps, u = 1 - t, x = u * u * a + 2 * u * t * cx + t * t * b, y = u * u * y0 + 2 * u * t * ty + t * t * y0;
         if (x < -6 || x > W + 6) continue;
-        for (let m = 0; m < 5; m++) {
-          const ang = r() * 6.283, len = (o.fluff || 6) * (.35 + r() * .8);
-          tin[fam * 3 + (m + j) % 3].push(`M${f1(x)},${f1(y)}l${f1(Math.cos(ang) * len)},${f1(Math.sin(ang) * len * .8)}`);
+        /* часть ворсинок прямые, часть мягко загибается вниз: так мишура выглядит пушистой, а не колючей */
+        for (let m = 0; m < (o.thick || 5); m++) {
+          const ang = r() * 6.283, len = (o.fluff || 6) * (.3 + Math.pow(r(), .8) * .85), ex = Math.cos(ang) * len, ey = Math.sin(ang) * len * .85;
+          tin[fam * 3 + (m + j) % 3].push(`M${f1(x)},${f1(y)}` + (m % 2 ? `l${f1(ex)},${f1(ey)}` : `q${f1(ex * .6)},${f1(ey * .6 - len * .16)} ${f1(ex)},${f1(ey + len * .12)}`));
         }
         if (r() < .045) glint.push(`<circle class="wt-gl" cx="${f1(x + (r() - .5) * 6)}" cy="${f1(y + (r() - .5) * 6)}" r="${f1(.9 + r() * .9)}" style="--ph:${(r() * 3).toFixed(2)}s"/>`);
       }
@@ -71,7 +74,7 @@
     const ballSvg = balls.map(([x, y, i]) => { const c = BC[i % 5], R = o.ball || 6, L = R * 1.4 + (i % 2) * R * .9;
       return `<g class="wbl wbl-${c}"><path class="wbl-s" d="M${f1(x)},${f1(y)}v${f1(L)}"/><circle cx="${f1(x)}" cy="${f1(y + L + R)}" r="${R}"/><circle class="wbl-hi" cx="${f1(x - R * .35)}" cy="${f1(y + L + R * .65)}" r="${f1(R * .32)}"/><rect class="wbl-cap" x="${f1(x - R * .32)}" y="${f1(y + L - 1)}" width="${f1(R * .64)}" height="${f1(R * .38)}" rx=".6"/></g>`; }).join('');
     host.innerHTML = `<svg class="wg-wire" width="${W}" height="${H}" aria-hidden="true">` +
-      `<g class="wt-all">${tinsel}${glint.join('')}</g><path class="wg-w" d="${d}"/>${ballSvg}</svg>` + bulbs.join('');
+      `<g class="wt-all">${core.map((c, m) => `<path class="wt-core wt-c${m}" stroke-width="${f1((o.fluff || 6) * 1.15)}" d="${c.join('')}"/>`).join('')}${tinsel}${glint.join('')}</g><path class="wg-w" d="${d}"/>${ballSvg}</svg>` + bulbs.join('');
   }
   function hang(host, opts) {
     const draw = () => garland(host, typeof opts === 'function' ? opts() : opts);
@@ -140,6 +143,7 @@
         g.fillStyle = gr; g.beginPath(); g.arc(m, m, rr, 0, 7); g.fill(); return c;
       });
     };
+    const ice = o.page && want('ice') ? Array.from({ length: narrow.matches ? 3 : 7 }, (_, i) => ({ im: crystal(i % 3 + 1), r: 7 + Math.random() * 5, x: Math.random() * innerWidth, y: Math.random() * innerHeight, v: 20 + Math.random() * 16, a: Math.random() * 6, w: (Math.random() - .5) * .7, f: .3 + Math.random() * .4, p: Math.random() * 6 })) : [];
     const size = () => {
       W = o.page ? innerWidth : host.clientWidth; H = o.page ? innerHeight : host.clientHeight; dpr = Math.min(devicePixelRatio || 1, 1.5);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -160,13 +164,22 @@
         const s = sprites[f.L], d = f.r * 2 + 6 * (f.r / R[f.L][1]);
         ctx.globalAlpha = A[f.L] * (o.alpha || 1); ctx.drawImage(s, f.x - d / 2, f.y - d / 2, d, d);
       }
+      /* среди снега несколько ледяных кристаллов, они медленно кружатся */
+      for (const f of ice) {
+        f.y += f.v * dt; f.x += (Math.sin(f.p + t / 1000 * f.f) * 16 + wind) * dt; f.a += f.w * dt;
+        if (f.y > H + 20 || f.y < -40) { f.y = f.y < -40 ? H + 18 : -20; f.x = Math.random() * W; }
+        if (f.x < -20) f.x += W + 40; else if (f.x > W + 20) f.x -= W + 40;
+        if (!f.im.complete || !f.im.naturalWidth) continue;
+        ctx.save(); ctx.globalAlpha = narrow.matches ? .55 : .75; ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.scale(.55 + .45 * Math.abs(Math.cos(f.p + t / 1000 * f.f)), 1);
+        ctx.drawImage(f.im, -f.r, -f.r, f.r * 2, f.r * 2); ctx.restore();
+      }
       raf = requestAnimationFrame(frame);
     };
     const go = () => { const want = seen && document.visibilityState === 'visible' && !calm.matches; if (want && !on) { on = true; last = 0; raf = requestAnimationFrame(frame); } else if (!want && on) { on = false; cancelAnimationFrame(raf); raf = 0; } };
     if (o.page) {
       seen = true; let sy = scrollY;
       /* при прокрутке снег немного уезжает вместе со страницей, как будто висит в воздухе */
-      addEventListener('scroll', () => { const dy = scrollY - sy; sy = scrollY; for (const f of flakes) { f.y -= dy * (.25 + f.L * .2); if (f.y < -10) f.y += H + 20; else if (f.y > H + 10) f.y -= H + 20; } }, { passive: true });
+      addEventListener('scroll', () => { const dy = scrollY - sy; sy = scrollY; for (const f of ice) f.y -= dy * .5; for (const f of flakes) { f.y -= dy * (.25 + f.L * .2); if (f.y < -10) f.y += H + 20; else if (f.y > H + 10) f.y -= H + 20; } }, { passive: true });
       let pt = 0; addEventListener('resize', () => { clearTimeout(pt); pt = setTimeout(size, 150); });
     } else new IntersectionObserver(e => { seen = e.some(x => x.isIntersecting); go(); }).observe(host);
     document.addEventListener('visibilitychange', go);
@@ -237,7 +250,7 @@
     }
     if (want('tree')) {
       const tree = new Image(); tree.className = 'wtree'; tree.alt = ''; tree.setAttribute('aria-hidden', 'true'); tree.decoding = 'async';
-      tree.src = IMG + 'fir-decorated.webp'; h.append(tree);
+      tree.src = IMG + 'fir-decorated.webp'; (h.querySelector('h1') || h).append(tree);
     }
     if (want('snow')) snowfall(h, { after: sea, desk: 11000, phone: 15000 });
     const tab = h.querySelector('.next.tablo'); if (tab && want('cap')) snowcap(tab, 7);
@@ -249,6 +262,20 @@
   function frost() {
     if (document.querySelector('.wfr')) return;
     ['tl', 'tr', 'bl', 'br'].forEach(k => document.body.append(div('wfr wfr-' + k)));
+  }
+
+  /* ---------- объёмные ледяные снежинки на полях по бокам: при прокрутке плывут с разной скоростью ---------- */
+  function sides() {
+    if (document.querySelector('.wkr')) return;
+    /* сторона, отступ от края, место по высоте, размер, скорость, номер картинки */
+    const K = [['l', -22, .3, 104, .34, 1], ['l', 46, .56, 46, .16, 3], ['l', 6, .82, 74, .24, 2], ['r', 40, .26, 50, .18, 2], ['r', -26, .5, 112, .36, 3], ['r', 34, .78, 66, .25, 1]].map(([k, x, y, s, v, i]) => {
+      const d = div('wkr'), im = crystal(i); im.alt = ''; d.append(im); d.style.cssText = `${k === 'l' ? 'left' : 'right'}:${x}px;width:${s}px;height:${s}px;--t:${Math.round(14 + s / 5)}s`; document.body.append(d);
+      return { d, y, v, s };
+    });
+    let q = 0;
+    const put = () => { q = 0; const H = innerHeight + 240; for (const k of K) { const y = ((k.y * innerHeight - scrollY * k.v + 120) % H + H) % H - 120; k.d.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; } };
+    const ask = () => { if (!q) q = requestAnimationFrame(put); };
+    if (!calm.matches) addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); put();
   }
 
   /* ---------- ёлочный шар с девизом на новый год ---------- */
@@ -276,7 +303,6 @@
     if (want('cap')) b.querySelectorAll('.dk-note, .dk-poster, .dk-card').forEach((c, i) => snowcap(c, 40 + i, false));
     const g = div('wg wg-board'); b.append(g);
     hang(g, () => ({ span: narrow.matches ? 160 : 290, sag: narrow.matches ? 15 : 26, per: narrow.matches ? 4 : 6, y0: 7, seed: 31, drop: 1.4, fluff: narrow.matches ? 8 : 11, ball: narrow.matches ? 5.5 : 8.5 }));
-    [['1', 'wsf-a'], ['2', 'wsf-b'], ['3', 'wsf-c']].forEach(([i, c]) => { const im = new Image(); im.className = 'wsf ' + c; im.alt = ''; im.loading = 'lazy'; im.setAttribute('aria-hidden', 'true'); im.src = IMG + 'snowflake-' + i + '.webp'; b.append(im); });
     /* по углам рамы еловые ветки с шарами, бантом и мишурой (ChatGPT) */
     [['corner-rich', 'wcorner wc-r'], ['corner-left', 'wcorner wc-l']].forEach(([f, c]) => { const im = new Image(); im.className = c; im.alt = ''; im.loading = 'lazy'; im.setAttribute('aria-hidden', 'true'); im.src = IMG + f + '.webp'; b.append(im); });
   }
@@ -348,7 +374,7 @@
   function start() {
     /* на страницах городов под шапкой строка «Главная › Города»: гирлянда висит под ней, чтобы не закрывать слова */
     const head = document.querySelector('.city-crumbs') || document.querySelector('header.top');
-    if (head && want('garland')) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11, fluff: 6.5, ball: 4.6 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11, fluff: 9, ball: 6.5 }); }
+    if (head && want('garland')) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11, fluff: 10, thick: 8, ball: 5 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11, fluff: 14.5, thick: 9, ball: 7 }); }
     hero();
     /* лёгкий снег на всю страницу: редкий, мелкий, мимо кликов */
     if (want('snow')) snowfall(document.body, { page: true, desk: 26000, phone: 30000, alpha: .75 });
@@ -356,6 +382,7 @@
     if (want('board')) boards();
     if (want('wreath')) wreath();
     if (want('frost')) frost();
+    if (want('ice')) sides();
     const ch = document.querySelector('.city-hero'); if (ch && want('snow')) snowfall(ch, { desk: 12000, phone: 16000 });
     const foot = document.querySelector('body > footer, footer.city-footer, footer'); if (foot && want('forest')) forest(foot);
     let was = night();
