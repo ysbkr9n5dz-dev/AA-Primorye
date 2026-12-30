@@ -1,4 +1,5 @@
-/* Новогодние украшения. Включает season.js (класс html.winter), выключается там же одной строкой.
+/* Новогодние украшения. Включает season.js (класс html.winter), выключается там же одной строкой,
+   там же можно убрать отдельные украшения (off).
    Всё здесь только для красоты: aria-hidden, мимо кликов, ничего не сдвигает на странице.
    Гирлянды: в шапке и на доске объявлений. Снег: первый экран главной и фото городов.
    Сугроб на табло, бумажные снежинки на доске, ёлки над подвалом, записка о праздниках.
@@ -10,6 +11,8 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 820px)');
   const night = () => root.dataset.theme === 'dark';
+  /* что убрано в season.js (off: [...]) */
+  const OFF = new Set((window.AA_WINTER && window.AA_WINTER.off) || []), want = k => !OFF.has(k);
   const me = document.querySelector('script[src*="winter.js"]');
   const IMG = (me ? me.src.replace(/scripts\/winter\.js.*$/, '') : '/assets/') + 'images/winter/ny/';
   const NS = 'http://www.w3.org/2000/svg';
@@ -195,16 +198,18 @@
   function hero() {
     const h = document.querySelector('.hero'); if (!h) return;
     const sea = h.querySelector('.hero-sea');
-    if (sea) {
+    if (sea && want('bay')) {
       const r = rnd(3), lit = div('wlit');
       lit.innerHTML = BAY_LIGHTS.map(([x, y]) => `<i style="left:${x}%;top:${y}%;--ph:${(r() * 3.2).toFixed(2)}s;--d:${(2.4 + r() * 2.4).toFixed(2)}s"></i>`).join('');
       sea.append(lit);
     }
-    const tree = new Image(); tree.className = 'wtree'; tree.alt = ''; tree.setAttribute('aria-hidden', 'true'); tree.decoding = 'async';
-    tree.src = IMG + 'fir-decorated.webp'; h.append(tree);
-    snowfall(h, { after: sea, desk: 11000, phone: 15000 });
-    const tab = h.querySelector('.next.tablo'); if (tab) snowcap(tab, 7);
-    note();
+    if (want('tree')) {
+      const tree = new Image(); tree.className = 'wtree'; tree.alt = ''; tree.setAttribute('aria-hidden', 'true'); tree.decoding = 'async';
+      tree.src = IMG + 'fir-decorated.webp'; h.append(tree);
+    }
+    if (want('snow')) snowfall(h, { after: sea, desk: 11000, phone: 15000 });
+    const tab = h.querySelector('.next.tablo'); if (tab && want('cap')) snowcap(tab, 7);
+    if (want('note')) note();
   }
 
   /* ---------- доска объявлений: гирлянда по раме, бумажные снежинки ---------- */
@@ -283,10 +288,12 @@
   function start() {
     /* на страницах городов под шапкой строка «Главная › Города»: гирлянда висит под ней, чтобы не закрывать слова */
     const head = document.querySelector('.city-crumbs') || document.querySelector('header.top');
-    if (head) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11 }); }
-    hero(); boards(); wreath();
-    const ch = document.querySelector('.city-hero'); if (ch) snowfall(ch, { desk: 12000, phone: 16000 });
-    const foot = document.querySelector('body > footer, footer.city-footer, footer'); if (foot) forest(foot);
+    if (head && want('garland')) { const g = div('wg wg-head'); head.append(g); hang(g, () => narrow.matches ? { span: 125, sag: 7, per: 4, y0: 1, seed: 11 } : { span: 185, sag: 11, per: 5, y0: 1, seed: 11 }); }
+    hero();
+    if (want('board')) boards();
+    if (want('wreath')) wreath();
+    const ch = document.querySelector('.city-hero'); if (ch && want('snow')) snowfall(ch, { desk: 12000, phone: 16000 });
+    const foot = document.querySelector('body > footer, footer.city-footer, footer'); if (foot && want('forest')) forest(foot);
     let was = night();
     new MutationObserver(() => { const n = night(); if (n && !was) lightUp(); was = n; }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
