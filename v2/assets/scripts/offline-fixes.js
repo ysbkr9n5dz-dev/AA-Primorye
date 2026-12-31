@@ -13,7 +13,7 @@ const opener=document.getElementById('open-selftest');
 if(!opener||typeof HTMLDialogElement==='undefined')return;
 
 const dlg=document.createElement('dialog');
-dlg.className='selftest';dlg.setAttribute('aria-labelledby','st-title');
+dlg.className='selftest ym-disable-clickmap'; /* карта кликов Метрики не видит, что нажали в тесте */dlg.setAttribute('aria-labelledby','st-title');
 dlg.innerHTML='<div class="st-in"><div class="st-head"><b id="st-title">Подходит ли вам АА?</b><button class="st-x" type="button" aria-label="Закрыть тест">×</button></div><div class="st-body" aria-live="polite"></div><div class="st-foot"></div></div>';
 document.body.append(dlg);
 const body=dlg.querySelector('.st-body'),foot=dlg.querySelector('.st-foot');
