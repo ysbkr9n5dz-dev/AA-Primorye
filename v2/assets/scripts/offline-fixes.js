@@ -13,7 +13,7 @@ const opener=document.getElementById('open-selftest');
 if(!opener||typeof HTMLDialogElement==='undefined')return;
 
 const dlg=document.createElement('dialog');
-dlg.className='selftest ym-disable-clickmap'; /* карта кликов Метрики не видит, что нажали в тесте */dlg.setAttribute('aria-labelledby','st-title');
+dlg.className='selftest ym-disable-clickmap ym-hide-content'; /* Метрика и Вебвизор не видят, что нажали в тесте; см. начало metrika.js */dlg.setAttribute('aria-labelledby','st-title');
 dlg.innerHTML='<div class="st-in"><div class="st-head"><b id="st-title">Подходит ли вам АА?</b><button class="st-x" type="button" aria-label="Закрыть тест">×</button></div><div class="st-body" aria-live="polite"></div><div class="st-foot"></div></div>';
 document.body.append(dlg);
 const body=dlg.querySelector('.st-body'),foot=dlg.querySelector('.st-foot');
@@ -48,7 +48,9 @@ function question(){
   const nodes=[bar,el('p','st-count','Вопрос '+(step+1)+' из '+qs.length),el('p','st-q',q.q)];
   if(q.more){const d=el('details','st-more');d.append(el('summary',null,'Пояснение'));q.more.split('\n\n').forEach(t=>d.append(el('p',null,t)));nodes.push(d)}
   const answer=v=>{answers[step]=v;step++;step<qs.length?question():result()};
-  const acts=[btn('Да','answer'+(answers[step]===true?' primary':''),()=>answer(true)),btn('Нет','answer'+(answers[step]===false?' primary':''),()=>answer(false))];
+  const acts=[btn('Да','answer',()=>answer(true)),btn('Нет','answer',()=>answer(false))];
+  /* прежний ответ после «Назад» подсвечиваем без класса: класс попал бы в запись Вебвизора */
+  const old=answers[step]===true?acts[0]:answers[step]===false?acts[1]:null;if(old&&old.animate)old.animate([{background:'#3659a8',color:'#fff'},{background:'#3659a8',color:'#fff'}],{duration:1,fill:'forwards'});
   if(step>0)acts.push(btn('← Назад','ghost',()=>{step--;question()}));
   screen(nodes,acts);requestAnimationFrame(()=>{fill.style.width=((step+1)/qs.length*100)+'%'});focusFirst();
 }

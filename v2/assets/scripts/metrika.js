@@ -1,4 +1,4 @@
-/* Яндекс.Метрика (счётчик 114915317): обезличенная статистика посещений. Вебвизор не включён.
+/* Яндекс.Метрика (счётчик 114915317): статистика посещений и Вебвизор (включён 01.01.2027 по решению Романа).
 
    ЧТО СЧИТАЕМ
    1) Цели: reachGoal, список в файле tools/metrika-celi.md. Старые идентификаторы (call, route, online, city, group,
@@ -8,12 +8,21 @@
       Звонки, Маршруты, Онлайн-собрания, Города, Группы, Расписание, Прокрутка, Дочитали до блока, Кнопки и т. д.
 
    ЧЕГО НЕ ОТПРАВЛЯЕМ НИКОГДА: ответы и вопросы теста, текст из полей (поиск, пароль), сами номера телефонов,
-   названия спикерских записей. */
+   названия спикерских записей.
+   ВЕБВИЗОР: окно теста и спикерские помечены ym-hide-content (в записи вместо текста каракули). Координаты нажатий он
+   пишет и там, поэтому нажатия внутри теста до Метрики не доходят совсем: см. блок ниже, он обязан стоять ДО загрузки tag.js. */
+(()=>{
+  const TEST='dialog.selftest',inTest=e=>{const t=e.target;return !!(t&&t.closest&&t.closest(TEST))};
+  ['mousemove','mouseover','mouseout','mousedown','mouseup','pointermove','pointerover','pointerout','pointerdown','pointerup','touchstart','touchmove','touchend',
+   'keydown','keypress','keyup','focus','blur','focusin','focusout','contextmenu','selectionchange'].forEach(n=>addEventListener(n,e=>{if(inTest(e))e.stopImmediatePropagation()},{capture:true,passive:true}));
+  /* click: действие кнопки выполняем сами (все кнопки теста назначены через onclick), дальше событие не пускаем */
+  addEventListener('click',e=>{if(!inTest(e))return;const b=e.target.closest('button,summary');if(!b)return;e.stopImmediatePropagation();if(b.onclick)b.onclick(e)},true);
+})();
 (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
 for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
 k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
 (window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=114915317','ym');
-ym(114915317,'init',{ssr:true,clickmap:true,referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true,trackHash:true});
+ym(114915317,'init',{ssr:true,webvisor:true,clickmap:true,referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true,trackHash:true});
 (()=>{
 const ID=114915317, KEY='aa-ym-wait';
 const send=q=>q.forEach(([p,goals])=>{try{ym(ID,'params',p);goals.forEach(g=>ym(ID,'reachGoal',g))}catch(_){}});
